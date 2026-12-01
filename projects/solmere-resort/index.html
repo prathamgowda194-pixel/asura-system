@@ -50,44 +50,27 @@
   <section class="walkthrough-track" id="walkthrough" aria-label="Interactive 3D Architectural Resort Walkthrough">
     <div class="walkthrough-viewport" id="walkthrough-viewport">
 
-      <!-- LAYER 0 (z: 1): Real-Time 60fps Three.js WebGL2 Multi-Room 3D Stage -->
-      <canvas class="walkthrough-canvas" id="solmere-3d-canvas" aria-hidden="true"></canvas>
+      <!-- LAYER 0 (z: 2): Real-Time 60fps Three.js WebGL2 Complete 3D Resort & 4-Room World -->
+      <canvas class="walkthrough-canvas" id="solmere-3d-canvas" aria-label="Interactive 3D Solmere Resort — hover and click any of the 4 lakeside villas to enter"></canvas>
 
-      <!-- Instant fallback base image while WebGL2 warms on GPU -->
+      <!-- Instant fallback base image only before WebGL2 initializes -->
       <img class="hero-fallback-bg" id="hero-fallback-bg" src="assets/estate_hero.jpg" alt="Solmere twilight lakeside alpine resort chalets" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1600&q=85';">
 
-      <!-- LAYER 1 (z: 2): ACT 1 GIANT DEPTH-SANDWICHED SOLMERE WORDMARK + MIRROR LAKE REFLECTION -->
-      <div class="hero-title-sandwich" id="hero-title-sandwich" aria-label="Solmere Resort">
-        <h1 class="solmere-wordmark solmere-wordmark--sky" id="solmere-wordmark-sky">SOLMERE</h1>
-        <div class="solmere-wordmark solmere-wordmark--lake" id="solmere-wordmark-lake" aria-hidden="true">SOLMERE</div>
+      <!-- LAYER 1 (z: 8): FLOATING 3D VILLA HOVER CALLOUT BADGE (Tracks hovered 3D Villa!) -->
+      <div class="villa-hover-badge" id="villa-hover-badge" aria-hidden="true">
+        <span class="vhb-kicker" id="vhb-kicker">RESIDENCE 02 // FLAGSHIP</span>
+        <strong class="vhb-name" id="vhb-name">THE LANTERN</strong>
+        <span class="vhb-cta">CLICK TO ENTER 3D WALKTHROUGH →</span>
       </div>
 
-      <!-- LAYER 2 (z: 3): FOREGROUND CHALET ROOFLINE CUTOUT (Stands IN FRONT of giant SOLMERE!) -->
-      <div class="hero-chalets-fg" id="hero-chalets-fg" aria-hidden="true">
-        <img src="assets/estate_fg.png" alt="" fetchpriority="high" decoding="async" onerror="this.style.opacity='0';">
-      </div>
-
-      <!-- LAYER 3 (z: 4): ACT 2 STAGE 5 — GLOWING 3D LAPTOP ON STUDY DESK (Zooms Fullscreen into The Lantern!) -->
-      <div class="study-laptop-stage" id="study-laptop-stage" aria-hidden="true">
-        <div class="study-laptop-rig" id="study-laptop-rig">
-          <div class="laptop-lid">
-            <div class="laptop-camera-dot"></div>
-            <div class="laptop-screen">
-              <img src="assets/lantern_hero.jpg" alt="The Lantern architectural dossier preview on study laptop" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1200&q=85';">
-              <div class="laptop-screen-ui">
-                <div class="lsu-top">
-                  <span>SOLMERE ARCHIVE</span>
-                  <span>THE LANTERN // 01</span>
-                </div>
-                <div class="lsu-title">THE<br>LANTERN</div>
-                <div class="lsu-bar">
-                  <span>ANALYSIS</span>
-                  <span>685 M² · 2,710 M² · 1,840 M</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="laptop-base"></div>
+      <!-- LAYER 2 (z: 9): LAKEFRONT 4-VILLA DIRECT SELECTOR BAR (Visible at Lakefront Stage 0) -->
+      <div class="lakefront-villa-bar" id="lakefront-villa-bar" role="group" aria-label="Choose a lakeside villa to explore in 3D">
+        <span class="lvb-prompt">CHOOSE A RESIDENCE OR HOVER &amp; CLICK ANY VILLA IN 3D:</span>
+        <div class="lvb-pills">
+          <button type="button" class="villa-pick-btn" data-pick-villa="0">01 · The Aurora</button>
+          <button type="button" class="villa-pick-btn is-selected" data-pick-villa="1">02 · The Lantern</button>
+          <button type="button" class="villa-pick-btn" data-pick-villa="2">03 · The Fjord</button>
+          <button type="button" class="villa-pick-btn" data-pick-villa="3">04 · The Summit</button>
         </div>
       </div>
 
@@ -108,10 +91,15 @@
 
         <div class="hud-room-tag" id="hud-room-tag">01 // THE FRONT DOOR</div>
 
-        <a href="#dossier" class="hud-skip-btn" id="hud-skip-btn">
-          <span>SKIP TO DOSSIER</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+        <div class="hud-top-right-group">
+          <button type="button" class="hud-autotour-btn" id="hud-autotour-btn">
+            <span id="autotour-label">AUTO-TOUR</span>
+          </button>
+          <a href="#dossier" class="hud-skip-btn" id="hud-skip-btn">
+            <span>SKIP TO DOSSIER</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
       </div>
 
       <!-- Bottom-Left Architectural Room Title + Walkthrough Scrubber Timeline (Matches bbb.mp4 00:10-00:20) -->
@@ -172,8 +160,8 @@
 
       <div class="lantern-hero-body">
         <div class="lh-title-col">
-          <span class="lh-eyebrow">SOLMERE FLAGSHIP RESIDENCE // 01</span>
-          <h2 class="lh-title">THE<br>LANTERN</h2>
+          <span class="lh-eyebrow" id="dossier-villa-eyebrow">SOLMERE FLAGSHIP RESIDENCE // 02</span>
+          <h2 class="lh-title" id="dossier-villa-title">THE<br>LANTERN</h2>
           <ul class="lh-specs-list">
             <li>Four interconnected lakeside alpine estates</li>
             <li>24-meter cantilevered heated infinity pool</li>
@@ -186,10 +174,10 @@
       <div class="lantern-hero-bar">
         <span class="lhb-tag">ANALYSIS</span>
         <div class="lhb-metrics">
-          <div><strong>685 m²</strong><span>INTERIOR AREA</span></div>
+          <div><strong id="dossier-villa-area">685 m²</strong><span>INTERIOR AREA</span></div>
           <div><strong>2,710 m²</strong><span>SHORELINE PLOT</span></div>
           <div><strong>1,840 m</strong><span>ALPINE ELEVATION</span></div>
-          <div><strong>48</strong><span>MAX ESTATE GUESTS</span></div>
+          <div><strong id="dossier-villa-guests">48</strong><span>MAX ESTATE GUESTS</span></div>
         </div>
       </div>
     </section>
