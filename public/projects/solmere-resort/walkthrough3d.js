@@ -82,8 +82,8 @@ function buildCameraSplines(villaX) {
 
   // 14 C1-Continuous Architectural Waypoints (Zero wall collisions, exact bbb.mp4 framing)
   const posPoints = [
-    new THREE.Vector3(0, 3.9, 36.8),                      // 0.00: Panoramic 4-Villa Lake Hero
-    new THREE.Vector3(vx * 0.52, 3.15, 21.5),             // 0.08: Gliding across mirror lake toward chosen villa
+    new THREE.Vector3(0, 4.4, 48.0),                      // 0.00: Panoramic 4-Villa Lake Hero (frames all 4 villas at 16%..84%)
+    new THREE.Vector3(vx * 0.52, 3.35, 25.0),             // 0.08: Gliding across mirror lake toward chosen villa
     new THREE.Vector3(vx + 0.35, vy + 1.82, vz + 8.4),    // 0.15: Skimming heated infinity pool & burning fire bowl
     new THREE.Vector3(vx, vy + 1.72, vz + 1.15),          // 0.23: Crossing open double-height glass front doors
     new THREE.Vector3(vx, vy + 1.72, vz - 2.85),          // 0.31: THE FRONT DOOR (Foyer, Halo Light & Floating Stairs)
@@ -140,7 +140,7 @@ function initSoftware3DWalkthrough(canvas, viewportEl, callbacks = {}) {
   }
   if (!ctx) return null;
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.08, 220);
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.08, 260);
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
   const projTmp = new THREE.Vector3();
@@ -193,7 +193,7 @@ function initSoftware3DWalkthrough(canvas, viewportEl, callbacks = {}) {
     activeCanvas.height = Math.round(ch * dpr);
 
     const aspect = cw / ch;
-    camera.fov = aspect < 1.0 ? 54 : 42;
+    camera.fov = aspect < 1.0 ? 56 : 42;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
   }
@@ -404,8 +404,12 @@ function initSoftware3DWalkthrough(canvas, viewportEl, callbacks = {}) {
     const freeLookFade = 1.0 - Math.max(0, (p - 0.88) / 0.12);
     const swayX = ptr.sx * 0.52 * freeLookFade;
     const swayY = ptr.sy * 0.24 * freeLookFade;
+    const aspect = cw / ch;
+    const portraitLakePullback = aspect < 1.0
+      ? (1.0 - smoothstep(0.0, 0.16, p)) * clamp((1.18 / aspect - 1.0) * 33.0, 0, 56.0)
+      : 0;
 
-    camera.position.set(camPos.x + swayX * 0.35, camPos.y + swayY * 0.25, camPos.z);
+    camera.position.set(camPos.x + swayX * 0.35, camPos.y + swayY * 0.25 + portraitLakePullback * 0.04, camPos.z + portraitLakePullback);
     camera.lookAt(camLook.x + swayX, camLook.y + swayY, camLook.z);
     camera.updateMatrixWorld();
 
@@ -746,7 +750,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x081529, 0.0055);
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.08, 220);
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.08, 260);
   const mirrorCam = camera.clone();
 
   // Build Complete 3D Resort + 4 Villas + Interconnected 4-Room Suite
@@ -771,9 +775,9 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     fragmentShader: LAKE_FRAG,
   });
 
-  const lakeMesh = new THREE.Mesh(new THREE.PlaneGeometry(220, 110, 1, 1), lakeMat);
+  const lakeMesh = new THREE.Mesh(new THREE.PlaneGeometry(240, 150, 1, 1), lakeMat);
   lakeMesh.rotation.x = -Math.PI * 0.5;
-  lakeMesh.position.set(0, 0.0, 52.0);
+  lakeMesh.position.set(0, 0.0, 68.0);
   scene.add(lakeMesh);
 
   let splines = buildCameraSplines(world.getSelectedVilla().x);
@@ -781,6 +785,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   let smoothProgress = 0;
   let hoveredVillaIdx = -1;
   let externalHoverIdx = -1;
+  let viewAspect = 16 / 9;
 
   function resize() {
     const w = Math.max(1, viewportEl.clientWidth || window.innerWidth);
@@ -791,9 +796,9 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
 
-    const aspect = w / h;
-    camera.fov = aspect < 1.0 ? 54 : 42;
-    camera.aspect = aspect;
+    viewAspect = w / h;
+    camera.fov = viewAspect < 1.0 ? 56 : 42;
+    camera.aspect = viewAspect;
     camera.updateProjectionMatrix();
 
     mirrorRT.setSize(Math.max(256, Math.round(w * 0.5)), Math.max(144, Math.round(h * 0.5)));
@@ -902,8 +907,11 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     const freeLookFade = 1.0 - Math.max(0, (p - 0.88) / 0.12);
     const swayX = ptr.sx * 0.55 * freeLookFade;
     const swayY = ptr.sy * 0.26 * freeLookFade;
+    const portraitLakePullback = viewAspect < 1.0
+      ? (1.0 - smoothstep(0.0, 0.16, p)) * clamp((1.18 / viewAspect - 1.0) * 33.0, 0, 56.0)
+      : 0;
 
-    camera.position.set(camPos.x + swayX * 0.35, camPos.y + swayY * 0.25, camPos.z);
+    camera.position.set(camPos.x + swayX * 0.35, camPos.y + swayY * 0.25 + portraitLakePullback * 0.04, camPos.z + portraitLakePullback);
     camera.lookAt(camLook.x + swayX, camLook.y + swayY, camLook.z);
     camera.updateMatrixWorld();
 
