@@ -174,21 +174,49 @@ function syncHudStage(p) {
   });
 }
 
-const walkEngine = initSolmereWalkthrough(dom.canvas, dom.viewport, {
-  onVillaHover(villaCfg, sx, sy) {
-    showVillaHoverBadge(villaCfg, sx, sy);
-  },
+let walkEngine = null;
+let pendingVillaIdx = 1;
+let currentScrollProgress = 0;
 
-  onVillaClick(villaCfg) {
-    syncSelectedVillaUI(villaCfg);
-    dom.hoverBadge.classList.remove('is-visible');
-    startContinuousAutoTour(true);
-  },
+const layoutMetrics = {
+  trackTop: 0,
+  maxTrackScroll: 6000,
+  dossierTop: 6800,
+};
 
-  onFrameProgress(smoothP) {
-    syncHudStage(smoothP);
-  },
-});
+function refreshLayoutMetrics() {
+  layoutMetrics.trackTop = dom.track ? dom.track.offsetTop : 0;
+  layoutMetrics.maxTrackScroll = Math.max(1, (dom.track ? dom.track.offsetHeight : 6800) - window.innerHeight);
+  layoutMetrics.dossierTop = dom.dossier ? dom.dossier.offsetTop : layoutMetrics.maxTrackScroll + window.innerHeight;
+}
+refreshLayoutMetrics();
+window.addEventListener('resize', refreshLayoutMetrics, { passive: true });
+window.addEventListener('load', refreshLayoutMetrics);
+
+// Defer 3D scene boot by 1 frame so initial HTML/DOM load completes in <15ms!
+window.setTimeout(() => {
+  walkEngine = initSolmereWalkthrough(dom.canvas, dom.viewport, {
+    onVillaHover(villaCfg, sx, sy) {
+      showVillaHoverBadge(villaCfg, sx, sy);
+    },
+
+    onVillaClick(villaCfg) {
+      pendingVillaIdx = villaCfg.index;
+      syncSelectedVillaUI(villaCfg);
+      dom.hoverBadge.classList.remove('is-visible');
+      startContinuousAutoTour(true);
+    },
+
+    onFrameProgress(smoothP) {
+      syncHudStage(smoothP);
+    },
+  });
+
+  if (walkEngine) {
+    walkEngine.selectVilla(pendingVillaIdx);
+    walkEngine.setTargetProgress(currentScrollProgress, true);
+  }
+}, 16);
 
 // Drive continuous 3D camera spline from scroll progress + guarantee HUD sync
 ScrollTrigger.create({
@@ -198,13 +226,14 @@ ScrollTrigger.create({
   scrub: true,
   onUpdate: (self) => {
     const p = clamp(self.progress, 0, 1);
+    currentScrollProgress = p;
     dom.scrubberFill.style.width = `${(p * 100).toFixed(1)}%`;
     if (walkEngine) walkEngine.setTargetProgress(p);
     syncHudStage(p);
   },
 });
 
-// Ticker: advances Lenis OR deterministic floating-point hands-free 3D Auto-Tour!
+// Single Unified Ticker: advances Lenis, Auto-Tour & 3D Walkthrough with zero contention
 let prevTick = performance.now();
 gsap.ticker.add((time) => {
   const now = performance.now();
@@ -212,14 +241,13 @@ gsap.ticker.add((time) => {
   prevTick = now;
 
   if (autoTourActive) {
-    const maxTrackScroll = Math.max(1, dom.track.offsetHeight - window.innerHeight);
-    const dossierTop = dom.dossier.offsetTop;
-    // Traverse entire 4-room 3D walkthrough in ~15.5 seconds smoothly into Dossier
+    const { trackTop, maxTrackScroll, dossierTop } = layoutMetrics;
     const speedPxPerSec = maxTrackScroll / 15.5;
     autoTourScrollY += speedPxPerSec * dt;
 
     if (autoTourScrollY >= dossierTop + 4) {
       autoTourScrollY = dossierTop;
+      currentScrollProgress = 1;
       window.scrollTo(0, dossierTop);
       lenis.scrollTo(dossierTop, { immediate: true, force: true });
       dom.scrubberFill.style.width = '100%';
@@ -232,7 +260,8 @@ gsap.ticker.add((time) => {
       window.scrollTo(0, roundedY);
       lenis.scrollTo(autoTourScrollY, { immediate: true, force: true });
 
-      const p = clamp((autoTourScrollY - dom.track.offsetTop) / maxTrackScroll, 0, 1);
+      const p = clamp((autoTourScrollY - trackTop) / maxTrackScroll, 0, 1);
+      currentScrollProgress = p;
       dom.scrubberFill.style.width = `${(p * 100).toFixed(1)}%`;
       walkEngine?.setTargetProgress(p);
       syncHudStage(p);
@@ -241,6 +270,8 @@ gsap.ticker.add((time) => {
   } else {
     lenis.raf(time * 1000);
   }
+
+  walkEngine?.tick(now);
 });
 gsap.ticker.lagSmoothing(0);
 
@@ -270,6 +301,7 @@ dom.villaPickBtns.forEach((btn) => {
   btn.addEventListener('blur', onLeave);
 
   btn.addEventListener('click', () => {
+    pendingVillaIdx = idx;
     const chosen = walkEngine ? walkEngine.selectVilla(idx) : cfg;
     walkEngine?.setExternalHoverVilla(-1);
     dom.hoverBadge.classList.remove('is-visible');

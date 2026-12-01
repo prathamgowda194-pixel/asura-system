@@ -23,19 +23,15 @@ function toTex(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   return t;
 }
 
-/** Honed Travertine / Dolomite Limestone Ashlar Blocks (Albedo + Bump, ultra-fast 256x256) */
+/** Honed Travertine / Dolomite Limestone Ashlar Blocks (Ultra-fast 256x256 single albedo pass) */
 export function createLimestoneTextures(rx = 3, ry = 2) {
   const w = 256;
   const h = 256;
   const colC = makeCanvas(w, h);
-  const bmpC = makeCanvas(w, h);
   const ctx = colC.getContext('2d');
-  const btx = bmpC.getContext('2d');
 
   ctx.fillStyle = '#dfd6c7';
   ctx.fillRect(0, 0, w, h);
-  btx.fillStyle = '#808080';
-  btx.fillRect(0, 0, w, h);
 
   const rows = 8;
   const cols = 4;
@@ -51,30 +47,23 @@ export function createLimestoneTextures(rx = 3, ry = 2) {
       ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 21})`;
       ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
 
-      ctx.fillStyle = 'rgba(140, 128, 112, 0.45)';
+      ctx.fillStyle = 'rgba(132, 120, 104, 0.52)';
       ctx.fillRect(x, y, colW, 1.5);
       ctx.fillRect(x, y, 1.5, rowH);
-
-      btx.fillStyle = '#383838';
-      btx.fillRect(x, y, colW, 2);
-      btx.fillRect(x, y, 2, rowH);
     }
   }
 
   return {
     map: toTex(colC, rx, ry, true),
-    bumpMap: toTex(bmpC, rx, ry, false),
   };
 }
 
-/** Slatted Western Red Cedar Ceiling & Warm Oak Planks (ultra-fast 256x256) */
+/** Slatted Western Red Cedar Ceiling & Warm Oak Planks (Ultra-fast 256x256 single albedo pass) */
 export function createWoodTextures(tone = 'cedar', rx = 2, ry = 2) {
   const w = 256;
   const h = 256;
   const colC = makeCanvas(w, h);
-  const bmpC = makeCanvas(w, h);
   const ctx = colC.getContext('2d');
-  const btx = bmpC.getContext('2d');
 
   const palettes = {
     cedar: [168, 114, 70],
@@ -98,18 +87,12 @@ export function createWoodTextures(tone = 'cedar', rx = 2, ry = 2) {
     ctx.fillRect(x, 0, slatW, h);
 
     const gap = tone === 'cedar' ? 2 : 1;
-    ctx.fillStyle = 'rgba(18, 11, 7, 0.65)';
+    ctx.fillStyle = 'rgba(18, 11, 7, 0.68)';
     ctx.fillRect(x, 0, gap, h);
-
-    btx.fillStyle = '#969696';
-    btx.fillRect(x + gap, 0, slatW - gap, h);
-    btx.fillStyle = '#202020';
-    btx.fillRect(x, 0, gap, h);
   }
 
   return {
     map: toTex(colC, rx, ry, true),
-    bumpMap: toTex(bmpC, rx, ry, false),
   };
 }
 

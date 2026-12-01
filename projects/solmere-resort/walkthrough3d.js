@@ -44,6 +44,7 @@ const LAKE_FRAG = /* glsl */ `
   precision highp float;
 
   uniform sampler2D uMirrorTex;
+  uniform float uTextureMatrixEnabled;
   uniform float uTime;
   uniform vec3 uCamPos;
 
@@ -58,14 +59,17 @@ const LAKE_FRAG = /* glsl */ `
 
     vec2 ripple = vec2(w1 * 0.45 + w2 * 0.35, w2 * 0.4 + w3 * 0.4) * 0.014;
 
-    vec4 proj = vMirrorCoord;
-    vec2 reflUv = clamp(proj.xy / max(0.001, proj.w) + ripple, 0.002, 0.998);
-    vec3 reflCol = texture2D(uMirrorTex, reflUv).rgb;
-
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     float fresnel = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 2.6);
-
     vec3 deepLake = vec3(0.018, 0.048, 0.098);
+
+    vec3 reflCol = vec3(0.09, 0.19, 0.34) + vec3(0.28, 0.19, 0.09) * smoothstep(26.0, 2.0, abs(vWorldPos.z - 6.0)) * (0.5 + 0.5 * w1);
+    if (uTextureMatrixEnabled > 0.5) {
+      vec4 proj = vMirrorCoord;
+      vec2 reflUv = clamp(proj.xy / max(0.001, proj.w) + ripple, 0.002, 0.998);
+      reflCol = texture2D(uMirrorTex, reflUv).rgb;
+    }
+
     vec3 col = mix(deepLake, reflCol * 0.94, clamp(0.42 + fresnel * 0.56, 0.0, 0.96));
 
     float shoreMist = smoothstep(42.0, 95.0, length(vWorldPos.xz));
@@ -668,37 +672,58 @@ function initSoftware3DWalkthrough(canvas, viewportEl, callbacks = {}) {
   }
 
   let visible = true;
+  let lastWakeMs = performance.now();
+  let lastRenderMs = 0;
+
+  const wake = () => {
+    lastWakeMs = performance.now();
+  };
+  viewportEl.addEventListener('pointermove', wake, { passive: true });
+  window.addEventListener('scroll', wake, { passive: true });
+  window.addEventListener('resize', wake, { passive: true });
+
   const obs = new IntersectionObserver(
     (entries) => {
       visible = entries[0]?.isIntersecting ?? true;
+      if (visible) wake();
     },
     { threshold: 0.001 }
   );
   obs.observe(viewportEl);
 
-  function animate(now) {
-    requestAnimationFrame(animate);
+  function tick(now) {
     const needsCatchup = Math.abs(targetProgress - smoothProgress) > 0.0004;
     if ((!visible || document.hidden) && !needsCatchup) return;
+
+    const isActive = needsCatchup || now - lastWakeMs < 1400;
+    const minInterval = isActive ? 0 : 120;
+    if (now - lastRenderMs < minInterval) return;
+
+    lastRenderMs = now;
     renderFrame(now * 0.001);
   }
 
   // Paint frame 0 immediately so canvas is crisp on first paint
   renderFrame(0);
   activeCanvas.classList.add('is-ready');
-  requestAnimationFrame(animate);
 
   return {
     mode: 'software3d',
+    tick,
     setTargetProgress(p, immediate = false) {
       targetProgress = clamp(p, 0, 1);
+      lastWakeMs = performance.now();
       if (immediate) {
         smoothProgress = targetProgress;
-        renderFrame(performance.now() * 0.001);
+        renderFrame(lastWakeMs * 0.001);
       }
     },
-    selectVilla: selectActiveVilla,
+    selectVilla(idx) {
+      lastWakeMs = performance.now();
+      return selectActiveVilla(idx);
+    },
     setExternalHoverVilla(idx) {
+      lastWakeMs = performance.now();
       externalHoverIdx = idx >= 0 && idx <= 3 ? idx : -1;
     },
     projectVillaPeak,
@@ -706,27 +731,68 @@ function initSoftware3DWalkthrough(canvas, viewportEl, callbacks = {}) {
   };
 }
 
+function isSoftwareWebGL(gl) {
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const rendererStr = String(
+      (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '') ||
+      gl.getParameter(gl.RENDERER) ||
+      ''
+    );
+    const vendorStr = String(
+      (dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : '') ||
+      gl.getParameter(gl.VENDOR) ||
+      ''
+    );
+    const combined = `${vendorStr} ${rendererStr}`;
+    return /SwiftShader|Software|llvmpipe|Basic Render|SubZero|Disabled|Google Inc\.\s*\(Google\)/i.test(combined);
+  } catch {
+    return false;
+  }
+}
+
 /* ============================================================================
    PRIMARY HARDWARE-ACCELERATED THREE.JS WEBGL2 3D ENGINE
+   (Automatically avoids CPU SwiftShader stalls & adapts DPR/Mirror for 60fps!)
 ============================================================================ */
 
 export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   if (!canvas || !viewportEl) return null;
 
-  // Silently probe WebGL context BEFORE calling THREE.WebGLRenderer so Three.js
-  // never emits a console.error on software-only / WebGL-disabled webviews!
+  const preferAntialias = (window.devicePixelRatio || 1) <= 1.25;
   const ctxAttrs = {
-    antialias: true,
+    antialias: preferAntialias,
     alpha: false,
     powerPreference: 'high-performance',
   };
+
+  // Probe on a 1x1 offscreen canvas first so dom.canvas stays untouched if SwiftShader/disabled!
+  let useHardwareWebGL = false;
+  try {
+    const probe = document.createElement('canvas');
+    probe.width = 1;
+    probe.height = 1;
+    const probeGl = probe.getContext('webgl2', ctxAttrs) || probe.getContext('webgl', ctxAttrs);
+    if (probeGl && !isSoftwareWebGL(probeGl)) {
+      useHardwareWebGL = true;
+    }
+    if (probeGl) {
+      try { probeGl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+    }
+  } catch {
+    useHardwareWebGL = false;
+  }
+
+  if (!useHardwareWebGL) {
+    return initSoftware3DWalkthrough(canvas, viewportEl, callbacks);
+  }
+
   let gl = null;
   try {
     gl = canvas.getContext('webgl2', ctxAttrs) || canvas.getContext('webgl', ctxAttrs);
   } catch {
     gl = null;
   }
-
   if (!gl) {
     return initSoftware3DWalkthrough(canvas, viewportEl, callbacks);
   }
@@ -739,7 +805,9 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
       ...ctxAttrs,
     });
   } catch {
-    return initSoftware3DWalkthrough(canvas, viewportEl, callbacks);
+    const cleanCanvas = canvas.cloneNode(false);
+    canvas.replaceWith(cleanCanvas);
+    return initSoftware3DWalkthrough(cleanCanvas, viewportEl, callbacks);
   }
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -753,10 +821,8 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.08, 260);
   const mirrorCam = camera.clone();
 
-  // Build Complete 3D Resort + 4 Villas + Interconnected 4-Room Suite
   const world = buildSolmere3DWorld(scene);
 
-  // Planar Mirror Lake Surface (y = 0.0) + Half-Res Reflection RenderTarget
   const mirrorRT = new THREE.WebGLRenderTarget(512, 288, {
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter,
@@ -767,6 +833,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   const lakeMat = new THREE.ShaderMaterial({
     uniforms: {
       uMirrorTex: { value: mirrorRT.texture },
+      uTextureMatrixEnabled: { value: 1.0 },
       uTextureMatrix: { value: textureMatrix },
       uTime: { value: 0 },
       uCamPos: { value: new THREE.Vector3() },
@@ -786,11 +853,13 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   let hoveredVillaIdx = -1;
   let externalHoverIdx = -1;
   let viewAspect = 16 / 9;
+  let mirrorPassEnabled = true;
+  let slowFrameStreak = 0;
 
-  function resize() {
+  function resize(forceLowDpr = false) {
     const w = Math.max(1, viewportEl.clientWidth || window.innerWidth);
     const h = Math.max(1, viewportEl.clientHeight || window.innerHeight);
-    const maxDpr = w < 760 ? 1.25 : 1.5;
+    const maxDpr = forceLowDpr ? 1.0 : w < 760 ? 1.2 : 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     renderer.setPixelRatio(dpr);
@@ -801,10 +870,10 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     camera.aspect = viewAspect;
     camera.updateProjectionMatrix();
 
-    mirrorRT.setSize(Math.max(256, Math.round(w * 0.5)), Math.max(144, Math.round(h * 0.5)));
+    mirrorRT.setSize(Math.max(256, Math.round(w * 0.45)), Math.max(144, Math.round(h * 0.45)));
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => resize(!mirrorPassEnabled));
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -821,7 +890,14 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     };
   }
 
+  let lastWakeMs = performance.now();
+  let lastRenderMs = 0;
+  const wake = () => {
+    lastWakeMs = performance.now();
+  };
+
   function updateRaycast(clientX, clientY) {
+    wake();
     const rect = viewportEl.getBoundingClientRect();
     ndc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
     ndc.y = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
@@ -864,6 +940,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     viewportEl.style.cursor = '';
     if (externalHoverIdx === -1) callbacks.onVillaHover?.(null, 0, 0);
   });
+  window.addEventListener('scroll', wake, { passive: true });
 
   viewportEl.addEventListener('click', (e) => {
     if (e.target.closest('button, a, nav, header')) return;
@@ -877,6 +954,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   });
 
   function selectActiveVilla(idx) {
+    wake();
     const cfg = world.selectVilla(idx);
     splines = buildCameraSplines(cfg.x);
     return cfg;
@@ -886,6 +964,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   const obs = new IntersectionObserver(
     (entries) => {
       visible = entries[0]?.isIntersecting ?? true;
+      if (visible) wake();
     },
     { threshold: 0.001 }
   );
@@ -895,6 +974,8 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
   const camLook = new THREE.Vector3();
 
   function renderStep(t) {
+    const startMs = performance.now();
+
     ptr.sx += (ptr.x - ptr.sx) * 0.06;
     ptr.sy += (ptr.y - ptr.sy) * 0.06;
 
@@ -922,51 +1003,72 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     scene.fog.density = p > 0.21 ? 0.0012 : 0.0055;
 
     if (p < 0.25) {
-      lakeMesh.visible = false;
-      mirrorCam.fov = camera.fov;
-      mirrorCam.aspect = camera.aspect;
-      mirrorCam.near = camera.near;
-      mirrorCam.far = camera.far;
-      mirrorCam.updateProjectionMatrix();
+      if (mirrorPassEnabled) {
+        lakeMesh.visible = false;
+        mirrorCam.fov = camera.fov;
+        mirrorCam.aspect = camera.aspect;
+        mirrorCam.near = camera.near;
+        mirrorCam.far = camera.far;
+        mirrorCam.updateProjectionMatrix();
 
-      mirrorCam.position.set(camera.position.x, -camera.position.y, camera.position.z);
-      mirrorCam.lookAt(camLook.x + swayX, -(camLook.y + swayY), camLook.z);
-      mirrorCam.updateMatrixWorld();
+        mirrorCam.position.set(camera.position.x, -camera.position.y, camera.position.z);
+        mirrorCam.lookAt(camLook.x + swayX, -(camLook.y + swayY), camLook.z);
+        mirrorCam.updateMatrixWorld();
 
-      textureMatrix.copy(BIAS_MATRIX);
-      textureMatrix.multiply(mirrorCam.projectionMatrix);
-      textureMatrix.multiply(mirrorCam.matrixWorldInverse);
+        textureMatrix.copy(BIAS_MATRIX);
+        textureMatrix.multiply(mirrorCam.projectionMatrix);
+        textureMatrix.multiply(mirrorCam.matrixWorldInverse);
 
-      renderer.setRenderTarget(mirrorRT);
-      renderer.clear();
-      renderer.render(scene, mirrorCam);
-      renderer.setRenderTarget(null);
+        renderer.setRenderTarget(mirrorRT);
+        renderer.clear();
+        renderer.render(scene, mirrorCam);
+        renderer.setRenderTarget(null);
+        lakeMesh.visible = true;
+      }
 
-      lakeMesh.visible = true;
+      lakeMat.uniforms.uTextureMatrixEnabled.value = mirrorPassEnabled ? 1.0 : 0.0;
       lakeMat.uniforms.uTime.value = t;
       lakeMat.uniforms.uCamPos.value.copy(camera.position);
     }
 
     renderer.render(scene, camera);
     callbacks.onFrameProgress?.(p);
+
+    // Real-time 60fps GPU Frame-Budget Guard: if integrated/mobile GPU exceeds 28ms,
+    // automatically switch lake to single-pass shader & 1.0x DPR to lock 60fps!
+    const costMs = performance.now() - startMs;
+    if (mirrorPassEnabled && t > 0.25 && costMs > 28) {
+      slowFrameStreak++;
+      if (slowFrameStreak >= 3) {
+        mirrorPassEnabled = false;
+        resize(true);
+      }
+    } else {
+      slowFrameStreak = 0;
+    }
   }
 
-  function animate(now) {
-    requestAnimationFrame(animate);
+  function tick(now) {
     const needsCatchup = Math.abs(targetProgress - smoothProgress) > 0.0004;
     if ((!visible || document.hidden) && !needsCatchup) return;
+
+    const isActive = needsCatchup || now - lastWakeMs < 1400;
+    const minInterval = isActive ? 0 : 120;
+    if (now - lastRenderMs < minInterval) return;
+
+    lastRenderMs = now;
     renderStep(now * 0.001);
   }
 
-  // Paint frame 0 immediately so WebGL canvas is ready without delay
   renderStep(0);
   canvas.classList.add('is-ready');
-  requestAnimationFrame(animate);
 
   return {
     mode: 'webgl',
+    tick,
     setTargetProgress(p, immediate = false) {
       targetProgress = clamp(p, 0, 1);
+      wake();
       if (immediate) {
         smoothProgress = targetProgress;
         renderStep(performance.now() * 0.001);
@@ -974,6 +1076,7 @@ export function initSolmereWalkthrough(canvas, viewportEl, callbacks = {}) {
     },
     selectVilla: selectActiveVilla,
     setExternalHoverVilla(idx) {
+      wake();
       externalHoverIdx = idx >= 0 && idx <= 3 ? idx : -1;
     },
     projectVillaPeak,

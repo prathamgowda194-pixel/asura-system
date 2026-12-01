@@ -90,36 +90,26 @@ export function buildSolmere3DWorld(scene) {
   const mats = {
     limestone: new THREE.MeshStandardMaterial({
       map: stoneWallTex.map,
-      bumpMap: stoneWallTex.bumpMap,
-      bumpScale: 0.03,
       roughness: 0.72,
       metalness: 0.04,
     }),
     limestoneFloor: new THREE.MeshStandardMaterial({
       map: stoneTex.map,
-      bumpMap: stoneTex.bumpMap,
-      bumpScale: 0.012,
-      roughness: 0.34,
+      roughness: 0.36,
       metalness: 0.08,
     }),
     cedar: new THREE.MeshStandardMaterial({
       map: cedarTex.map,
-      bumpMap: cedarTex.bumpMap,
-      bumpScale: 0.025,
       roughness: 0.62,
       metalness: 0.05,
     }),
     oak: new THREE.MeshStandardMaterial({
       map: oakTex.map,
-      bumpMap: oakTex.bumpMap,
-      bumpScale: 0.015,
       roughness: 0.45,
       metalness: 0.06,
     }),
     walnut: new THREE.MeshStandardMaterial({
       map: walnutTex.map,
-      bumpMap: walnutTex.bumpMap,
-      bumpScale: 0.018,
       roughness: 0.42,
       metalness: 0.08,
     }),
@@ -143,13 +133,12 @@ export function buildSolmere3DWorld(scene) {
       roughness: 0.28,
       metalness: 0.85,
     }),
-    glass: new THREE.MeshPhysicalMaterial({
+    glass: new THREE.MeshStandardMaterial({
       color: 0x9ec8e8,
       transparent: true,
-      opacity: 0.22,
-      roughness: 0.06,
-      metalness: 0.1,
-      reflectivity: 0.9,
+      opacity: 0.24,
+      roughness: 0.08,
+      metalness: 0.28,
       depthWrite: false,
     }),
     marble: new THREE.MeshStandardMaterial({
