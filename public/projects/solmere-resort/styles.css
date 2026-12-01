@@ -960,6 +960,8 @@ body:not([data-stage="0"]) .room-callout {
 }
 
 .mat-chip {
+  position: relative;
+  overflow: hidden;
   padding: 12px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.62);
@@ -967,6 +969,24 @@ body:not([data-stage="0"]) .room-callout {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease, border-color 0.25s ease;
+}
+
+.mat-chip::after,
+.int-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.34) 0%, transparent 62%);
+  transition: opacity 0.25s ease;
+}
+
+.mat-chip:hover::after,
+.int-thumb:hover::after {
+  opacity: 1;
 }
 
 .mat-swatch {

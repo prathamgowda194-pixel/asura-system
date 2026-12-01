@@ -23,10 +23,10 @@ function toTex(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   return t;
 }
 
-/** Honed Travertine / Dolomite Limestone Ashlar Blocks (Albedo + Bump) */
+/** Honed Travertine / Dolomite Limestone Ashlar Blocks (Albedo + Bump, ultra-fast 256x256) */
 export function createLimestoneTextures(rx = 3, ry = 2) {
-  const w = 512;
-  const h = 512;
+  const w = 256;
+  const h = 256;
   const colC = makeCanvas(w, h);
   const bmpC = makeCanvas(w, h);
   const ctx = colC.getContext('2d');
@@ -49,23 +49,15 @@ export function createLimestoneTextures(rx = 3, ry = 2) {
       const y = r * rowH;
       const shade = 216 + ((r * 17 + c * 31) % 18) - 9;
       ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 21})`;
-      ctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
+      ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
 
-      // Subtle mineral travertine veins
-      ctx.fillStyle = 'rgba(165, 150, 130, 0.14)';
-      for (let v = 0; v < 5; v++) {
-        const vy = y + ((v * 19 + r * 7) % (rowH - 8)) + 4;
-        ctx.fillRect(x + 4, vy, colW - 8, 2);
-      }
-
-      // Recessed mortar joints
       ctx.fillStyle = 'rgba(140, 128, 112, 0.45)';
-      ctx.fillRect(x, y, colW, 2);
-      ctx.fillRect(x, y, 2, rowH);
+      ctx.fillRect(x, y, colW, 1.5);
+      ctx.fillRect(x, y, 1.5, rowH);
 
       btx.fillStyle = '#383838';
-      btx.fillRect(x, y, colW, 3);
-      btx.fillRect(x, y, 3, rowH);
+      btx.fillRect(x, y, colW, 2);
+      btx.fillRect(x, y, 2, rowH);
     }
   }
 
@@ -75,10 +67,10 @@ export function createLimestoneTextures(rx = 3, ry = 2) {
   };
 }
 
-/** Slatted Western Red Cedar Ceiling & Warm Oak Planks */
+/** Slatted Western Red Cedar Ceiling & Warm Oak Planks (ultra-fast 256x256) */
 export function createWoodTextures(tone = 'cedar', rx = 2, ry = 2) {
-  const w = 512;
-  const h = 512;
+  const w = 256;
+  const h = 256;
   const colC = makeCanvas(w, h);
   const bmpC = makeCanvas(w, h);
   const ctx = colC.getContext('2d');
@@ -92,7 +84,7 @@ export function createWoodTextures(tone = 'cedar', rx = 2, ry = 2) {
   };
   const base = palettes[tone] || palettes.cedar;
 
-  const slats = tone === 'cedar' ? 24 : 10;
+  const slats = tone === 'cedar' ? 20 : 8;
   const slatW = w / slats;
 
   for (let i = 0; i < slats; i++) {
@@ -105,15 +97,7 @@ export function createWoodTextures(tone = 'cedar', rx = 2, ry = 2) {
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.fillRect(x, 0, slatW, h);
 
-    // Fine longitudinal wood grain
-    ctx.fillStyle = 'rgba(30, 16, 8, 0.12)';
-    for (let k = 0; k < 6; k++) {
-      const gx = x + ((k * 13 + i * 5) % Math.max(2, slatW - 3));
-      ctx.fillRect(gx, 0, 1.2, h);
-    }
-
-    // Shadow gap between slats
-    const gap = tone === 'cedar' ? 3 : 1.5;
+    const gap = tone === 'cedar' ? 2 : 1;
     ctx.fillStyle = 'rgba(18, 11, 7, 0.65)';
     ctx.fillRect(x, 0, gap, h);
 
@@ -292,7 +276,7 @@ export function createLaptopScreenCanvas() {
     tex.needsUpdate = true;
   }
 
-  return { tex, draw };
+  return { tex, canvas, draw };
 }
 
 /** Crisp Procedural 3D SOLMERE Architectural Monument Wordmark Texture (Zero external font fetch delay!) */

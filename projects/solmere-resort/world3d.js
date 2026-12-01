@@ -68,9 +68,11 @@ export function buildSolmere3DWorld(scene) {
     return t;
   };
 
-  // Load Nano Banana twilight alpine vistas for window backdrops & laptop dossier preview
+  // Load Nano Banana twilight alpine vistas for 3D window backdrops & laptop dossier preview
   const vistaMountainsTex = loadSRGB('assets/lantern_hero.jpg');
+  const vistaFoyerTex = loadSRGB('assets/room_foyer.jpg');
   const vistaGreatTex = loadSRGB('assets/room_great.jpg');
+  const vistaKitchenTex = loadSRGB('assets/room_kitchen.jpg');
   const vistaStudyTex = loadSRGB('assets/room_study.jpg');
 
   // Shared PBR Materials
@@ -302,11 +304,16 @@ export function buildSolmere3DWorld(scene) {
   }
   exteriorGroup.add(pineInst);
 
-  // Ambient Exterior Blue-Hour Lighting
-  scene.add(new THREE.HemisphereLight(0x6b9cd6, 0x1a1510, 1.35));
-  const moonKey = new THREE.DirectionalLight(0x9ec4f8, 1.55);
+  // Ambient Exterior + Interior Balanced PBR Rig (1 Hemisphere + 1 Key + 1 Dynamic Following PointLight = Instant <20ms Shader Compile!)
+  scene.add(new THREE.HemisphereLight(0x9bc2f0, 0x4b3826, 1.95));
+  const moonKey = new THREE.DirectionalLight(0xdbeafe, 1.45);
   moonKey.position.set(-18, 28, 24);
   scene.add(moonKey);
+
+  // Single Dynamic Practical PointLight that smoothly follows the camera from Lakefront -> Foyer -> Hearth -> Kitchen -> Study!
+  const dynamicRoomLight = new THREE.PointLight(0xffcf8c, 32, 28, 1.35);
+  dynamicRoomLight.position.set(-6.5, 5.2, 2.0);
+  scene.add(dynamicRoomLight);
 
   /* ==========================================================================
      2. BUILD THE 4 INTERACTIVE RAYCAST-SELECTABLE 3D GABLED LAKESIDE VILLAS
@@ -427,7 +434,7 @@ export function buildSolmere3DWorld(scene) {
     const proxyMat = new THREE.MeshStandardMaterial({
       color: 0xf4c886,
       emissive: 0xd98a36,
-      emissiveIntensity: 0.95,
+      emissiveIntensity: 1.05,
       roughness: 0.6,
     });
     const proxyBack = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 6.2), proxyMat);
@@ -439,11 +446,6 @@ export function buildSolmere3DWorld(scene) {
     proxyFloor.position.set(0, 0.02, -5.0);
     proxyInterior.add(proxyBack, proxyGable, proxyFloor);
     vGroup.add(proxyInterior);
-
-    // Exterior Warm Interior Spill PointLight (intensifies on hover!)
-    const warmSpill = new THREE.PointLight(0xffb457, 18, 22, 1.6);
-    warmSpill.position.set(0, 3.6, 1.2);
-    vGroup.add(warmSpill);
 
     // Champagne-Gold 3D Architectural Hover Outline Rig!
     const highlightMat = new THREE.MeshBasicMaterial({
@@ -490,7 +492,7 @@ export function buildSolmere3DWorld(scene) {
       doorPivotL,
       doorPivotR,
       proxyInterior,
-      warmSpill,
+      proxyMat,
       poolWaterMat,
       highlightMat,
       hoverMix: 0,
@@ -553,7 +555,7 @@ export function buildSolmere3DWorld(scene) {
   addBox(foyer, 1.38, 2.62, 0.12, 0, 5.22, -11.82, mats.cobaltDoor);
   // Lower dark framed garden glass portal under mezzanine
   addBox(foyer, 2.2, 3.1, 0.12, 0, 1.55, -11.85, mats.blackSteel);
-  addBox(foyer, 1.95, 2.9, 0.14, 0, 1.55, -11.83, new THREE.MeshBasicMaterial({ map: vistaMountainsTex }));
+  addBox(foyer, 1.95, 2.9, 0.14, 0, 1.55, -11.83, new THREE.MeshBasicMaterial({ map: vistaFoyerTex }));
 
   // Floating Open-Riser Oak & Glass Staircase along Right Foyer Wall
   for (let s = 0; s < 14; s++) {
@@ -571,15 +573,11 @@ export function buildSolmere3DWorld(scene) {
   stairGlass.rotation.x = Math.atan2(3.64, 7.84);
   foyer.add(stairGlass);
 
-  // Suspended Glowing Circular Halo Chandelier + Warm Foyer Light
+  // Suspended Glowing Circular Halo Chandelier
   const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.045, 12, 64), mats.warmGlow);
   haloRing.rotation.x = Math.PI * 0.5;
   haloRing.position.set(0, 5.65, -5.6);
   foyer.add(haloRing);
-
-  const foyerLight = new THREE.PointLight(0xffdfb0, 26, 20, 1.4);
-  foyerLight.position.set(0, 5.4, -5.6);
-  foyer.add(foyerLight);
 
   // Woven Sisal Runner Rug
   const runner = new THREE.Mesh(
@@ -624,10 +622,6 @@ export function buildSolmere3DWorld(scene) {
     greatRoom.add(fl);
     animatedFlames.push({ mesh: fl, baseY: 0.78, phase: f * 0.85 });
   }
-
-  const hearthLight = new THREE.PointLight(0xffa952, 28, 18, 1.35);
-  hearthLight.position.set(-13.8, 2.8, -7.4);
-  greatRoom.add(hearthLight);
 
   // Twin Towering Twilight Alpine Peak Picture Windows flanking Fireplace (00:13-00:14!)
   const winMat = new THREE.MeshBasicMaterial({ map: vistaGreatTex });
@@ -714,7 +708,7 @@ export function buildSolmere3DWorld(scene) {
   // Twilight Alpine Evergreens Picture Window on East Wall (x = +16.75, z = -8.6)
   const kitWin = new THREE.Mesh(
     new THREE.PlaneGeometry(5.2, 3.8),
-    new THREE.MeshBasicMaterial({ map: vistaMountainsTex })
+    new THREE.MeshBasicMaterial({ map: vistaKitchenTex })
   );
   kitWin.rotation.y = -Math.PI * 0.5;
   kitWin.position.set(16.76, 3.1, -8.6);
@@ -734,10 +728,6 @@ export function buildSolmere3DWorld(scene) {
     orb.position.set(gx, gy, gz);
     kitchen.add(cord, orb);
   }
-
-  const kitLight = new THREE.PointLight(0xffe1b5, 28, 18, 1.35);
-  kitLight.position.set(11.8, 3.8, -7.6);
-  kitchen.add(kitLight);
 
   // Sculpted Solid Oak Dining Table & 6 Walnut Chairs (Foreground-Left of Kitchen)
   addBox(kitchen, 1.15, 0.07, 3.5, 9.2, 0.76, -6.2, mats.oak);
@@ -847,10 +837,6 @@ export function buildSolmere3DWorld(scene) {
   lampShade.position.set(12.18, 1.24, -19.55);
   study.add(lampBase, lampStem, lampShade);
 
-  const studyLight = new THREE.PointLight(0xffdca8, 22, 14, 1.4);
-  studyLight.position.set(11.8, 2.35, -18.8);
-  study.add(studyLight);
-
   /* ---- THE REAL 3D GLOWING OPEN LAPTOP ON THE STUDY DESK ---- */
   const laptopScreen = createLaptopScreenCanvas();
   const laptopBgImg = new Image();
@@ -908,7 +894,7 @@ export function buildSolmere3DWorld(scene) {
   };
   selectVilla(1);
 
-  function updateWorldAnimations(timeSec, hoveredIdx, doorOpenMix) {
+  function updateWorldAnimations(timeSec, hoveredIdx, doorOpenMix, camWorldPos, progress = 0) {
     // 1. Animate terrace fire-bowl & Great Room linear fireplace flames
     for (const f of animatedFlames) {
       const s = 0.84 + 0.24 * Math.sin(timeSec * 9.5 + f.phase) + 0.12 * Math.cos(timeSec * 15.2 + f.phase);
@@ -916,7 +902,18 @@ export function buildSolmere3DWorld(scene) {
       f.mesh.position.y = f.baseY + (s - 1) * 0.12;
     }
 
-    // 2. Smoothly animate 4-Villa Hover Highlight Outlines, Interior Radiance & Swinging Doors!
+    // 2. Smoothly glide our single warm architectural PointLight with the active villa / camera room!
+    if (progress < 0.18) {
+      const focusIdx = hoveredIdx !== -1 ? hoveredIdx : selectedVillaIdx;
+      const fx = VILLA_CATALOG[focusIdx].x;
+      dynamicRoomLight.position.lerp(new THREE.Vector3(fx, 5.2, 2.4), 0.12);
+      dynamicRoomLight.intensity = hoveredIdx !== -1 ? 42 : 28;
+    } else if (camWorldPos) {
+      dynamicRoomLight.position.set(camWorldPos.x, camWorldPos.y + 1.8, camWorldPos.z - 1.5);
+      dynamicRoomLight.intensity = 30;
+    }
+
+    // 3. Smoothly animate 4-Villa Hover Highlight Outlines, Interior Radiance & Swinging Doors!
     villaControllers.forEach((vc, i) => {
       const isHovered = i === hoveredIdx;
       const isSelected = i === selectedVillaIdx;
@@ -924,7 +921,7 @@ export function buildSolmere3DWorld(scene) {
       vc.hoverMix += (targetHover - vc.hoverMix) * 0.14;
 
       vc.highlightMat.opacity = vc.hoverMix * 0.92;
-      vc.warmSpill.intensity = 18 + vc.hoverMix * 18 + (isSelected ? 6 : 0);
+      vc.proxyMat.emissiveIntensity = 1.05 + vc.hoverMix * 0.85;
       vc.poolWaterMat.emissiveIntensity = 1.35 + vc.hoverMix * 0.85;
 
       // Swing open the selected villa's double-height glass front doors as camera approaches!

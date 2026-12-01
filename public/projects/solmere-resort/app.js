@@ -8,9 +8,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* ============================================================================
    SOLMERE // INTERACTIVE 4-VILLA SELECTION + CONTINUOUS 3D SPLINE WALKTHROUGH
-   - Hover any of the 4 3D lakeside villas -> glows & shows live callout badge
-   - Click any villa (or selector pill) -> locks 3D camera spline to that villa
-     and initiates continuous cinematic walkthrough across all 4 3D rooms!
+   - Hover any of the 4 3D lakeside villas (or selector pills) -> glows & shows
+     live architectural callout badge right above that villa
+   - Click any villa -> locks 3D camera spline to that villa and initiates
+     continuous hands-free 6-DOF walkthrough across all 4 rooms into Dossier!
    - Scroll wheel / touch scrubs smoothly along the exact same 6-DOF 3D spline
 ============================================================================ */
 
@@ -69,6 +70,8 @@ const dom = {
 
 let activeStage = -1;
 let autoTourActive = false;
+let autoTourScrollY = 0;
+let titleSwapTimer = 0;
 
 function stopAutoTour() {
   if (!autoTourActive) return;
@@ -77,7 +80,15 @@ function stopAutoTour() {
   if (dom.autoTourLabel) dom.autoTourLabel.textContent = 'AUTO-TOUR';
 }
 
-function startContinuousAutoTour() {
+function startContinuousAutoTour(resetIfAtEnd = true) {
+  const dossierTop = dom.dossier ? dom.dossier.offsetTop : 5000;
+  if (resetIfAtEnd && window.scrollY >= dossierTop - 24) {
+    window.scrollTo(0, 0);
+    lenis.scrollTo(0, { immediate: true, force: true });
+    autoTourScrollY = 0;
+  } else {
+    autoTourScrollY = window.scrollY;
+  }
   autoTourActive = true;
   dom.autoTourBtn?.classList.add('is-playing');
   if (dom.autoTourLabel) dom.autoTourLabel.textContent = 'PAUSE TOUR';
@@ -85,16 +96,32 @@ function startContinuousAutoTour() {
 
 // Cancel hands-free auto-tour immediately if user manually wheels or touch-scrolls
 window.addEventListener('wheel', stopAutoTour, { passive: true });
-window.addEventListener('touchstart', (e) => {
-  if (!e.target.closest('[data-pick-villa], #hud-autotour-btn')) stopAutoTour();
-}, { passive: true });
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    if (!e.target.closest('[data-pick-villa], #hud-autotour-btn')) stopAutoTour();
+  },
+  { passive: true }
+);
+
+function showVillaHoverBadge(villaCfg, sx, sy) {
+  if (!villaCfg || activeStage > 0) {
+    dom.hoverBadge.classList.remove('is-visible');
+    return;
+  }
+  dom.vhbKicker.textContent = villaCfg.kicker;
+  dom.vhbName.textContent = villaCfg.name;
+  const clampedX = clamp(sx, 125, window.innerWidth - 125);
+  const clampedY = clamp(sy, 92, window.innerHeight - 145);
+  dom.hoverBadge.style.transform = `translate3d(calc(${clampedX.toFixed(1)}px - 50%), calc(${clampedY.toFixed(1)}px - 105%), 0)`;
+  dom.hoverBadge.classList.add('is-visible');
+}
 
 function syncSelectedVillaUI(villaCfg) {
   dom.villaPickBtns.forEach((btn) => {
     btn.classList.toggle('is-selected', Number(btn.dataset.pickVilla) === villaCfg.index);
   });
 
-  // Dynamically update Act 3 Architectural Dossier to reflect the chosen villa!
   if (dom.dossierEyebrow) {
     dom.dossierEyebrow.textContent = `SOLMERE ${villaCfg.kicker}`;
   }
@@ -104,6 +131,13 @@ function syncSelectedVillaUI(villaCfg) {
   }
   if (dom.dossierArea) dom.dossierArea.textContent = villaCfg.area;
   if (dom.dossierGuests) dom.dossierGuests.textContent = villaCfg.guests;
+
+  if (dom.rmChalet) {
+    const matchOpt = Array.from(dom.rmChalet.options).find((o) =>
+      o.value.toUpperCase().includes(villaCfg.name.toUpperCase())
+    );
+    if (matchOpt) dom.rmChalet.value = matchOpt.value;
+  }
 }
 
 function syncHudStage(p) {
@@ -126,11 +160,14 @@ function syncHudStage(p) {
   dom.roomTag.textContent = band.tag;
   dom.calloutKicker.textContent = band.kicker;
 
+  if (titleSwapTimer) window.clearTimeout(titleSwapTimer);
   dom.calloutTitle.classList.add('is-swapping');
-  window.setTimeout(() => {
-    dom.calloutTitle.innerHTML = band.title.replace('\n', '<br>');
+  const nextHtml = band.title.replace('\n', '<br>');
+  titleSwapTimer = window.setTimeout(() => {
+    dom.calloutTitle.innerHTML = nextHtml;
     dom.calloutTitle.classList.remove('is-swapping');
-  }, 110);
+    titleSwapTimer = 0;
+  }, 90);
 
   dom.stopBtns.forEach((btn, i) => {
     btn.classList.toggle('is-active', i === band.stopIdx);
@@ -139,23 +176,13 @@ function syncHudStage(p) {
 
 const walkEngine = initSolmereWalkthrough(dom.canvas, dom.viewport, {
   onVillaHover(villaCfg, sx, sy) {
-    if (!villaCfg || activeStage > 0) {
-      dom.hoverBadge.classList.remove('is-visible');
-      return;
-    }
-    dom.vhbKicker.textContent = villaCfg.kicker;
-    dom.vhbName.textContent = villaCfg.name;
-    const clampedX = clamp(sx, 120, window.innerWidth - 120);
-    const clampedY = clamp(sy, 90, window.innerHeight - 140);
-    dom.hoverBadge.style.transform = `translate3d(calc(${clampedX.toFixed(1)}px - 50%), calc(${clampedY.toFixed(1)}px - 105%), 0)`;
-    dom.hoverBadge.classList.add('is-visible');
+    showVillaHoverBadge(villaCfg, sx, sy);
   },
 
   onVillaClick(villaCfg) {
     syncSelectedVillaUI(villaCfg);
     dom.hoverBadge.classList.remove('is-visible');
-    // Launch continuous hands-free cinematic 3D walkthrough straight into the clicked villa!
-    startContinuousAutoTour();
+    startContinuousAutoTour(true);
   },
 
   onFrameProgress(smoothP) {
@@ -163,7 +190,7 @@ const walkEngine = initSolmereWalkthrough(dom.canvas, dom.viewport, {
   },
 });
 
-// Drive continuous 3D camera spline from scroll progress
+// Drive continuous 3D camera spline from scroll progress + guarantee HUD sync
 ScrollTrigger.create({
   trigger: dom.track,
   start: 'top top',
@@ -173,49 +200,88 @@ ScrollTrigger.create({
     const p = clamp(self.progress, 0, 1);
     dom.scrubberFill.style.width = `${(p * 100).toFixed(1)}%`;
     if (walkEngine) walkEngine.setTargetProgress(p);
+    syncHudStage(p);
   },
 });
 
-// Ticker: advances Lenis + optional hands-free cinematic Auto-Tour when a villa is clicked!
+// Ticker: advances Lenis OR deterministic floating-point hands-free 3D Auto-Tour!
 let prevTick = performance.now();
 gsap.ticker.add((time) => {
-  lenis.raf(time * 1000);
-
   const now = performance.now();
-  const dt = Math.min((now - prevTick) / 1000, 0.05);
+  const dt = clamp((now - prevTick) / 1000, 0.004, 0.05);
   prevTick = now;
 
   if (autoTourActive) {
     const maxTrackScroll = Math.max(1, dom.track.offsetHeight - window.innerHeight);
     const dossierTop = dom.dossier.offsetTop;
-    // Traverse entire 4-room 3D walkthrough in ~16 seconds smoothly into The Lantern Dossier
-    const speedPxPerSec = maxTrackScroll / 16.5;
-    const nextY = window.scrollY + speedPxPerSec * dt;
+    // Traverse entire 4-room 3D walkthrough in ~15.5 seconds smoothly into Dossier
+    const speedPxPerSec = maxTrackScroll / 15.5;
+    autoTourScrollY += speedPxPerSec * dt;
 
-    if (nextY >= dossierTop + 8) {
-      lenis.scrollTo(dossierTop, { immediate: true });
+    if (autoTourScrollY >= dossierTop + 4) {
+      autoTourScrollY = dossierTop;
+      window.scrollTo(0, dossierTop);
+      lenis.scrollTo(dossierTop, { immediate: true, force: true });
+      dom.scrubberFill.style.width = '100%';
+      walkEngine?.setTargetProgress(1);
+      syncHudStage(1);
+      ScrollTrigger.update();
       stopAutoTour();
     } else {
-      lenis.scrollTo(nextY, { immediate: true });
+      const roundedY = Math.round(autoTourScrollY);
+      window.scrollTo(0, roundedY);
+      lenis.scrollTo(autoTourScrollY, { immediate: true, force: true });
+
+      const p = clamp((autoTourScrollY - dom.track.offsetTop) / maxTrackScroll, 0, 1);
+      dom.scrubberFill.style.width = `${(p * 100).toFixed(1)}%`;
+      walkEngine?.setTargetProgress(p);
+      syncHudStage(p);
+      ScrollTrigger.update();
     }
+  } else {
+    lenis.raf(time * 1000);
   }
 });
 gsap.ticker.lagSmoothing(0);
 
-// Lakefront 4-Villa Direct Selector Buttons (Click to select & start continuous 3D tour!)
+// Lakefront 4-Villa Selector Pills: Hover highlights 3D Villa, Click flies inside!
 dom.villaPickBtns.forEach((btn) => {
+  const idx = Number(btn.dataset.pickVilla || 0);
+  const cfg = VILLA_CATALOG[idx] || VILLA_CATALOG[1];
+
+  const onEnter = () => {
+    if (activeStage > 0) return;
+    walkEngine?.setExternalHoverVilla(idx);
+    const peak = walkEngine?.projectVillaPeak(idx) || {
+      sx: ((idx + 0.5) / 4) * window.innerWidth,
+      sy: window.innerHeight * 0.36,
+    };
+    showVillaHoverBadge(cfg, peak.sx, peak.sy);
+  };
+
+  const onLeave = () => {
+    walkEngine?.setExternalHoverVilla(-1);
+    dom.hoverBadge.classList.remove('is-visible');
+  };
+
+  btn.addEventListener('pointerenter', onEnter);
+  btn.addEventListener('focus', onEnter);
+  btn.addEventListener('pointerleave', onLeave);
+  btn.addEventListener('blur', onLeave);
+
   btn.addEventListener('click', () => {
-    const idx = Number(btn.dataset.pickVilla || 1);
-    const cfg = walkEngine ? walkEngine.selectVilla(idx) : VILLA_CATALOG[idx];
-    syncSelectedVillaUI(cfg);
-    startContinuousAutoTour();
+    const chosen = walkEngine ? walkEngine.selectVilla(idx) : cfg;
+    walkEngine?.setExternalHoverVilla(-1);
+    dom.hoverBadge.classList.remove('is-visible');
+    syncSelectedVillaUI(chosen);
+    startContinuousAutoTour(true);
   });
 });
 
 // Auto-Tour Toggle Button in Interior HUD
 dom.autoTourBtn?.addEventListener('click', () => {
   if (autoTourActive) stopAutoTour();
-  else startContinuousAutoTour();
+  else startContinuousAutoTour(true);
 });
 
 // Direct Room Jump Navigation
@@ -224,7 +290,9 @@ function jumpToStage(stageIdx) {
   const targetP = STAGE_TARGET_P[stageIdx] ?? 0;
   const maxScroll = Math.max(1, dom.track.offsetHeight - window.innerHeight);
   const y = dom.track.offsetTop + targetP * maxScroll;
-  lenis.scrollTo(y, { duration: 1.25 });
+  walkEngine?.setTargetProgress(targetP);
+  syncHudStage(targetP);
+  lenis.scrollTo(y, { duration: 1.15, force: true });
 }
 
 document.querySelectorAll('[data-jump-stage]').forEach((el) => {
@@ -238,7 +306,7 @@ document.querySelectorAll('[data-jump-dossier]').forEach((el) => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     stopAutoTour();
-    lenis.scrollTo(dom.dossier, { duration: 1.2 });
+    lenis.scrollTo(dom.dossier, { duration: 1.15, force: true });
   });
 });
 
@@ -251,7 +319,7 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     if (!target) return;
     e.preventDefault();
     stopAutoTour();
-    lenis.scrollTo(target, { duration: 1.15 });
+    lenis.scrollTo(target, { duration: 1.1, force: true });
   });
 });
 
@@ -273,6 +341,24 @@ document.querySelectorAll('.bp-row').forEach((row) => {
       },
     }
   );
+});
+
+// 3D Perspective Card Tilt & Specular Radial Sheen on Dossier Showcase Cards
+document.querySelectorAll('.int-thumb, .mat-chip').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+    const rx = (0.5 - ny) * 8.5;
+    const ry = (nx - 0.5) * 10.0;
+    card.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(4px)`;
+    card.style.setProperty('--glare-x', `${(nx * 100).toFixed(1)}%`);
+    card.style.setProperty('--glare-y', `${(ny * 100).toFixed(1)}%`);
+  });
+
+  card.addEventListener('pointerleave', () => {
+    card.style.transform = '';
+  });
 });
 
 /* ============================================================================
