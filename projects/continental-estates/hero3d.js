@@ -266,12 +266,12 @@ export function initEstateHero3D(canvasId) {
   });
   const labelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.935, 0.935, 1.18, 64, 1, true), labelMat);
   labelMesh.position.y = -0.04;
-  labelMesh.rotation.y = 0;
+  labelMesh.rotation.y = Math.PI;
   vesselGroup.add(labelMesh);
 
   const hexLabelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.972, 0.972, 1.06, 6, 1, true), labelMat);
   hexLabelMesh.position.y = -0.06;
-  hexLabelMesh.rotation.y = 0;
+  hexLabelMesh.rotation.y = Math.PI;
   hexLabelMesh.visible = false;
   vesselGroup.add(hexLabelMesh);
 
