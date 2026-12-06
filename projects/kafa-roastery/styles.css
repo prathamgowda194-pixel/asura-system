@@ -1,0 +1,801 @@
+/* ============================================================================
+   KAFA ROASTERY — PIXEL-EXACT REPLICA OF REFERENCE VIDEO 0000.MP4
+   5-Act Scroll-Driven Espresso Experience:
+     Act 1: Picked -> Roasted -> Ground -> Pulled (Live 00:27/36g) -> Poured -> KAFA
+     Act 2: Curved Sage Wave -> 25°C..228°C Interactive Roast Curve + CRACK Burst
+     Act 3: Radial Iris -> 6-Drink Depth-Sandwich Behind-Cup Typography Cascade
+     Act 4: "How do you like your coffee?" Live Layered Glass Configurator
+     Act 5: "Roasted on Tuesday. In your cup by Friday." Full-Bleed Roastery Finale
+   Curated Part 2 Typography (Switzer + IBM Plex Mono strictly for telemetry).
+   Zero Banned AI Fonts · Zero Unicode Emojis · Zero Horizontal Overflow.
+   ============================================================================ */
+
+:root {
+  --ink-dark: #141210;
+  --ink-dark-muted: rgba(20, 18, 16, 0.58);
+  --ink-light: #F7F5F2;
+  --ink-light-muted: rgba(247, 245, 242, 0.72);
+  --font-ui: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: #141110;
+  color: var(--ink-light);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: #141110;
+  color: var(--ink-light);
+  overflow-x: clip;
+  line-height: 1.45;
+}
+
+.font-mono-tech { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ============================================================================
+   PRELOADER
+   ============================================================================ */
+.kafa-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #141110;
+  color: var(--ink-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  transition: opacity 480ms var(--ease), visibility 480ms ease;
+}
+
+.kafa-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kafa-loader-track {
+  width: 100%;
+  height: 1px;
+  background: rgba(247, 245, 242, 0.14);
+  overflow: hidden;
+}
+
+.kafa-loader-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--ink-light);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 80ms linear;
+}
+
+/* ============================================================================
+   ADAPTIVE MINIMAL FIXED HEADER (Matches 0000.mp4 Top Bar Exactly)
+   ============================================================================ */
+.kafa-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  padding: 1.2rem clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-light);
+  transition: color 260ms ease, background-color 260ms ease;
+}
+
+.kafa-nav.is-dark-ink {
+  color: var(--ink-dark);
+}
+
+.kafa-logo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+}
+
+.kafa-nav-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.kafa-nav-links {
+  display: none;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+@media (min-width: 820px) {
+  .kafa-nav-links { display: flex; }
+}
+
+.kafa-nav-link {
+  font-size: 13px;
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.78;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+
+.kafa-nav-link:hover { opacity: 1; }
+
+.kafa-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, transform 130ms ease;
+}
+
+.kafa-pill-btn:hover {
+  background: currentColor;
+}
+
+.kafa-pill-btn:hover span {
+  filter: invert(1);
+}
+
+.kafa-pill-btn:active { transform: scale(0.97); }
+
+.kafa-pill-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.68rem 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid #F7F5F2;
+  background: #F7F5F2;
+  color: #141210;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 180ms ease, transform 130ms ease;
+}
+
+.kafa-pill-solid:hover { opacity: 0.88; }
+.kafa-pill-solid:active { transform: scale(0.97); }
+
+/* ============================================================================
+   ACT 1 — 520VH SCROLL-DRIVEN ESPRESSO BREW JOURNEY (Picked -> Poured -> KAFA)
+   ============================================================================ */
+.kafa-act1-track {
+  position: relative;
+  height: 520vh;
+  background: #141110;
+}
+
+.kafa-act1-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #141110;
+}
+
+.kafa-full-canvas,
+.kafa-full-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kafa-full-video {
+  object-fit: cover;
+  display: none;
+  z-index: 2;
+}
+
+.kafa-full-video.is-ready { display: block; }
+
+.kafa-act1-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(180deg, rgba(16, 13, 12, 0.34) 0%, rgba(16, 13, 12, 0.02) 30%, rgba(16, 13, 12, 0.06) 66%, rgba(16, 13, 12, 0.64) 100%);
+  pointer-events: none;
+}
+
+/* Bottom-left crisp stage titles matching ref0000_sheet_01.jpg */
+.kafa-stage-label {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4rem);
+  bottom: clamp(2.2rem, 6.5vh, 4.5rem);
+  z-index: 6;
+  max-width: 580px;
+  pointer-events: none;
+}
+
+.kafa-stage-word {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: #FFFFFF;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.48);
+  transition: opacity 220ms ease, transform 240ms var(--ease);
+}
+
+/* Live Extraction Telemetry HUD on right side during "Pulled." (ref0000_sheet_01 frames 9-13) */
+.kafa-pull-hud {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  text-align: right;
+  color: #FFFFFF;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.kafa-pull-hud.is-visible { opacity: 1; }
+
+.kafa-pull-metric {
+  font-family: var(--font-mono);
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+}
+
+.kafa-pull-divider {
+  width: 24px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.45);
+  margin: 0.45rem 0 0.45rem auto;
+}
+
+/* Bold Centered KAFA Wordmark Lockup on overhead pour (ref0000_sheet_01 frames 15-16) */
+.kafa-hero-wordmark {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 260ms ease, transform 340ms var(--ease);
+}
+
+.kafa-hero-wordmark.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.kafa-hero-wordmark span {
+  font-size: clamp(4.2rem, 11.5vw, 9.8rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #141210;
+  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.25);
+}
+
+/* Curved Sage Botanical Wave rising from bottom into Act 2 (ref0000_sheet_02 frame 1) */
+.kafa-sage-wave {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -2px;
+  height: 22vh;
+  background: #C6D0C4;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  z-index: 8;
+  transform: translateY(105%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   ACT 2 — 440VH SCROLL-DRIVEN ROAST CURVE (25°C -> 228°C + CRACK BURST)
+   ============================================================================ */
+.kafa-act2-track {
+  position: relative;
+  height: 440vh;
+  background: #C6D0C4;
+}
+
+.kafa-act2-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #C6D0C4;
+  color: #181715;
+  will-change: background-color;
+}
+
+.kafa-roast-curve-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.kafa-roast-temp-box {
+  position: absolute;
+  top: clamp(5rem, 12vh, 7.5rem);
+  left: clamp(1.5rem, 5vw, 4rem);
+  z-index: 6;
+}
+
+.kafa-roast-temp {
+  font-size: clamp(3rem, 6.2vw, 5.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums;
+}
+
+.kafa-roast-subtime {
+  margin-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: 0.68;
+}
+
+.kafa-roast-stage-box {
+  position: absolute;
+  top: clamp(5.2rem, 12.5vh, 7.8rem);
+  right: clamp(1.5rem, 5vw, 4rem);
+  z-index: 6;
+  text-align: right;
+  max-width: 280px;
+}
+
+.kafa-roast-stage-name {
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.kafa-roast-stage-note {
+  margin-top: 0.35rem;
+  font-size: 12.5px;
+  opacity: 0.7;
+  line-height: 1.45;
+}
+
+/* Explosive CRACK word behind the splitting bean at 204°C-222°C */
+.kafa-crack-word {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(4.2rem, 12vw, 10.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* Floating 5-Stage Studio Bean Stack */
+.kafa-bean-stage {
+  position: relative;
+  z-index: 5;
+  width: clamp(230px, 34vw, 410px);
+  height: clamp(230px, 34vw, 410px);
+  will-change: transform;
+  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.34));
+}
+
+.kafa-bean-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.kafa-roast-axis {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4rem);
+  right: clamp(1.5rem, 5vw, 4rem);
+  bottom: clamp(1.5rem, 4vh, 2.5rem);
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid currentColor;
+  opacity: 0.45;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+/* ============================================================================
+   ACT 3 — 560VH 6-DRINK DEPTH-LAYERED BEHIND-CUP TYPOGRAPHY CASCADE
+   ============================================================================ */
+.kafa-act3-track {
+  position: relative;
+  height: 560vh;
+  background: #241B19;
+}
+
+.kafa-act3-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #241B19;
+  color: #FFFFFF;
+  will-change: background-color;
+}
+
+/* Expanding circular iris halo on Espresso entry (ref0000_sheet_02 frame 11) */
+.kafa-iris-ring {
+  position: absolute;
+  width: clamp(280px, 42vw, 520px);
+  height: clamp(280px, 42vw, 520px);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Giant Centered Drink Typography BEHIND the transparent floating cup */
+.kafa-drink-word-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.kafa-drink-word {
+  position: absolute;
+  margin: 0;
+  font-size: clamp(3.6rem, 13.5vw, 12.2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Floating Transparent Studio Cup Layer IN FRONT of Typography (z-index: 5) */
+.kafa-drink-cup-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.kafa-drink-cup {
+  position: absolute;
+  width: clamp(240px, 32vw, 420px);
+  height: clamp(240px, 32vw, 420px);
+  object-fit: contain;
+  opacity: 0;
+  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.28));
+  will-change: transform, opacity;
+}
+
+.kafa-drink-recipe {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4rem);
+  bottom: clamp(2.2rem, 6vh, 4rem);
+  z-index: 7;
+  max-width: 340px;
+}
+
+.kafa-drink-recipe-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  opacity: 0.84;
+}
+
+.kafa-drink-index {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 4rem);
+  bottom: clamp(2.2rem, 6vh, 4rem);
+  z-index: 7;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+/* ============================================================================
+   ACT 4 — "HOW DO YOU LIKE YOUR COFFEE?" LIVE LAYERED GLASS BUILDER
+   ============================================================================ */
+.kafa-act4 {
+  position: relative;
+  min-height: 100vh;
+  background: #F2F1EE;
+  color: var(--ink-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(5.5rem, 11vh, 7.5rem) clamp(1.5rem, 5vw, 4rem) clamp(2.5rem, 5vh, 3.5rem);
+  overflow-x: clip;
+  scroll-margin-top: 0;
+}
+
+.kafa-bar-grid {
+  width: 100%;
+  max-width: 1240px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+@media (min-width: 900px) {
+  .kafa-bar-grid { grid-template-columns: 1fr 1.1fr 0.9fr; }
+}
+
+.kafa-bar-heading {
+  margin: 0;
+  font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--ink-dark);
+}
+
+.kafa-glass-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#kafaGlassCanvas {
+  width: min(320px, 78vw);
+  height: min(440px, 56vh);
+  display: block;
+}
+
+.kafa-bar-specs {
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  .kafa-bar-specs { text-align: right; }
+}
+
+.kafa-bar-drink-name {
+  font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink-dark);
+}
+
+.kafa-bar-ratio-list {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-dark-muted);
+}
+
+.kafa-bar-tabs {
+  width: 100%;
+  max-width: 900px;
+  margin: 2rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.1rem, 3.5vw, 2.75rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(20, 18, 16, 0.10);
+}
+
+.kafa-bar-tab {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0.35rem 0 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 400;
+  color: rgba(20, 18, 16, 0.45);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.kafa-bar-tab:hover,
+.kafa-bar-tab.is-active {
+  color: var(--ink-dark);
+  font-weight: 500;
+}
+
+.kafa-bar-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--ink-dark);
+  transform: translateX(-50%);
+}
+
+/* ============================================================================
+   ACT 5 — FULL-BLEED ROASTERY FINALE ("Roasted on Tuesday. In your cup by Friday.")
+   ============================================================================ */
+.kafa-act5 {
+  position: relative;
+  min-height: 92vh;
+  background: #14100E;
+  color: #FFFFFF;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: clamp(5rem, 11vh, 7.5rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.kafa-act5-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(16, 12, 10, 0.86) 0%, rgba(16, 12, 10, 0.56) 52%, rgba(16, 12, 10, 0.25) 100%);
+  pointer-events: none;
+}
+
+.kafa-act5-content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.kafa-act5-title {
+  margin: 0.8rem 0 0;
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  max-width: 14ch;
+}
+
+.kafa-act5-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.75rem;
+  margin-top: 2.2rem;
+}
+
+/* ============================================================================
+   ORDER BEANS DRAWER & FIND THE BAR MODAL
+   ============================================================================ */
+.kafa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(12, 10, 9, 0.72);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.kafa-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+.kafa-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  width: min(420px, 95vw);
+  background: #F6F5F2;
+  color: var(--ink-dark);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(102%);
+  transition: transform 320ms var(--ease), visibility 320ms ease;
+}
+
+.kafa-drawer:not(.is-open) { visibility: hidden; pointer-events: none; }
+.kafa-drawer.is-open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+
+.kafa-bag-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(20, 18, 16, 0.10);
+}
+
+.kafa-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translate(-50%, 180%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 130;
+  padding: 0.68rem 1.3rem;
+  border-radius: 9999px;
+  background: #141210;
+  color: #F7F5F2;
+  font-size: 12.5px;
+  transition: transform 260ms var(--ease), opacity 200ms ease;
+}
+
+.kafa-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+@media (max-width: 540px) {
+  .kafa-roast-axis { font-size: 9px; }
+  .kafa-roast-stage-box { top: auto; bottom: 5.5rem; right: 1.25rem; }
+  .kafa-pull-hud { top: auto; bottom: 7.5rem; transform: none; }
+  .kafa-drink-recipe { max-width: calc(100vw - 7.5rem); }
+  .kafa-drink-recipe-text { font-size: 12px; }
+}

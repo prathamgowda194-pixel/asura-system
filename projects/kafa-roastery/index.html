@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAFA — Small-Batch Specialty Roastery &amp; Espresso Bar</title>
+  <meta name="description" content="Scroll to brew your espresso. From high-altitude cherry to 228°C roast curve and live drink craft. Roasted on Tuesday, in your cup by Friday." />
+
+  <!-- Curated Part 2 Typography (Switzer + IBM Plex Mono — Zero Banned AI Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div id="kafaLoader" class="kafa-loader" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:1.1rem;font-weight:700;letter-spacing:0.06em;">KAFA</span>
+      <span id="kafaLoaderPct" class="font-mono-tech" style="font-size:12px;opacity:0.65;">000</span>
+    </div>
+    <div class="kafa-loader-track"><div id="kafaLoaderFill" class="kafa-loader-fill"></div></div>
+  </div>
+
+  <!-- Adaptive Minimal Top Header -->
+  <header id="kafaNav" class="kafa-nav">
+    <a href="#coffee" class="kafa-logo">KAFA</a>
+
+    <div class="kafa-nav-right">
+      <nav class="kafa-nav-links" aria-label="Primary">
+        <a href="#coffee" class="kafa-nav-link">Coffee</a>
+        <a href="#menu" class="kafa-nav-link">Menu</a>
+        <a href="#bar" class="kafa-nav-link">The bar</a>
+        <a href="#roastery" class="kafa-nav-link">Roastery</a>
+      </nav>
+      <button type="button" id="navOrderBtn" class="kafa-pill-btn"><span>Order beans</span></button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ======================================================================
+         ACT 1 — SCROLL TO BREW YOUR ESPRESSO (90-Frame Dual-Tier WebP Canvas)
+         Picked. -> Roasted. -> Ground. -> Pulled. (00:27 / 36.0 g) -> Poured. -> KAFA
+         ====================================================================== -->
+    <section id="coffee" class="kafa-act1-track">
+      <div class="kafa-act1-sticky">
+        <canvas id="act1Canvas" class="kafa-full-canvas" aria-label="Scroll to brew your espresso journey"></canvas>
+        <video id="act1Video" class="kafa-full-video" muted playsinline preload="metadata"></video>
+        <div class="kafa-act1-scrim"></div>
+
+        <!-- Bottom-left progressive stage caption -->
+        <div class="kafa-stage-label">
+          <h1 id="act1StageWord" class="kafa-stage-word">Scroll to brew<br />your espresso.</h1>
+        </div>
+
+        <!-- Live Extraction Telemetry during "Pulled." (ref0000_sheet_01 frames 9-13) -->
+        <div id="pullHud" class="kafa-pull-hud" aria-hidden="true">
+          <div id="pullTimer" class="kafa-pull-metric">00:00</div>
+          <div class="kafa-pull-divider"></div>
+          <div id="pullGrams" class="kafa-pull-metric">0.0 g</div>
+        </div>
+
+        <!-- Massive centered KAFA lockup over final overhead latte pour -->
+        <div id="kafaLockup" class="kafa-hero-wordmark" aria-hidden="true">
+          <span>KAFA</span>
+        </div>
+
+        <!-- Rising curved sage botanical wave transitioning smoothly into Act 2 -->
+        <div id="sageWave" class="kafa-sage-wave" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ACT 2 — 25°C TO 228°C INTERACTIVE SCROLL ROAST CURVE + CRACK BURST
+         ====================================================================== -->
+    <section id="roast" class="kafa-act2-track">
+      <div id="act2Sticky" class="kafa-act2-sticky">
+        <!-- Animated Diagonal SVG Roast Curve -->
+        <svg class="kafa-roast-curve-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M 0 840 C 380 780, 620 560, 960 360 C 1180 230, 1340 165, 1440 130"
+            fill="none"
+            stroke="currentColor"
+            stroke-opacity="0.14"
+            stroke-width="1.5"
+          />
+          <path
+            id="roastCurvePath"
+            d="M 0 840 C 380 780, 620 560, 960 360 C 1180 230, 1340 165, 1440 130"
+            fill="none"
+            stroke="currentColor"
+            stroke-opacity="0.78"
+            stroke-width="2"
+          />
+        </svg>
+
+        <!-- Top-Left Live Temperature -->
+        <div class="kafa-roast-temp-box">
+          <div id="roastTempVal" class="kafa-roast-temp">25°C</div>
+          <div id="roastSubTime" class="kafa-roast-subtime">00:00 — Green raw seed</div>
+        </div>
+
+        <!-- Top-Right Roast Stage & Flavor Profile -->
+        <div class="kafa-roast-stage-box">
+          <div id="roastStageName" class="kafa-roast-stage-name">Green roast</div>
+          <div id="roastStageNote" class="kafa-roast-stage-note">Botanical moisture evaporates as the dense mountain seed begins to warm.</div>
+        </div>
+
+        <!-- Explosive CRACK word behind the splitting bean at 204°C–222°C -->
+        <div id="crackWord" class="kafa-crack-word" aria-hidden="true">CRACK</div>
+
+        <!-- 5-Stage Seamless Floating Studio Bean Stack -->
+        <div id="beanStage" class="kafa-bean-stage">
+          <img class="kafa-bean-sprite" data-bean="0" src="assets/roast/bean_01_green.webp" alt="25C green unroasted coffee bean" />
+          <img class="kafa-bean-sprite" data-bean="1" src="assets/roast/bean_02_light.webp" alt="199C light roast coffee bean" />
+          <img class="kafa-bean-sprite" data-bean="2" src="assets/roast/bean_03_city.webp" alt="204C city roast coffee bean" />
+          <img class="kafa-bean-sprite" data-bean="3" src="assets/roast/bean_04_crack.webp" alt="222C full city first crack coffee bean" />
+          <img class="kafa-bean-sprite" data-bean="4" src="assets/roast/bean_05_espresso.webp" alt="228C espresso dark roast coffee bean" />
+        </div>
+
+        <!-- Bottom Roast Temperature Axis -->
+        <div class="kafa-roast-axis">
+          <span>GREEN 25°C</span>
+          <span>LIGHT 199°C</span>
+          <span>CITY 204°C</span>
+          <span>FULL CITY 222°C</span>
+          <span>ESPRESSO 228°C</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ACT 3 — 6-DRINK DEPTH-LAYERED BEHIND-CUP TYPOGRAPHY CASCADE
+         Espresso -> Macchiato -> Cortado -> Flat white -> Cappuccino -> Latte
+         ====================================================================== -->
+    <section id="menu" class="kafa-act3-track">
+      <div id="act3Sticky" class="kafa-act3-sticky">
+        <div id="irisRing" class="kafa-iris-ring" aria-hidden="true"></div>
+
+        <!-- Layer 1 (z-index: 3): Giant Centered Typography BEHIND the cup -->
+        <div id="drinkWordLayer" class="kafa-drink-word-layer"></div>
+
+        <!-- Layer 2 (z-index: 5): Transparent Studio Cup IN FRONT of Typography -->
+        <div id="drinkCupLayer" class="kafa-drink-cup-layer"></div>
+
+        <!-- Bottom-Left Authentic Drink Recipe -->
+        <div class="kafa-drink-recipe">
+          <p id="drinkRecipeText" class="kafa-drink-recipe-text">18 g in, 36 g out, 27 seconds. The one everything else is built on.</p>
+        </div>
+
+        <div id="drinkIndexVal" class="kafa-drink-index">01 / 06</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ACT 4 — "HOW DO YOU LIKE YOUR COFFEE?" LIVE LAYERED GLASS BUILDER
+         ====================================================================== -->
+    <section id="bar" class="kafa-act4">
+      <div class="kafa-bar-grid">
+        <div>
+          <h2 class="kafa-bar-heading">How do you like<br />your coffee?</h2>
+          <p style="margin:1rem 0 0;font-size:14px;color:var(--ink-dark-muted);max-width:34ch;">
+            Select any pour below to watch the exact espresso, steamed milk, and microfoam ratios settle live inside the glass.
+          </p>
+        </div>
+
+        <div class="kafa-glass-wrap">
+          <canvas id="kafaGlassCanvas" width="640" height="880" aria-label="Interactive layered coffee glass diagram"></canvas>
+        </div>
+
+        <div class="kafa-bar-specs">
+          <div id="barDrinkName" class="kafa-bar-drink-name">Latte</div>
+          <div id="barRatioList" class="kafa-bar-ratio-list"></div>
+          <div style="margin-top:1.35rem;">
+            <button type="button" id="barOrderBtn" class="kafa-pill-btn" style="color:var(--ink-dark);"><span>Order house espresso</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="barTabs" class="kafa-bar-tabs" role="tablist" aria-label="Choose coffee style">
+        <button type="button" class="kafa-bar-tab" data-drink="espresso" role="tab" aria-selected="false">Espresso</button>
+        <button type="button" class="kafa-bar-tab" data-drink="macchiato" role="tab" aria-selected="false">Macchiato</button>
+        <button type="button" class="kafa-bar-tab" data-drink="cortado" role="tab" aria-selected="false">Cortado</button>
+        <button type="button" class="kafa-bar-tab" data-drink="flatwhite" role="tab" aria-selected="false">Flat white</button>
+        <button type="button" class="kafa-bar-tab is-active" data-drink="latte" role="tab" aria-selected="true">Latte</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ACT 5 — FULL-BLEED ROASTERY FINALE ("Roasted on Tuesday. In your cup by Friday.")
+         ====================================================================== -->
+    <section id="roastery" class="kafa-act5">
+      <canvas id="act5Canvas" class="kafa-full-canvas" aria-label="Freshly roasted coffee beans cooling tray"></canvas>
+      <video id="act5Video" class="kafa-full-video" muted playsinline loop autoplay></video>
+      <div class="kafa-act5-scrim"></div>
+
+      <div class="kafa-act5-content">
+        <div class="font-mono-tech" style="font-size:11px;letter-spacing:0.14em;opacity:0.72;">THE ROASTERY</div>
+        <h2 class="kafa-act5-title">Roasted on Tuesday.<br />In your cup by Friday.</h2>
+
+        <div class="kafa-act5-meta">
+          <div>
+            <div class="font-mono-tech" style="font-size:10.5px;opacity:0.6;">THE BAR</div>
+            <div style="margin-top:0.35rem;font-size:13.5px;">Every day · 7am – 6pm</div>
+          </div>
+          <div>
+            <div class="font-mono-tech" style="font-size:10.5px;opacity:0.6;">ROAST DAYS</div>
+            <div style="margin-top:0.35rem;font-size:13.5px;">Tuesday + Thursday</div>
+          </div>
+        </div>
+
+        <div style="margin-top:2.2rem;display:flex;flex-wrap:wrap;gap:0.85rem;">
+          <button type="button" id="finaleOrderBtn" class="kafa-pill-solid">Order beans</button>
+          <button type="button" id="findBarBtn" class="kafa-pill-btn" style="color:#FFFFFF;"><span>Find the bar</span></button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Backdrop -->
+  <div id="kafaBackdrop" class="kafa-backdrop" aria-hidden="true"></div>
+
+  <!-- Order Beans Slide-Over Drawer -->
+  <aside id="orderDrawer" class="kafa-drawer" aria-label="Order freshly roasted KAFA beans" aria-hidden="true">
+    <div style="padding:1.4rem 1.5rem;border-bottom:1px solid rgba(20,18,16,0.10);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:1.15rem;font-weight:600;">Order freshly roasted beans</div>
+        <div style="font-size:12px;color:var(--ink-dark-muted);margin-top:2px;">Next roast batch: Tuesday 06:00</div>
+      </div>
+      <button type="button" id="closeDrawerBtn" style="background:none;border:1px solid rgba(20,18,16,0.2);border-radius:9999px;width:32px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="beansList" style="flex:1;overflow-y:auto;padding:1rem 1.5rem;"></div>
+
+    <div style="padding:1.25rem 1.5rem;border-top:1px solid rgba(20,18,16,0.10);background:#EFECE7;">
+      <div style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:0.9rem;">
+        <span>Roast batch total</span>
+        <span id="drawerTotal" class="font-mono-tech">$24</span>
+      </div>
+      <button type="button" id="confirmBeansBtn" class="kafa-pill-solid" style="width:100%;background:#141210;color:#F7F5F2;border-color:#141210;">Reserve Tuesday dispatch</button>
+    </div>
+  </aside>
+
+  <div id="kafaToast" class="kafa-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    setTimeout(function () {
+      var l = document.getElementById('kafaLoader');
+      if (l && !l.classList.contains('is-done')) l.classList.add('is-done');
+    }, 2800);
+  </script>
+</body>
+</html>
