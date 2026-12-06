@@ -1,82 +1,63 @@
 /**
  * ============================================================================
- * CONTINENTAL ESTATES — SHOPIFY-READY E-COMMERCE APPLICATION ENGINE
+ * CONTINENTAL ESTATES — V2 CINEMA-FIRST SHOPIFY COMMERCE ENGINE
  * ============================================================================
- * Full client-side commerce showcase for Trending Streams / Continental Estates:
- *   - 4 Hero Interactive Harvest Presets synced with Three.js 3D Vessel Stage
- *   - 12 Curated Estate SKUs (Coffee, Tea, Honey, Snacks) with weight variants
- *   - Instant category filtering, live search, sorting & Quick-View modal
- *   - Interactive 4-Piece Estate Hamper Builder (15% automatic bundle discount)
- *   - Persistent localStorage Shopping Cart Drawer (free shipping bar, promo ESTATE10)
- *   - Multi-Rail Online Payment Checkout Modal (UPI, Cards, Razorpay, COD)
- *   - Live Order Management & Tracking Drawer with Xevrion-style Thermal Receipt
- *   - Lenis smooth scroll + GSAP ScrollTrigger + Saltmere pointer border-flashlight
+ * - 4 Full-Bleed Scroll-Scrubbed Cinema Chapters (optical Start->End scrub +
+ *   automatic <video> frame scrub if Google Flow MP4s are dropped into assets/clips/)
+ * - Real-Time Blender 5.0.1 PBR .glb 3D Gallery (coffee, tea, honey, snacks)
+ * - Clean 2-Column Hairline Shopify Menu Index (12 SKUs, variants, live search)
+ * - Sticky Narrative Stepper + 1-Click 4-Estate Tasting Box (15% bundle savings)
+ * - Persistent Cart, Promo ESTATE10, Multi-Rail Checkout & Order Thermal Receipts
  */
 
-import { initEstateHero3D } from './hero3d.js';
-
-const HERO_HARVESTS = {
+const PILLARS = {
   coffee: {
     key: 'coffee',
     skuId: 'ce-cf-01',
+    lot: 'LOT CE-CF-01',
+    origin: 'Chikmagalur, 1,420m',
     name: 'Coorg Single-Estate Arabica',
-    origin: '1,420m · Chikmagalur',
-    notes: 'Dark Cacao · Roasted Hazelnut · Jaggery Crema',
-    batch: 'LOT CE-CF-01 · 360° DRAG',
-    price: 680,
-    weight: '250g Estate Tin',
-    bgImg: 'assets/hero_coffee.jpg'
+    fallbackRender: 'assets/glb_renders/glb_coffee_atelier.jpg',
+    notes: 'Shade-grown AA Arabica washed in mountain spring water and drum-roasted in 15kg batches for dark cacao and toasted hazelnut depth.'
   },
   tea: {
     key: 'tea',
     skuId: 'ce-te-01',
-    name: 'Nilgiri Frost-Flush Oolong',
-    origin: '2,100m · Nilgiris',
-    notes: 'Wild Orchid · Crisp Muscatel · Honeyed Finish',
-    batch: 'LOT CE-TE-04 · 360° DRAG',
-    price: 620,
-    weight: '150g Airtight Caddy',
-    bgImg: 'assets/cat_tea.jpg'
+    lot: 'LOT CE-TE-04',
+    origin: 'Coonoor Ridge, 2,100m',
+    name: 'Nilgiri Frost-Flush Whole Leaf',
+    fallbackRender: 'assets/glb_renders/glb_tea_caddy.jpg',
+    notes: 'Harvested on crisp January frost mornings in the high Nilgiris. Naturally oxidised whole leaves pour a bright amber cup with muscatel lift.'
   },
   honey: {
     key: 'honey',
     skuId: 'ce-hn-01',
+    lot: 'LOT CE-HN-09',
+    origin: 'Kodagu Reserve, 1,150m',
     name: 'Western Ghats Raw Forest Honey',
-    origin: '1,150m · Kodagu Reserve',
-    notes: 'Wild Jambhul · Warm Beeswax · Floral Amber',
-    batch: 'LOT CE-HN-09 · NMR PURE',
-    price: 740,
-    weight: '350g Hexagonal Jar',
-    bgImg: 'assets/hero_honey.jpg'
+    fallbackRender: 'assets/glb_renders/glb_honey_apothecary.jpg',
+    notes: 'Cold-extracted below 38 degrees Celsius and minimally strained to preserve native wild blossom pollen, live enzymes, and warm beeswax.'
   },
   snacks: {
     key: 'snacks',
     skuId: 'ce-sn-01',
+    lot: 'LOT CE-SN-02',
+    origin: 'Tellicherry Belt, 680m',
     name: 'Malabar Pepper Roasted Cashews',
-    origin: '680m · Malabar Coast',
-    notes: 'Cracked Black Pepper · Sea Salt · Slow Dry-Roast',
-    batch: 'LOT CE-SN-02 · 360° DRAG',
-    price: 540,
-    weight: '200g Craft Tin',
-    bgImg: 'assets/cat_snacks.jpg'
+    fallbackRender: 'assets/glb_renders/glb_snacks_vessel.jpg',
+    notes: 'Jumbo W180 coastal cashews slow kiln-roasted without palm oil and tumbled warm in freshly cracked Tellicherry black pepper and sea salt.'
   }
 };
 
 const PRODUCTS = [
-  // COFFEE (3)
   {
     id: 'ce-cf-01',
     category: 'coffee',
-    categoryLabel: 'Coffee',
     name: 'Coorg Single-Estate Arabica',
-    origin: '1,420m · Chikmagalur',
-    batch: 'LOT CE-CF-01',
-    notes: 'Dark cacao, toasted hazelnut, velvety palm jaggery finish.',
-    description: 'Shade-grown AA grade Arabica hand-picked under silver oak canopies in Chikmagalur, washed in mountain spring water, and drum-roasted in small 15kg batches for balanced sweetness.',
-    rating: '4.9',
-    bestseller: true,
+    origin: 'Chikmagalur, 1,420m',
+    notes: 'Dark cacao, toasted hazelnut, palm jaggery finish',
     img: 'assets/hero_coffee.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '250g Tin', price: 680 },
       { label: '500g Pouch', price: 1190 },
@@ -86,16 +67,11 @@ const PRODUCTS = [
   {
     id: 'ce-cf-02',
     category: 'coffee',
-    categoryLabel: 'Coffee',
     name: 'Bababudangiri Monsoon Espresso',
-    origin: '1,580m · Bababudangiri',
-    batch: 'LOT CE-CF-02',
-    notes: 'Smoked cedar, bitter chocolate, syrupy crema body.',
-    description: 'High-altitude espresso blend crafted for moka pots, South Indian brass filters, and home espresso machines. Rich low-acid profile with lingering caramel aroma.',
-    rating: '4.8',
-    bestseller: true,
+    origin: 'Bababudangiri, 1,580m',
+    notes: 'Smoked cedar, dark chocolate, thick crema body',
     img: 'assets/sku_coffee_espresso.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '250g Tin', price: 640 },
       { label: '500g Pouch', price: 1120 },
@@ -105,36 +81,24 @@ const PRODUCTS = [
   {
     id: 'ce-cf-03',
     category: 'coffee',
-    categoryLabel: 'Coffee',
     name: 'Peaberry Micro-Lot Whole Bean',
-    origin: '1,650m · Biligirirangana Hills',
-    batch: 'LOT CE-CF-03',
-    notes: 'Blood orange zest, toasted almond, bright honey sweetness.',
-    description: 'Rare single-seed peaberry cherries sorted by hand for pour-over and AeroPress enthusiasts seeking clarity, floral aromatics, and clean mountain acidity.',
-    rating: '5.0',
-    bestseller: false,
+    origin: 'Biligirirangana Hills, 1,650m',
+    notes: 'Blood orange zest, toasted almond, bright clarity',
     img: 'assets/sku_coffee_beans.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '250g Whole Bean', price: 790 },
       { label: '500g Whole Bean', price: 1420 }
     ]
   },
-
-  // TEA (3)
   {
     id: 'ce-te-01',
     category: 'tea',
-    categoryLabel: 'Tea',
     name: 'Nilgiri Frost-Flush Whole Leaf',
-    origin: '2,100m · Coonoor Ridge',
-    batch: 'LOT CE-TE-04',
-    notes: 'Wild orchid, crisp muscatel, delicate apricot liquor.',
-    description: 'Harvested exclusively during crisp January winter frost mornings in the high Nilgiris. Naturally oxidized whole leaves produce a luminous amber cup with zero bitterness.',
-    rating: '4.9',
-    bestseller: true,
+    origin: 'Coonoor Ridge, 2,100m',
+    notes: 'Wild orchid, crisp muscatel, delicate apricot liquor',
     img: 'assets/cat_tea.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '150g Caddy', price: 620 },
       { label: '300g Refill', price: 1090 }
@@ -143,16 +107,11 @@ const PRODUCTS = [
   {
     id: 'ce-te-02',
     category: 'tea',
-    categoryLabel: 'Tea',
     name: 'Upper Assam Golden Tippy Orthodox',
-    origin: '180m · Dibrugarh Valley',
-    batch: 'LOT CE-TE-05',
-    notes: 'Malted honey, baked fig, brisk morning warmth.',
-    description: 'Second-flush single-estate Assam TGFOP1 loaded with hand-rolled golden tips. Brews a robust copper-red infusion ideal both black and with steamed milk.',
-    rating: '4.8',
-    bestseller: true,
+    origin: 'Dibrugarh Valley, 180m',
+    notes: 'Malted honey, baked fig, brisk copper infusion',
     img: 'assets/sku_tea_amber.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '200g Caddy', price: 580 },
       { label: '400g Tin', price: 1040 }
@@ -161,36 +120,24 @@ const PRODUCTS = [
   {
     id: 'ce-te-03',
     category: 'tea',
-    categoryLabel: 'Tea',
-    name: 'Malabar Cardamom Estate Masala Chai',
-    origin: '1,300m · Wayanad & Assam',
-    batch: 'LOT CE-TE-06',
-    notes: 'Crushed green cardamom, dry ginger, cinnamon bark.',
-    description: 'Strong single-estate Assam leaf blended with freshly cracked Idukki green cardamom pods, Wayanad dried ginger, and true Ceylon cinnamon.',
-    rating: '4.9',
-    bestseller: false,
+    name: 'Malabar Cardamom Masala Chai',
+    origin: 'Wayanad and Assam',
+    notes: 'Crushed green cardamom, dry ginger, Ceylon cinnamon',
     img: 'assets/sku_tea_spiced.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '200g Caddy', price: 520 },
       { label: '500g Family Tin', price: 1120 }
     ]
   },
-
-  // HONEY (3)
   {
     id: 'ce-hn-01',
     category: 'honey',
-    categoryLabel: 'Honey',
     name: 'Western Ghats Raw Forest Honey',
-    origin: '1,150m · Kodagu Reserve',
-    batch: 'LOT CE-HN-09',
-    notes: 'Wild forest blossoms, warm beeswax, rich amber nectar.',
-    description: 'Cold-extracted, unheated, and minimally strained to preserve native pollen and live enzymes. Every harvest batch is independently NMR-tested for 100% pure origin.',
-    rating: '5.0',
-    bestseller: true,
+    origin: 'Kodagu Reserve, 1,150m',
+    notes: 'Wild forest blossoms, warm beeswax, rich amber nectar',
     img: 'assets/hero_honey.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '350g Hex Jar', price: 740 },
       { label: '700g Estate Jar', price: 1360 }
@@ -199,16 +146,11 @@ const PRODUCTS = [
   {
     id: 'ce-hn-02',
     category: 'honey',
-    categoryLabel: 'Honey',
     name: 'Coffee Blossom Single-Flora Honey',
-    origin: '1,380m · Coorg Estates',
-    batch: 'LOT CE-HN-10',
-    notes: 'Jasmine blossom, light caramel, silky butterscotch finish.',
-    description: 'Collected once a year during the brief four-day spring Arabica coffee bloom across our Karnataka estates. Delicately aromatic with a smooth light-amber pour.',
-    rating: '4.9',
-    bestseller: false,
+    origin: 'Coorg Estates, 1,380m',
+    notes: 'Jasmine blossom, light caramel, silky spring pour',
     img: 'assets/sku_honey_pour.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '350g Hex Jar', price: 790 },
       { label: '700g Estate Jar', price: 1450 }
@@ -217,14 +159,9 @@ const PRODUCTS = [
   {
     id: 'ce-hn-03',
     category: 'honey',
-    categoryLabel: 'Honey',
     name: 'Wild Multiflora Raw Honeycomb Jar',
-    origin: '1,240m · Nilgiri Foothills',
-    batch: 'LOT CE-HN-11',
-    notes: 'Crisp natural comb, wild thyme, raw golden sweetness.',
-    description: 'Hand-cut golden beeswax comb suspended directly inside raw cold-extracted forest honey. An unforgettable centerpiece for artisanal cheese boards and morning toast.',
-    rating: '4.9',
-    bestseller: false,
+    origin: 'Nilgiri Foothills, 1,240m',
+    notes: 'Hand-cut golden beeswax comb inside cold-extracted honey',
     img: 'assets/sku_honey_comb.jpg',
     fallbackImg: 'assets/hero_honey.jpg',
     variants: [
@@ -232,19 +169,12 @@ const PRODUCTS = [
       { label: '550g Gift Jar', price: 1580 }
     ]
   },
-
-  // SNACKS (3)
   {
     id: 'ce-sn-01',
     category: 'snacks',
-    categoryLabel: 'Snacks',
     name: 'Malabar Pepper Roasted Cashews',
-    origin: '680m · Tellicherry Belt',
-    batch: 'LOT CE-SN-02',
-    notes: 'Cracked Tellicherry pepper, sea salt, slow kiln-roast.',
-    description: 'Jumbo W180 grade coastal cashews slow-roasted without palm oil and tumbled warm in freshly cracked Malabar black pepper and cold-pressed coconut oil.',
-    rating: '4.9',
-    bestseller: true,
+    origin: 'Tellicherry Belt, 680m',
+    notes: 'Jumbo W180 cashews, cracked pepper, slow kiln roast',
     img: 'assets/cat_snacks.jpg',
     fallbackImg: 'assets/sku_snacks_crisps.jpg',
     variants: [
@@ -255,14 +185,9 @@ const PRODUCTS = [
   {
     id: 'ce-sn-02',
     category: 'snacks',
-    categoryLabel: 'Snacks',
-    name: 'Smoked Almonds & Spiced Trail Mix',
-    origin: '920m · Highland Pantry',
-    batch: 'LOT CE-SN-03',
-    notes: 'Hickory smoke, toasted pumpkin seeds, roasted cumin.',
-    description: 'Protein-rich roasted Mamra almonds paired with spiced pepitas and estate curry-leaf crunch. Clean-label snacking crafted with zero refined sugar or preservatives.',
-    rating: '4.8',
-    bestseller: false,
+    name: 'Smoked Almonds and Spiced Trail Mix',
+    origin: 'Highland Pantry, 920m',
+    notes: 'Hickory smoke, toasted pumpkin seeds, roasted cumin',
     img: 'assets/sku_snacks_nuts.jpg',
     fallbackImg: 'assets/cat_snacks.jpg',
     variants: [
@@ -273,16 +198,11 @@ const PRODUCTS = [
   {
     id: 'ce-sn-03',
     category: 'snacks',
-    categoryLabel: 'Snacks',
-    name: 'Ancient-Grain Ragi & Seed Crisps',
-    origin: '760m · Deccan Plateau',
-    batch: 'LOT CE-SN-04',
-    notes: 'Toasted finger millet, flaxseed, roasted sesame crunch.',
-    description: 'Oven-baked stone-ground ragi and heritage millet crisps folded with roasted flax, sesame, and sea salt — engineered to pair effortlessly with estate tea and raw honey.',
-    rating: '4.8',
-    bestseller: true,
+    name: 'Ancient-Grain Ragi and Seed Crisps',
+    origin: 'Deccan Plateau, 760m',
+    notes: 'Stone-ground finger millet, flaxseed, toasted sesame',
     img: 'assets/sku_snacks_crisps.jpg',
-    fallbackImg: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=960&q=80',
+    fallbackImg: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
     variants: [
       { label: '180g Pantry Box', price: 360 },
       { label: '360g Twin Pack', price: 660 }
@@ -290,26 +210,45 @@ const PRODUCTS = [
   }
 ];
 
+const ORDER_STAGES = ['Order placed', 'Packed at estate', 'Dispatched', 'Delivered'];
 const FREE_SHIPPING_THRESHOLD = 1499;
-const STORAGE_CART_KEY = 'continental_estates_cart_v1';
-const STORAGE_ORDERS_KEY = 'continental_estates_orders_v1';
+const STORAGE_CART_KEY = 'ce_v2_cart';
+const STORAGE_ORDERS_KEY = 'ce_v2_orders';
 
-// State
-let activeHeroKey = 'coffee';
-let activeFilter = 'all';
-let searchTerm = '';
-let sortMode = 'featured';
-let promoApplied = false;
-let selectedPaymentMethod = 'upi';
 const variantChoice = {};
 PRODUCTS.forEach((p) => { variantChoice[p.id] = 0; });
 
-const hamperSelection = {
-  coffee: 'ce-cf-01',
-  tea: 'ce-te-01',
-  honey: 'ce-hn-01',
-  snacks: 'ce-sn-01'
-};
+let activePillar = 'coffee';
+let activeFilter = 'all';
+let searchTerm = '';
+let promoApplied = false;
+let selectedPayment = 'upi';
+let toastTimer = null;
+
+function loadStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota issues in private browsing
+  }
+}
+
+function formatINR(num) {
+  return '₹' + Math.round(num).toLocaleString('en-IN');
+}
+
+function getProduct(id) {
+  return PRODUCTS.find((p) => p.id === id);
+}
 
 let cart = loadStorage(STORAGE_CART_KEY, [
   {
@@ -318,793 +257,747 @@ let cart = loadStorage(STORAGE_CART_KEY, [
     name: 'Coorg Single-Estate Arabica',
     variant: '250g Tin',
     price: 680,
-    qty: 1,
-    img: 'assets/hero_coffee.jpg'
+    img: 'assets/hero_coffee.jpg',
+    qty: 1
   }
 ]);
 
 let orders = loadStorage(STORAGE_ORDERS_KEY, [
   {
-    id: 'CE-2026-4812',
-    date: '04 Dec 2026 · 10:18 IST',
-    customer: 'Madhusudhan · Trending Streams',
-    city: 'Bengaluru, Karnataka',
-    payment: 'UPI (GPay Verified)',
-    statusIndex: 2,
-    tracking: 'BD-784190234IN',
-    items: [
-      { name: 'Coorg Single-Estate Arabica (250g Tin)', qty: 2, price: 680 },
-      { name: 'Western Ghats Raw Forest Honey (350g Hex Jar)', qty: 1, price: 740 }
-    ],
-    subtotal: 2100,
-    discount: 210,
-    gst: 95,
+    orderId: 'CE-2026-4812',
+    date: '06 Dec 2026, 11:18 IST',
+    customer: 'Madhusudhan (Trending Streams)',
+    city: 'Bengaluru 560001',
+    payment: 'UPI Instant Pay',
+    stageIndex: 1,
+    subtotal: 2580,
+    discount: 387,
     shipping: 0,
-    total: 1985
+    tax: 110,
+    total: 2303,
+    items: [
+      { name: 'Coorg Single-Estate Arabica', variant: '250g Tin', qty: 1, price: 680 },
+      { name: 'Nilgiri Frost-Flush Whole Leaf', variant: '150g Caddy', qty: 1, price: 620 },
+      { name: 'Western Ghats Raw Forest Honey', variant: '350g Hex Jar', qty: 1, price: 740 },
+      { name: 'Malabar Pepper Roasted Cashews', variant: '200g Craft Tin', qty: 1, price: 540 }
+    ]
   }
 ]);
 
-const ORDER_STAGES = [
-  'Order Confirmed',
-  'Small-Batch Packed',
-  'In Transit · BlueDart',
-  'Delivered'
-];
-
-function loadStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveStorage(key, data) {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {}
-}
-
-function formatINR(n) {
-  return '₹' + Math.round(n).toLocaleString('en-IN');
-}
-
+/* ============================================================================
+   TOAST NOTIFICATION
+   ============================================================================ */
 function showToast(msg) {
   const el = document.getElementById('ceToast');
-  const txt = document.getElementById('ceToastText');
+  const txt = document.getElementById('ceToastMsg');
   if (!el || !txt) return;
   txt.textContent = msg;
   el.classList.add('is-visible');
-  clearTimeout(window.__ceToastTimer);
-  window.__ceToastTimer = setTimeout(() => {
-    el.classList.remove('is-visible');
-  }, 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
 }
 
-// ============================================================================
-// HERO 3D VESSEL & HARVEST SWITCHER
-// ============================================================================
-let hero3dApi = null;
+/* ============================================================================
+   PRELOADER CURTAIN
+   ============================================================================ */
+function runPreloader() {
+  const loader = document.getElementById('ceLoader');
+  const fill = document.getElementById('ceLoaderFill');
+  const pct = document.getElementById('ceLoaderPct');
+  if (!loader) return;
 
-function applyHeroHarvest(catKey) {
-  activeHeroKey = catKey;
-  const h = HERO_HARVESTS[catKey] || HERO_HARVESTS.coffee;
+  let progress = 0;
+  const step = () => {
+    progress = Math.min(100, progress + 18);
+    if (fill) fill.style.transform = `scaleX(${progress / 100})`;
+    if (pct) pct.textContent = String(progress).padStart(3, '0');
+    if (progress < 100) {
+      requestAnimationFrame(step);
+    } else {
+      setTimeout(() => loader.classList.add('is-done'), 140);
+    }
+  };
+  requestAnimationFrame(step);
+}
 
-  const bgImg = document.getElementById('heroBgImg');
-  const nameEl = document.getElementById('stageHarvestName');
-  const originEl = document.getElementById('stageOriginPill');
-  const batchEl = document.getElementById('stageBatchPill');
-  const notesEl = document.getElementById('stageNotesText');
-  const priceEl = document.getElementById('stagePriceText');
+/* ============================================================================
+   4 FULL-BLEED SCROLL-SCRUBBED CINEMA CHAPTERS
+   - Interpolates Start->End frames seamlessly via GSAP ScrollTrigger scrub
+   - Automatically detects & upgrades to <video> scrubbing if assets/clips/*.mp4 exists
+   ============================================================================ */
+function initCinemaChapters() {
+  const tracks = Array.from(document.querySelectorAll('.ce-cinema-track'));
+  if (!tracks.length) return;
+  const enabledClips = window.CE_FLOW_CLIPS || {};
 
-  if (bgImg) {
-    bgImg.style.opacity = '0.16';
-    setTimeout(() => {
-      bgImg.src = h.bgImg;
-      bgImg.style.opacity = '0.36';
-    }, 180);
-  }
-  if (nameEl) nameEl.textContent = h.name;
-  if (originEl) originEl.textContent = h.origin;
-  if (batchEl) batchEl.textContent = h.batch;
-  if (notesEl) notesEl.textContent = h.notes;
-  if (priceEl) priceEl.textContent = `${formatINR(h.price)} · ${h.weight}`;
+  tracks.forEach((track) => {
+    const startImg = track.querySelector('.ce-cinema-frame--start');
+    const endImg = track.querySelector('.ce-cinema-frame--end');
+    const caption = track.querySelector('.ce-cinema-caption');
+    const video = track.querySelector('.ce-cinema-video');
+    const cinemaKey = track.dataset.cinema;
+    const videoSrc = enabledClips[cinemaKey];
+    let videoReady = false;
 
-  document.querySelectorAll('.ce-dock-btn').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.harvest === catKey);
+    // Zero-404 opt-in Google Flow MP4 upgrade (enable via window.CE_FLOW_CLIPS)
+    if (video && videoSrc) {
+      video.src = videoSrc;
+      video.addEventListener('loadedmetadata', () => {
+        videoReady = true;
+        video.classList.add('is-ready');
+      }, { once: true });
+    }
+
+    const applyProgress = (p) => {
+      const clamped = Math.max(0, Math.min(1, p));
+      if (videoReady && video.duration) {
+        video.currentTime = clamped * (video.duration - 0.04);
+      } else {
+        if (startImg) {
+          startImg.style.transform = `scale(${(1 + clamped * 0.09).toFixed(4)})`;
+        }
+        if (endImg) {
+          const fade = Math.max(0, Math.min(1, (clamped - 0.16) / 0.68));
+          endImg.style.opacity = fade.toFixed(4);
+          endImg.style.transform = `scale(${(1.08 - clamped * 0.08).toFixed(4)})`;
+        }
+      }
+      if (caption) {
+        caption.style.transform = `translate3d(0, ${(-clamped * 28).toFixed(1)}px, 0)`;
+      }
+    };
+
+    if (window.gsap && window.ScrollTrigger) {
+      window.ScrollTrigger.create({
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => applyProgress(self.progress)
+      });
+    } else {
+      window.addEventListener('scroll', () => {
+        const rect = track.getBoundingClientRect();
+        const max = Math.max(1, track.offsetHeight - window.innerHeight);
+        applyProgress(-rect.top / max);
+      }, { passive: true });
+    }
   });
-
-  if (hero3dApi) hero3dApi.setCategory(catKey);
 }
 
-// ============================================================================
-// INTERACTIVE CATALOG RENDERING
-// ============================================================================
-function getFilteredProducts() {
-  const q = searchTerm.trim().toLowerCase();
-  let list = PRODUCTS.filter((p) => {
-    const matchCat = activeFilter === 'all' || p.category === activeFilter;
-    const matchQ = !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.notes.toLowerCase().includes(q) ||
-      p.origin.toLowerCase().includes(q) ||
-      p.categoryLabel.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+/* ============================================================================
+   CHAPTER 4: REAL BLENDER 5.0.1 .GLB STAGE + MEDALLION RAIL
+   ============================================================================ */
+let blenderStage = null;
 
-  if (sortMode === 'price-asc') {
-    list = [...list].sort((a, b) => a.variants[0].price - b.variants[0].price);
-  } else if (sortMode === 'price-desc') {
-    list = [...list].sort((a, b) => b.variants[0].price - a.variants[0].price);
-  } else if (sortMode === 'bestsellers') {
-    list = [...list].sort((a, b) => Number(b.bestseller) - Number(a.bestseller));
-  }
-  return list;
-}
+function renderStageSpec(pillarKey) {
+  activePillar = pillarKey;
+  const info = PILLARS[pillarKey] || PILLARS.coffee;
+  const sku = getProduct(info.skuId);
+  if (!sku) return;
 
-function renderCatalog() {
-  const grid = document.getElementById('catalogGrid');
-  const countEl = document.getElementById('catalogResultCount');
-  if (!grid) return;
+  const lotEl = document.getElementById('stageLotCode');
+  const originEl = document.getElementById('stageOrigin');
+  const titleEl = document.getElementById('stageTitle');
+  const notesEl = document.getElementById('stageNotes');
+  const variantsEl = document.getElementById('stageVariants');
+  const priceEl = document.getElementById('stagePrice');
 
-  const list = getFilteredProducts();
-  if (countEl) countEl.textContent = `Showing ${list.length} of ${PRODUCTS.length} single-estate harvests`;
+  if (lotEl) lotEl.textContent = info.lot;
+  if (originEl) originEl.textContent = info.origin;
+  if (titleEl) titleEl.textContent = info.name;
+  if (notesEl) notesEl.textContent = info.notes;
 
-  if (list.length === 0) {
-    grid.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1rem; border-radius: 20px; background: var(--surface-light); border: 1px solid var(--hairline-light);">
-        <p class="font-display" style="font-size: 1.7rem; margin: 0 0 0.5rem;">No harvests match “${escapeHtml(searchTerm)}”</p>
-        <p style="color: var(--ink-dark-muted); font-size: 0.875rem; margin: 0 0 1.25rem;">Try searching for Arabica, Nilgiri, Honey, Cashew, or reset the filter.</p>
-        <button type="button" id="resetSearchBtn" class="btn-espresso-solid">Reset Catalog Filters</button>
-      </div>
-    `;
-    const resetBtn = document.getElementById('resetSearchBtn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        activeFilter = 'all';
-        searchTerm = '';
-        const inp = document.getElementById('catalogSearchInput');
-        if (inp) inp.value = '';
-        syncFilterPills();
+  const vIdx = variantChoice[sku.id] || 0;
+  if (priceEl) priceEl.textContent = formatINR(sku.variants[vIdx].price);
+
+  if (variantsEl) {
+    variantsEl.innerHTML = sku.variants.map((v, idx) => `
+      <button
+        type="button"
+        class="ce-var-text ${idx === vIdx ? 'is-active' : ''}"
+        style="font-size:13px;"
+        data-stage-variant="${idx}"
+      >${v.label}</button>
+    `).join('');
+
+    variantsEl.querySelectorAll('[data-stage-variant]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        variantChoice[sku.id] = Number(btn.dataset.stageVariant);
+        renderStageSpec(pillarKey);
         renderCatalog();
       });
-    }
+    });
+  }
+
+  document.querySelectorAll('#medallionRail .ce-medallion-btn').forEach((btn) => {
+    const active = btn.dataset.pillar === pillarKey;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  const fbImg = document.getElementById('glbFallbackImg');
+  if (fbImg && info.fallbackRender) {
+    fbImg.src = info.fallbackRender;
+  }
+
+  if (blenderStage) {
+    blenderStage.loadModel(pillarKey).catch(() => {});
+  }
+}
+
+function initSignatureCollection() {
+  renderStageSpec('coffee');
+
+  // Non-blocking dynamic import so Three.js CDN never delays Shopify catalog/cart on slow mobile
+  import('./blenderStage.js')
+    .then(({ initBlenderGlbStage }) => {
+      blenderStage = initBlenderGlbStage('blenderGlbCanvas');
+      return blenderStage.loadModel(activePillar);
+    })
+    .catch(() => {
+      // Cycles studio fallback render stays cleanly visible
+    });
+
+  document.querySelectorAll('#medallionRail .ce-medallion-btn').forEach((btn) => {
+    btn.addEventListener('click', () => renderStageSpec(btn.dataset.pillar));
+  });
+
+  const addBtn = document.getElementById('stageAddBtn');
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      const info = PILLARS[activePillar] || PILLARS.coffee;
+      addToCart(info.skuId, variantChoice[info.skuId] || 0);
+      openOverlay('cartDrawer');
+    });
+  }
+}
+
+/* ============================================================================
+   CHAPTER 6: CLEAN ARCHITECTURAL CATALOG MENU INDEX
+   ============================================================================ */
+function renderCatalog() {
+  const grid = document.getElementById('catalogMenuGrid');
+  const countEl = document.getElementById('catalogCount');
+  if (!grid) return;
+
+  const q = searchTerm.trim().toLowerCase();
+  const filtered = PRODUCTS.filter((p) => {
+    if (activeFilter !== 'all' && p.category !== activeFilter) return false;
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.origin.toLowerCase().includes(q) ||
+      p.notes.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q)
+    );
+  });
+
+  if (countEl) {
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'lot' : 'lots'} available`;
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `<p style="padding-block:2.5rem;color:var(--ink-muted);grid-column:1 / -1;">No harvests matched your search.</p>`;
     return;
   }
 
-  grid.innerHTML = list.map((p) => {
+  grid.innerHTML = filtered.map((p) => {
     const vIdx = variantChoice[p.id] || 0;
-    const v = p.variants[vIdx];
+    const activeVar = p.variants[vIdx];
+    const variantsHtml = p.variants.map((v, idx) => `
+      <button
+        type="button"
+        class="ce-var-text ${idx === vIdx ? 'is-active' : ''}"
+        data-sku="${p.id}"
+        data-vidx="${idx}"
+      >${v.label}</button>
+    `).join('');
+
     return `
-      <article class="ce-product-card" data-product-id="${p.id}">
-        <div>
-          <div class="ce-product-media">
-            <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null; this.src='${p.fallbackImg}';" />
-            <span class="ce-origin-tag">${escapeHtml(p.origin)}</span>
-            <button type="button" class="ce-quickview-btn" data-quickview="${p.id}">Quick View</button>
+      <article class="ce-menu-row">
+        <img
+          class="ce-menu-thumb"
+          src="${p.img}"
+          alt="${p.name}"
+          loading="lazy"
+          onerror="this.onerror=null; this.src='${p.fallbackImg}';"
+        />
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:0.65rem;">
+            <h3 style="margin:0;font-size:14.5px;font-weight:500;color:var(--ink);min-width:0;">${p.name}</h3>
+            <span class="font-mono-tech" style="font-size:13.5px;color:var(--ink);flex-shrink:0;">${formatINR(activeVar.price)}</span>
           </div>
-          <div style="padding: 0 0.45rem;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.3rem;">
-              <span class="font-mono-tech" style="font-size:10px; text-transform:uppercase; letter-spacing:0.16em; color:var(--accent-deep);">${escapeHtml(p.categoryLabel)} · ${escapeHtml(p.batch)}</span>
-              <span class="font-mono-tech" style="font-size:11px; color:var(--ink-dark-muted); display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#C87A32" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg>${p.rating}</span>
-            </div>
-            <h3 class="font-heading" style="font-size:1.15rem; font-weight:500; margin:0 0 0.35rem; color:var(--ink-dark); letter-spacing:-0.01em;">${escapeHtml(p.name)}</h3>
-            <p style="font-size:0.8125rem; color:var(--ink-dark-muted); margin:0; line-height:1.5;">${escapeHtml(p.notes)}</p>
-            <div class="ce-variant-row">
-              ${p.variants.map((vr, i) => `
-                <button type="button" class="ce-variant-chip ${i === vIdx ? 'is-active' : ''}" data-variant-prod="${p.id}" data-variant-idx="${i}">
-                  ${escapeHtml(vr.label)}
-                </button>
-              `).join('')}
-            </div>
-          </div>
+          <div class="ce-menu-notes">${p.notes}</div>
+          <div class="ce-menu-variants">${variantsHtml}</div>
         </div>
-        <div style="padding: 0.75rem 0.45rem 0.3rem; border-top: 1px solid var(--hairline-light); display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
-          <div>
-            <span class="font-mono-tech" style="font-size:1.08rem; font-weight:500; color:var(--ink-dark); display:block; line-height:1.1;">${formatINR(v.price)}</span>
-            <span class="font-mono-tech" style="font-size:10px; color:var(--ink-dark-muted);">Incl. all taxes</span>
-          </div>
-          <button type="button" class="btn-espresso-solid" data-add-prod="${p.id}">
-            <span>Add to Bag</span>
-            <span aria-hidden="true">+</span>
-          </button>
-        </div>
+        <button type="button" class="ce-menu-add" data-add-sku="${p.id}">Add</button>
       </article>
     `;
   }).join('');
-}
 
-function syncFilterPills() {
-  document.querySelectorAll('.ce-filter-pill').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.filter === activeFilter);
+  grid.querySelectorAll('[data-vidx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      variantChoice[btn.dataset.sku] = Number(btn.dataset.vidx);
+      renderCatalog();
+      if (PILLARS[activePillar] && PILLARS[activePillar].skuId === btn.dataset.sku) {
+        renderStageSpec(activePillar);
+      }
+    });
+  });
+
+  grid.querySelectorAll('[data-add-sku]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const skuId = btn.dataset.addSku;
+      addToCart(skuId, variantChoice[skuId] || 0);
+      btn.textContent = 'Added';
+      setTimeout(() => { btn.textContent = 'Add'; }, 900);
+    });
   });
 }
 
-// ============================================================================
-// INTERACTIVE 4-PIECE ESTATE HAMPER BUILDER (15% Bundle Discount)
-// ============================================================================
-function renderHamperBuilder() {
-  const container = document.getElementById('hamperSlotsGrid');
-  if (!container) return;
+function initCatalogControls() {
+  document.querySelectorAll('.ce-tab-btn[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('.ce-tab-btn[data-filter]').forEach((b) => {
+        const isAct = b === btn;
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-selected', String(isAct));
+      });
+      renderCatalog();
+    });
+  });
 
-  const categories = [
-    { key: 'coffee', step: '01', label: 'Estate Coffee' },
-    { key: 'tea', step: '02', label: 'Highland Tea' },
-    { key: 'honey', step: '03', label: 'Raw Forest Honey' },
-    { key: 'snacks', step: '04', label: 'Artisan Snacks' }
-  ];
+  const search = document.getElementById('catalogSearch');
+  if (search) {
+    search.addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderCatalog();
+    });
+  }
 
-  container.innerHTML = categories.map((cat) => {
-    const items = PRODUCTS.filter((p) => p.category === cat.key);
-    return `
-      <div class="flashlight-card" style="padding: 1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="font-mono-tech" style="font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent-bright);">Slot ${cat.step}</span>
-          <span class="font-mono-tech" style="font-size:10px; color:var(--ink-light-muted);">1 Required</span>
-        </div>
-        <h3 class="font-heading" style="font-size:1.1rem; font-weight:500; margin:0; color:var(--ink-light);">${cat.label}</h3>
-        <div style="display:flex; flex-direction:column; gap:0.5rem;">
-          ${items.map((p) => {
-            const selected = hamperSelection[cat.key] === p.id;
-            return `
-              <button type="button" class="ce-builder-option ${selected ? 'is-selected' : ''}" data-hamper-cat="${cat.key}" data-hamper-id="${p.id}">
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
-                <span class="font-mono-tech" style="font-size:11px; color:var(--accent-bright); flex-shrink:0;">${formatINR(p.variants[0].price)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  updateHamperSummary();
+  renderCatalog();
 }
 
-function updateHamperSummary() {
-  const picked = Object.values(hamperSelection).map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
-  const rawTotal = picked.reduce((acc, p) => acc + p.variants[0].price, 0);
-  const discounted = Math.round(rawTotal * 0.85);
-  const savings = rawTotal - discounted;
+/* ============================================================================
+   CHAPTER 8: STICKY EXPERIENCE STEPPER & 4-ESTATE TASTING BOX
+   ============================================================================ */
+function initExperienceStepper() {
+  const steps = Array.from(document.querySelectorAll('.ce-exp-step'));
+  const img = document.getElementById('expVisualImg');
+  if (!steps.length || !img) return;
 
-  const rawEl = document.getElementById('hamperRawPrice');
-  const finalEl = document.getElementById('hamperFinalPrice');
-  const saveEl = document.getElementById('hamperSavingsText');
-  if (rawEl) rawEl.textContent = formatINR(rawTotal);
-  if (finalEl) finalEl.textContent = formatINR(discounted);
-  if (saveEl) saveEl.textContent = `You save ${formatINR(savings)} (15% Estate Bundle)`;
+  const activate = (stepEl) => {
+    steps.forEach((s) => s.classList.toggle('is-active', s === stepEl));
+    const nextSrc = stepEl.dataset.img;
+    if (nextSrc && img.getAttribute('src') !== nextSrc) {
+      img.style.opacity = '0.35';
+      setTimeout(() => {
+        img.src = nextSrc;
+        img.style.opacity = '1';
+      }, 150);
+    }
+  };
+
+  steps.forEach((stepEl) => {
+    stepEl.addEventListener('click', () => activate(stepEl));
+  });
+
+  if (window.gsap && window.ScrollTrigger) {
+    steps.forEach((stepEl) => {
+      window.ScrollTrigger.create({
+        trigger: stepEl,
+        start: 'top 56%',
+        end: 'bottom 44%',
+        onEnter: () => activate(stepEl),
+        onEnterBack: () => activate(stepEl)
+      });
+    });
+  }
+
+  const boxBtn = document.getElementById('addTastingBoxBtn');
+  if (boxBtn) {
+    boxBtn.addEventListener('click', () => {
+      ['ce-cf-01', 'ce-te-01', 'ce-hn-01', 'ce-sn-01'].forEach((id) => addToCart(id, 0, true));
+      promoApplied = true;
+      renderCart();
+      showToast('Four-estate tasting box added');
+      openOverlay('cartDrawer');
+    });
+  }
 }
 
-// ============================================================================
-// CART, CHECKOUT & ORDER MANAGEMENT ENGINE
-// ============================================================================
-function addToCart(prodId, vIdx = 0) {
-  const p = PRODUCTS.find((x) => x.id === prodId);
-  if (!p) return;
-  const v = p.variants[vIdx] || p.variants[0];
-  const key = `${p.id}__${vIdx}`;
-  const existing = cart.find((c) => c.key === key);
+/* ============================================================================
+   SHOPPING CART, CHECKOUT & ORDER MANAGEMENT ENGINE
+   ============================================================================ */
+function addToCart(skuId, vIdx = 0, silent = false) {
+  const sku = getProduct(skuId);
+  if (!sku) return;
+  const v = sku.variants[vIdx] || sku.variants[0];
+  const key = `${sku.id}__${vIdx}`;
+  const existing = cart.find((item) => item.key === key);
   if (existing) {
     existing.qty += 1;
   } else {
     cart.push({
       key,
-      id: p.id,
-      name: p.name,
+      id: sku.id,
+      name: sku.name,
       variant: v.label,
       price: v.price,
-      qty: 1,
-      img: p.img
+      img: sku.img,
+      qty: 1
     });
   }
   saveStorage(STORAGE_CART_KEY, cart);
   renderCart();
-  showToast(`Added ${p.name} (${v.label}) to bag`);
+  if (!silent) showToast(`${sku.name} added to bag`);
 }
 
-function addHamperToCart() {
-  const picked = Object.values(hamperSelection).map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
-  const rawTotal = picked.reduce((acc, p) => acc + p.variants[0].price, 0);
-  const bundlePrice = Math.round(rawTotal * 0.85);
-  const summaryNames = picked.map((p) => p.categoryLabel).join(' + ');
-  const key = 'hamper__' + picked.map((p) => p.id).join('_');
-
-  const existing = cart.find((c) => c.key === key);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({
-      key,
-      id: 'ce-hamper',
-      name: 'Bespoke 4-Estate Tasting Box',
-      variant: summaryNames + ' (-15%)',
-      price: bundlePrice,
-      qty: 1,
-      img: 'assets/hero_coffee.jpg'
-    });
-  }
+function updateQty(key, delta) {
+  const idx = cart.findIndex((i) => i.key === key);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
   saveStorage(STORAGE_CART_KEY, cart);
   renderCart();
-  openDrawer('cartDrawer');
-  showToast('Added Custom 4-Estate Tasting Box (15% Off)');
 }
 
-function calcCartTotals() {
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+function calcTotals() {
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
   const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
-  const afterDisc = Math.max(0, subtotal - discount);
-  const shipping = afterDisc === 0 || afterDisc >= FREE_SHIPPING_THRESHOLD ? 0 : 95;
-  const gst = Math.round(afterDisc * 0.05);
-  const total = afterDisc + shipping + gst;
-  return { subtotal, discount, shipping, gst, total };
+  const net = Math.max(0, subtotal - discount);
+  const shipping = net === 0 || net >= FREE_SHIPPING_THRESHOLD ? 0 : 90;
+  const tax = Math.round(net * 0.05);
+  const total = net + shipping + tax;
+  return { subtotal, discount, shipping, tax, total };
 }
 
 function renderCart() {
   const count = cart.reduce((s, i) => s + i.qty, 0);
-  const badge = document.getElementById('navBagCount');
-  const orderBadge = document.getElementById('navOrdersCount');
-  if (badge) badge.textContent = String(count);
-  if (orderBadge) orderBadge.textContent = String(orders.length);
+  const navCount = document.getElementById('navBagCount');
+  const subtitle = document.getElementById('cartSubtitle');
+  const list = document.getElementById('cartItemsList');
+  const shipMsg = document.getElementById('shippingMsg');
+  const shipBar = document.getElementById('shippingBar');
 
-  const itemsEl = document.getElementById('cartItemsContainer');
-  const shipMsg = document.getElementById('freeShipMsg');
-  const shipBar = document.getElementById('freeShipFill');
+  if (navCount) navCount.textContent = String(count);
+  if (subtitle) subtitle.textContent = `${count} ${count === 1 ? 'item' : 'items'} selected`;
+
+  const totals = calcTotals();
+  const rem = Math.max(0, FREE_SHIPPING_THRESHOLD - (totals.subtotal - totals.discount));
+  const pct = Math.min(100, Math.round(((totals.subtotal - totals.discount) / FREE_SHIPPING_THRESHOLD) * 100));
+
+  if (shipMsg) {
+    shipMsg.textContent = rem === 0 && count > 0
+      ? 'Complimentary pan-India dispatch unlocked'
+      : `Add ${formatINR(rem)} more for complimentary dispatch`;
+  }
+  if (shipBar) shipBar.style.width = `${pct}%`;
+
+  if (list) {
+    if (!cart.length) {
+      list.innerHTML = `<p style="color:var(--ink-muted);font-size:14px;padding-block:2rem;">Your shopping bag is currently empty.</p>`;
+    } else {
+      list.innerHTML = cart.map((item) => `
+        <div style="display:flex;align-items:center;gap:0.9rem;padding-block:1rem;border-bottom:1px solid var(--hairline);">
+          <img src="${item.img}" alt="${item.name}" style="width:48px;height:48px;border-radius:9999px;object-fit:cover;border:1px solid var(--hairline);flex-shrink:0;" onerror="this.onerror=null; this.src='assets/hero_coffee.jpg';" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;color:var(--ink);font-weight:500;">${item.name}</div>
+            <div style="font-size:12px;color:var(--ink-faint);margin-top:2px;">${item.variant}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.55rem;">
+              <div class="ce-qty-box">
+                <button type="button" class="ce-qty-btn" data-qty-dec="${item.key}" aria-label="Decrease quantity">-</button>
+                <span class="ce-qty-val">${item.qty}</span>
+                <button type="button" class="ce-qty-btn" data-qty-inc="${item.key}" aria-label="Increase quantity">+</button>
+              </div>
+              <span class="font-mono-tech" style="font-size:13.5px;color:var(--ink);">${formatINR(item.price * item.qty)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-qty-dec]').forEach((b) => b.addEventListener('click', () => updateQty(b.dataset.qtyDec, -1)));
+      list.querySelectorAll('[data-qty-inc]').forEach((b) => b.addEventListener('click', () => updateQty(b.dataset.qtyInc, 1)));
+    }
+  }
+
   const subEl = document.getElementById('cartSubtotal');
   const discRow = document.getElementById('cartDiscountRow');
-  const discEl = document.getElementById('cartDiscountVal');
-  const shipValEl = document.getElementById('cartShippingVal');
-  const gstEl = document.getElementById('cartGstVal');
-  const totEl = document.getElementById('cartTotalVal');
-  const checkoutBtn = document.getElementById('openCheckoutBtn');
-
-  const totals = calcCartTotals();
-
-  if (shipMsg && shipBar) {
-    const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - (totals.subtotal - totals.discount));
-    const pct = Math.min(100, ((totals.subtotal - totals.discount) / FREE_SHIPPING_THRESHOLD) * 100);
-    shipBar.style.width = `${pct}%`;
-    shipMsg.textContent = remaining === 0
-      ? 'Complimentary Express Estate Shipping Unlocked'
-      : `Add ${formatINR(remaining)} more for complimentary express shipping`;
-  }
+  const discEl = document.getElementById('cartDiscount');
+  const shipEl = document.getElementById('cartShipping');
+  const taxEl = document.getElementById('cartTax');
+  const totEl = document.getElementById('cartTotal');
+  const payEl = document.getElementById('checkoutPayable');
 
   if (subEl) subEl.textContent = formatINR(totals.subtotal);
-  if (discRow && discEl) {
-    discRow.style.display = promoApplied && totals.discount > 0 ? 'flex' : 'none';
-    discEl.textContent = '-' + formatINR(totals.discount);
-  }
-  if (shipValEl) shipValEl.textContent = totals.shipping === 0 ? 'Complimentary' : formatINR(totals.shipping);
-  if (gstEl) gstEl.textContent = formatINR(totals.gst);
+  if (discRow) discRow.style.display = totals.discount > 0 ? 'flex' : 'none';
+  if (discEl) discEl.textContent = `-${formatINR(totals.discount)}`;
+  if (shipEl) shipEl.textContent = totals.shipping === 0 ? 'Free' : formatINR(totals.shipping);
+  if (taxEl) taxEl.textContent = formatINR(totals.tax);
   if (totEl) totEl.textContent = formatINR(totals.total);
-  if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
-
-  if (!itemsEl) return;
-  if (cart.length === 0) {
-    itemsEl.innerHTML = `
-      <div style="text-align:center; padding:3rem 1rem; color:var(--ink-light-muted);">
-        <p class="font-display" style="font-size:1.5rem; color:var(--ink-light); margin:0 0 0.4rem;">Your tasting bag is empty</p>
-        <p style="font-size:0.82rem; margin:0 0 1.25rem;">Explore single-origin Coffee, Highland Tea, Raw Forest Honey, and Malabar Snacks.</p>
-        <button type="button" id="emptyCartBrowseBtn" class="btn-ivory">Explore Harvests</button>
-      </div>
-    `;
-    const btn = document.getElementById('emptyCartBrowseBtn');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        closeAllOverlays();
-        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
-    return;
-  }
-
-  itemsEl.innerHTML = cart.map((item) => `
-    <div style="display:flex; gap:0.85rem; padding:0.85rem; border-radius:16px; background:rgba(243,237,226,0.035); border:1px solid var(--hairline-dark); align-items:center;">
-      <img src="${item.img}" alt="${escapeHtml(item.name)}" style="width:64px; height:64px; border-radius:10px; object-fit:cover; flex-shrink:0;" onerror="this.onerror=null; this.src='assets/hero_coffee.jpg';" />
-      <div style="flex:1; min-width:0;">
-        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-          <h4 class="font-heading" style="margin:0; font-size:0.9rem; font-weight:500; color:var(--ink-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</h4>
-          <button type="button" data-cart-remove="${escapeHtml(item.key)}" aria-label="Remove item" style="background:none; border:none; color:var(--ink-light-muted); cursor:pointer; display:inline-flex; align-items:center; padding:2px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-        </div>
-        <span class="font-mono-tech" style="font-size:10.5px; color:var(--ink-light-muted); display:block; margin:0.15rem 0 0.5rem;">${escapeHtml(item.variant)}</span>
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <div style="display:inline-flex; align-items:center; border:1px solid var(--hairline-dark); border-radius:9999px; overflow:hidden;">
-            <button type="button" data-cart-dec="${escapeHtml(item.key)}" style="width:26px; height:24px; background:none; border:none; color:var(--ink-light); cursor:pointer;">−</button>
-            <span class="font-mono-tech" style="font-size:11.5px; padding:0 0.45rem;">${item.qty}</span>
-            <button type="button" data-cart-inc="${escapeHtml(item.key)}" style="width:26px; height:24px; background:none; border:none; color:var(--ink-light); cursor:pointer;">+</button>
-          </div>
-          <span class="font-mono-tech" style="font-size:0.88rem; color:var(--accent-bright);">${formatINR(item.price * item.qty)}</span>
-        </div>
-      </div>
-    </div>
-  `).join('');
+  if (payEl) payEl.textContent = formatINR(totals.total);
 }
 
-function renderOrdersDrawer() {
-  const container = document.getElementById('ordersListContainer');
-  if (!container) return;
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+  if (!list) return;
 
-  if (orders.length === 0) {
-    container.innerHTML = `<p style="color:var(--ink-light-muted); text-align:center; padding:2rem;">No estate orders yet. Place a demo order via Checkout to inspect live order management.</p>`;
-    return;
-  }
-
-  container.innerHTML = orders.map((ord) => `
-    <div style="border-radius:18px; border:1px solid var(--hairline-dark); background:rgba(243,237,226,0.03); padding:1rem; display:flex; flex-direction:column; gap:0.85rem;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-        <div>
-          <span class="font-mono-tech" style="font-size:11px; color:var(--accent-bright); display:block;">#${escapeHtml(ord.id)}</span>
-          <span style="font-size:0.78rem; color:var(--ink-light-muted);">${escapeHtml(ord.date)}</span>
-        </div>
-        <span class="font-mono-tech" style="font-size:10px; padding:0.25rem 0.6rem; border-radius:9999px; background:rgba(107,191,142,0.14); border:1px solid rgba(107,191,142,0.35); color:#8FD6AA;">
-          ${escapeHtml(ORDER_STAGES[ord.statusIndex] || 'Delivered')}
-        </span>
+  list.innerHTML = orders.map((o, idx) => {
+    const stagePct = Math.round(((o.stageIndex + 1) / ORDER_STAGES.length) * 100);
+    const itemsLines = o.items.map((it) => `
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+        <span>${it.qty}x ${it.name} (${it.variant})</span>
+        <span>${formatINR(it.price * it.qty)}</span>
       </div>
+    `).join('');
 
-      <!-- 4-Step Fulfillment Timeline -->
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.3rem;">
-        ${ORDER_STAGES.map((st, idx) => `
-          <div>
-            <div style="height:4px; border-radius:9999px; background:${idx <= ord.statusIndex ? 'var(--accent-bright)' : 'rgba(243,237,226,0.12)'}; margin-bottom:0.3rem;"></div>
-            <span class="font-mono-tech" style="font-size:9px; color:${idx <= ord.statusIndex ? 'var(--ink-light)' : 'var(--ink-light-muted)'}; display:block; line-height:1.2;">${st.split(' · ')[0]}</span>
+    return `
+      <div style="border-bottom:1px solid var(--hairline);padding-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;">
+          <span class="font-mono-tech" style="font-size:13px;color:var(--ink);">${o.orderId}</span>
+          <span style="font-size:12px;color:var(--brass);">${ORDER_STAGES[o.stageIndex]}</span>
+        </div>
+
+        <div class="ce-progress-track" style="margin-bottom:0.85rem;">
+          <div class="ce-progress-fill" style="width:${stagePct}%;"></div>
+        </div>
+
+        <div class="ce-thermal-receipt">
+          <div style="text-align:center;border-bottom:1px dashed rgba(20,18,16,0.28);padding-bottom:0.65rem;margin-bottom:0.65rem;">
+            <div style="font-weight:600;letter-spacing:0.12em;">CONTINENTAL ESTATES</div>
+            <div style="font-size:10.5px;opacity:0.75;">TAX INVOICE · ${o.date}</div>
           </div>
-        `).join('')}
-      </div>
-
-      <!-- Xevrion-Inspired Perforated Thermal Estate Receipt -->
-      <div class="ce-thermal-receipt">
-        <div style="text-align:center; border-bottom:1px dashed rgba(26,22,18,0.28); padding-bottom:0.5rem; margin-bottom:0.55rem;">
-          <strong style="letter-spacing:0.12em;">CONTINENTAL ESTATES</strong><br/>
-          <span>TRENDING STREAMS · SHOPIFY ORDER LEDGER</span>
-        </div>
-        <div style="display:flex; justify-content:space-between;"><span>ORDER:</span><span>#${escapeHtml(ord.id)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>CLIENT:</span><span>${escapeHtml(ord.customer)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>AWB:</span><span>${escapeHtml(ord.tracking)}</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><span>PAYMENT:</span><span>${escapeHtml(ord.payment)}</span></div>
-        <div style="border-top:1px dashed rgba(26,22,18,0.28); border-bottom:1px dashed rgba(26,22,18,0.28); padding:0.45rem 0; margin-bottom:0.5rem;">
-          ${ord.items.map((it) => `
-            <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-              <span>${it.qty}x ${escapeHtml(it.name)}</span>
-              <span>${formatINR(it.price * it.qty)}</span>
+          <div style="margin-bottom:0.6rem;font-size:11px;">
+            <div>CONSIGNEE: ${o.customer}</div>
+            <div>DESTINATION: ${o.city}</div>
+            <div>PAYMENT: ${o.payment}</div>
+          </div>
+          <div style="border-top:1px dashed rgba(20,18,16,0.28);border-bottom:1px dashed rgba(20,18,16,0.28);padding-block:0.55rem;display:flex;flex-direction:column;gap:0.3rem;">
+            ${itemsLines}
+          </div>
+          <div style="margin-top:0.55rem;display:flex;flex-direction:column;gap:0.2rem;">
+            <div style="display:flex;justify-content:space-between;"><span>SUBTOTAL</span><span>${formatINR(o.subtotal)}</span></div>
+            ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>DISCOUNT</span><span>-${formatINR(o.discount)}</span></div>` : ''}
+            <div style="display:flex;justify-content:space-between;"><span>GST (5%)</span><span>${formatINR(o.tax)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:600;margin-top:0.3rem;padding-top:0.3rem;border-top:1px solid rgba(20,18,16,0.25);">
+              <span>TOTAL PAID</span><span>${formatINR(o.total)}</span>
             </div>
-          `).join('')}
-        </div>
-        <div style="display:flex; justify-content:space-between; font-weight:700;">
-          <span>TOTAL PAID (INCL. GST)</span>
-          <span>${formatINR(ord.total)}</span>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-        ${ord.statusIndex < 3 ? `<button type="button" class="btn-tactile-dark" data-advance-order="${escapeHtml(ord.id)}" style="padding:0.42rem 0.85rem; font-size:11px;">Simulate Next Fulfillment Step →</button>` : ''}
-        <button type="button" class="btn-tactile-dark" data-print-order="${escapeHtml(ord.id)}" style="padding:0.42rem 0.85rem; font-size:11px;">Print Receipt</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openQuickView(prodId) {
-  const p = PRODUCTS.find((x) => x.id === prodId);
-  if (!p) return;
-  const body = document.getElementById('quickViewBody');
-  if (!body) return;
-  const vIdx = variantChoice[p.id] || 0;
-  const v = p.variants[vIdx];
-  body.innerHTML = `
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.5rem; align-items:center;">
-      <div style="border-radius:16px; overflow:hidden; aspect-ratio:4/3; border:1px solid var(--hairline-dark);">
-        <img src="${p.img}" alt="${escapeHtml(p.name)}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='${p.fallbackImg}';" />
-      </div>
-      <div>
-        <span class="font-mono-tech" style="font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent-bright); display:block; margin-bottom:0.4rem;">${escapeHtml(p.origin)} · ${escapeHtml(p.batch)}</span>
-        <h3 class="font-display" style="font-size:2rem; line-height:1.05; margin:0 0 0.6rem; color:var(--ink-light);">${escapeHtml(p.name)}</h3>
-        <p style="font-size:0.86rem; color:var(--ink-light-muted); line-height:1.6; margin:0 0 0.85rem;">${escapeHtml(p.description)}</p>
-        <p class="font-mono-tech" style="font-size:11px; color:var(--accent-bright); margin:0 0 1.25rem;">Tasting Profile: ${escapeHtml(p.notes)}</p>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-top:1rem; border-top:1px solid var(--hairline-dark);">
-          <div>
-            <span class="font-mono-tech" style="font-size:1.35rem; color:var(--ink-light); display:block;">${formatINR(v.price)}</span>
-            <span class="font-mono-tech" style="font-size:10px; color:var(--ink-light-muted);">${escapeHtml(v.label)}</span>
           </div>
-          <button type="button" class="btn-copper" id="qvAddBtn">Add to Tasting Bag +</button>
         </div>
-      </div>
-    </div>
-  `;
-  const addBtn = document.getElementById('qvAddBtn');
-  if (addBtn) {
-    addBtn.addEventListener('click', () => {
-      addToCart(p.id, vIdx);
-      closeAllOverlays();
-      openDrawer('cartDrawer');
-    });
-  }
-  openModal('quickViewModal');
-}
 
-function openCheckoutModal() {
-  if (cart.length === 0) return;
-  const totals = calcCartTotals();
-  const sumEl = document.getElementById('checkoutOrderSummary');
-  const payAmt = document.getElementById('checkoutPayAmount');
-  if (sumEl) {
-    sumEl.innerHTML = cart.map((it) => `
-      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--ink-light-muted); margin-bottom:0.35rem;">
-        <span>${it.qty}× ${escapeHtml(it.name)} (${escapeHtml(it.variant)})</span>
-        <span class="font-mono-tech" style="color:var(--ink-light);">${formatINR(it.price * it.qty)}</span>
-      </div>
-    `).join('') + `
-      <div style="display:flex; justify-content:space-between; padding-top:0.55rem; margin-top:0.55rem; border-top:1px solid var(--hairline-dark); font-weight:500;">
-        <span>Total Payable (incl. 5% GST)</span>
-        <span class="font-mono-tech" style="color:var(--accent-bright);">${formatINR(totals.total)}</span>
+        ${o.stageIndex < ORDER_STAGES.length - 1 ? `
+          <div style="margin-top:0.85rem;">
+            <button type="button" class="btn-hairline" style="font-size:12px;padding:0.45rem 0.9rem;" data-advance-order="${idx}">Advance dispatch stage</button>
+          </div>
+        ` : ''}
       </div>
     `;
-  }
-  if (payAmt) payAmt.textContent = formatINR(totals.total);
-  closeAllOverlays();
-  openModal('checkoutModal');
-}
+  }).join('');
 
-function submitDemoOrder(e) {
-  e.preventDefault();
-  if (cart.length === 0) return;
-  const name = (document.getElementById('chkName')?.value || 'Madhusudhan').trim();
-  const city = (document.getElementById('chkCity')?.value || 'Bengaluru, Karnataka').trim();
-  const totals = calcCartTotals();
-  const railLabels = {
-    upi: 'UPI (GPay / PhonePe Instant)',
-    card: 'Shopify Payments · Visa / RuPay',
-    razorpay: 'Razorpay Express NetBanking',
-    cod: 'Cash on Delivery (Verified)'
-  };
-  const orderId = 'CE-2026-' + String(Math.floor(5000 + Math.random() * 4900));
-  const nowStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · Live Demo';
-
-  const newOrder = {
-    id: orderId,
-    date: nowStr,
-    customer: name,
-    city,
-    payment: railLabels[selectedPaymentMethod] || railLabels.upi,
-    statusIndex: 0,
-    tracking: 'BD-' + String(Math.floor(700000000 + Math.random() * 299999999)) + 'IN',
-    items: cart.map((c) => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price })),
-    ...totals
-  };
-
-  orders.unshift(newOrder);
-  cart = [];
-  promoApplied = false;
-  saveStorage(STORAGE_ORDERS_KEY, orders);
-  saveStorage(STORAGE_CART_KEY, cart);
-  renderCart();
-  renderOrdersDrawer();
-  closeAllOverlays();
-  openDrawer('ordersDrawer');
-  showToast(`Order #${orderId} confirmed — Thermal receipt ready`);
-}
-
-// Overlay Management
-function openDrawer(id) {
-  closeAllOverlays();
-  document.getElementById('ceBackdrop')?.classList.add('is-open');
-  document.getElementById(id)?.classList.add('is-open');
-  if (id === 'ordersDrawer') renderOrdersDrawer();
-}
-
-function openModal(id) {
-  closeAllOverlays();
-  document.getElementById('ceBackdrop')?.classList.add('is-open');
-  document.getElementById(id)?.classList.add('is-open');
-}
-
-function closeAllOverlays() {
-  document.getElementById('ceBackdrop')?.classList.remove('is-open');
-  document.querySelectorAll('.ce-drawer, .ce-modal').forEach((el) => el.classList.remove('is-open'));
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-// ============================================================================
-// BOOTSTRAP
-// ============================================================================
-document.addEventListener('DOMContentLoaded', () => {
-  // 1. Initialize Real-Time Three.js 3D Vessel Stage
-  hero3dApi = initEstateHero3D('hero3dCanvas');
-  applyHeroHarvest('coffee');
-
-  // 2. Render Dynamic Commerce Views
-  renderCatalog();
-  renderHamperBuilder();
-  renderCart();
-  renderOrdersDrawer();
-
-  // 3. Lenis Smooth Momentum + GSAP ScrollTrigger
-  if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-  }
-  if (window.Lenis && window.gsap) {
-    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95 });
-    if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-
-  // 4. Header Scroll State Machine (Glass -> Solid)
-  const header = document.getElementById('ceHeader');
-  window.addEventListener('scroll', () => {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 40);
-  }, { passive: true });
-
-  // 5. Saltmere Document-Level rAF Border-Flashlight
-  if (window.matchMedia('(pointer: fine)').matches) {
-    let mx = -400;
-    let my = -400;
-    let rafPending = false;
-    document.addEventListener('pointermove', (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(() => {
-          document.querySelectorAll('.flashlight-card').forEach((card) => {
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${mx - rect.left}px`);
-            card.style.setProperty('--my', `${my - rect.top}px`);
-          });
-          rafPending = false;
-        });
-      }
-    }, { passive: true });
-  }
-
-  // 6. Hero Dock Switcher & Hero Quick-Add
-  document.querySelectorAll('.ce-dock-btn').forEach((btn) => {
-    btn.addEventListener('click', () => applyHeroHarvest(btn.dataset.harvest));
-  });
-
-  document.getElementById('stageQuickAddBtn')?.addEventListener('click', () => {
-    const h = HERO_HARVESTS[activeHeroKey] || HERO_HARVESTS.coffee;
-    addToCart(h.skuId, 0);
-  });
-
-  // 7. Category Cards -> Jump & Auto-Filter Catalog
-  document.querySelectorAll('[data-jump-category]').forEach((card) => {
-    card.addEventListener('click', () => {
-      activeFilter = card.dataset.jumpCategory;
-      syncFilterPills();
-      renderCatalog();
-      document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-    });
-  });
-
-  // 8. Catalog Filter, Search, Sort & Delegated Clicks
-  document.querySelectorAll('.ce-filter-pill').forEach((btn) => {
+  list.querySelectorAll('[data-advance-order]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeFilter = btn.dataset.filter;
-      syncFilterPills();
-      renderCatalog();
+      const i = Number(btn.dataset.advanceOrder);
+      if (orders[i] && orders[i].stageIndex < ORDER_STAGES.length - 1) {
+        orders[i].stageIndex += 1;
+        saveStorage(STORAGE_ORDERS_KEY, orders);
+        renderOrders();
+        showToast(`Order updated to ${ORDER_STAGES[orders[i].stageIndex]}`);
+      }
+    });
+  });
+}
+
+/* ============================================================================
+   OVERLAYS & NAVIGATION STATE MACHINE
+   ============================================================================ */
+function closeOverlays() {
+  const backdrop = document.getElementById('ceBackdrop');
+  if (backdrop) backdrop.classList.remove('is-open');
+  ['cartDrawer', 'ordersDrawer', 'checkoutModal'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('is-open');
+      el.setAttribute('aria-hidden', 'true');
+    }
+  });
+}
+
+function openOverlay(id) {
+  closeOverlays();
+  const backdrop = document.getElementById('ceBackdrop');
+  const el = document.getElementById(id);
+  if (backdrop) backdrop.classList.add('is-open');
+  if (el) {
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function initCommerceWiring() {
+  const backdrop = document.getElementById('ceBackdrop');
+  if (backdrop) backdrop.addEventListener('click', closeOverlays);
+
+  document.querySelectorAll('[data-close-overlay]').forEach((btn) => {
+    btn.addEventListener('click', closeOverlays);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeOverlays();
+  });
+
+  const navBag = document.getElementById('navBagBtn');
+  const footerBag = document.getElementById('footerBagBtn');
+  const navOrders = document.getElementById('navOrdersBtn');
+  const footerOrders = document.getElementById('footerOrdersBtn');
+  const openCheckout = document.getElementById('openCheckoutBtn');
+
+  if (navBag) navBag.addEventListener('click', () => openOverlay('cartDrawer'));
+  if (footerBag) footerBag.addEventListener('click', () => openOverlay('cartDrawer'));
+  if (navOrders) navOrders.addEventListener('click', () => { renderOrders(); openOverlay('ordersDrawer'); });
+  if (footerOrders) footerOrders.addEventListener('click', () => { renderOrders(); openOverlay('ordersDrawer'); });
+
+  if (openCheckout) {
+    openCheckout.addEventListener('click', () => {
+      if (!cart.length) {
+        showToast('Add a harvest lot before checkout');
+        return;
+      }
+      renderCart();
+      openOverlay('checkoutModal');
+    });
+  }
+
+  const applyPromo = document.getElementById('applyPromoBtn');
+  const promoInput = document.getElementById('promoInput');
+  if (applyPromo && promoInput) {
+    applyPromo.addEventListener('click', () => {
+      const code = promoInput.value.trim().toUpperCase();
+      if (code === 'ESTATE10') {
+        promoApplied = true;
+        renderCart();
+        showToast('ESTATE10 applied (10% savings)');
+      } else {
+        showToast('Try promo code ESTATE10');
+      }
+    });
+  }
+
+  document.querySelectorAll('#paymentRails .ce-payment-rail').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedPayment = btn.dataset.method;
+      document.querySelectorAll('#paymentRails .ce-payment-rail').forEach((b) => b.classList.toggle('is-selected', b === btn));
     });
   });
 
-  document.getElementById('catalogSearchInput')?.addEventListener('input', (e) => {
-    searchTerm = e.target.value;
-    renderCatalog();
-  });
+  const checkoutForm = document.getElementById('checkoutForm');
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+      const totals = calcTotals();
+      const paymentLabels = {
+        upi: 'UPI Instant Pay',
+        card: 'Credit / Debit Card',
+        razorpay: 'Razorpay Netbanking',
+        cod: 'Cash on Delivery'
+      };
+      const name = document.getElementById('custName').value.trim() || 'Guest';
+      const company = document.getElementById('custCompany').value.trim();
+      const city = document.getElementById('custCity').value.trim() || 'India';
+      const orderNum = 'CE-2026-' + String(Math.floor(1000 + Math.random() * 8999));
 
-  document.getElementById('catalogSortSelect')?.addEventListener('change', (e) => {
-    sortMode = e.target.value;
-    renderCatalog();
-  });
+      orders.unshift({
+        orderId: orderNum,
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' IST',
+        customer: company ? `${name} (${company})` : name,
+        city,
+        payment: paymentLabels[selectedPayment] || 'UPI Instant Pay',
+        stageIndex: 0,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        shipping: totals.shipping,
+        tax: totals.tax,
+        total: totals.total,
+        items: cart.map((i) => ({ name: i.name, variant: i.variant, qty: i.qty, price: i.price }))
+      });
 
-  document.getElementById('catalogGrid')?.addEventListener('click', (e) => {
-    const varBtn = e.target.closest('[data-variant-prod]');
-    if (varBtn) {
-      variantChoice[varBtn.dataset.variantProd] = Number(varBtn.dataset.variantIdx);
-      renderCatalog();
-      return;
-    }
-    const addBtn = e.target.closest('[data-add-prod]');
-    if (addBtn) {
-      const pid = addBtn.dataset.addProd;
-      addToCart(pid, variantChoice[pid] || 0);
-      return;
-    }
-    const qvBtn = e.target.closest('[data-quickview]');
-    if (qvBtn) {
-      openQuickView(qvBtn.dataset.quickview);
-    }
-  });
-
-  // 9. Hamper Builder Delegation
-  document.getElementById('hamperSlotsGrid')?.addEventListener('click', (e) => {
-    const opt = e.target.closest('[data-hamper-cat]');
-    if (!opt) return;
-    hamperSelection[opt.dataset.hamperCat] = opt.dataset.hamperId;
-    renderHamperBuilder();
-  });
-
-  document.getElementById('addHamperBtn')?.addEventListener('click', addHamperToCart);
-
-  // 10. Drawer / Modal Triggers
-  document.getElementById('navBagBtn')?.addEventListener('click', () => openDrawer('cartDrawer'));
-  document.getElementById('navOrdersBtn')?.addEventListener('click', () => openDrawer('ordersDrawer'));
-  document.getElementById('footerOrdersBtn')?.addEventListener('click', () => openDrawer('ordersDrawer'));
-  document.getElementById('ceBackdrop')?.addEventListener('click', closeAllOverlays);
-  document.querySelectorAll('[data-close-overlay]').forEach((b) => b.addEventListener('click', closeAllOverlays));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
-
-  // 11. Cart Actions & Promo Code
-  document.getElementById('cartItemsContainer')?.addEventListener('click', (e) => {
-    const inc = e.target.closest('[data-cart-inc]');
-    const dec = e.target.closest('[data-cart-dec]');
-    const rem = e.target.closest('[data-cart-remove]');
-    if (inc) {
-      const it = cart.find((c) => c.key === inc.dataset.cartInc);
-      if (it) it.qty += 1;
-    } else if (dec) {
-      const idx = cart.findIndex((c) => c.key === dec.dataset.cartDec);
-      if (idx !== -1) {
-        if (cart[idx].qty > 1) cart[idx].qty -= 1;
-        else cart.splice(idx, 1);
-      }
-    } else if (rem) {
-      cart = cart.filter((c) => c.key !== rem.dataset.cartRemove);
-    } else {
-      return;
-    }
-    saveStorage(STORAGE_CART_KEY, cart);
-    renderCart();
-  });
-
-  document.getElementById('applyPromoBtn')?.addEventListener('click', () => {
-    const code = (document.getElementById('promoCodeInput')?.value || '').trim().toUpperCase();
-    if (code === 'ESTATE10' || code === 'CONTINENTAL') {
-      promoApplied = true;
+      cart = [];
+      promoApplied = false;
+      saveStorage(STORAGE_CART_KEY, cart);
+      saveStorage(STORAGE_ORDERS_KEY, orders);
       renderCart();
-      showToast('Code ESTATE10 applied — 10% estate privilege unlocked');
+      renderOrders();
+      openOverlay('ordersDrawer');
+      showToast(`Order ${orderNum} confirmed`);
+    });
+  }
+
+  renderCart();
+  renderOrders();
+}
+
+/* ============================================================================
+   LENIS MOMENTUM + NAV GLASS-TO-SOLID STATE MACHINE
+   ============================================================================ */
+function initSmoothScroll() {
+  const nav = document.getElementById('ceNav');
+  const syncNav = () => {
+    if (!nav) return;
+    nav.classList.toggle('is-solid', window.scrollY > window.innerHeight * 0.72);
+  };
+  window.addEventListener('scroll', syncNav, { passive: true });
+  syncNav();
+
+  if (window.gsap && window.ScrollTrigger) {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+  }
+
+  if (window.Lenis) {
+    const lenis = new window.Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true
+    });
+
+    if (window.ScrollTrigger && window.gsap) {
+      lenis.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
     } else {
-      showToast('Use code ESTATE10 for 10% off your tasting bag');
+      const raf = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
     }
-  });
 
-  document.getElementById('openCheckoutBtn')?.addEventListener('click', openCheckoutModal);
-
-  // 12. Payment Rail Selector & Checkout Submit
-  document.querySelectorAll('[data-payment-rail]').forEach((rail) => {
-    rail.addEventListener('click', () => {
-      selectedPaymentMethod = rail.dataset.paymentRail;
-      document.querySelectorAll('[data-payment-rail]').forEach((r) => {
-        r.classList.toggle('is-selected', r.dataset.paymentRail === selectedPaymentMethod);
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          const isCinema = target.classList.contains('ce-cinema-track');
+          lenis.scrollTo(target, { offset: isCinema ? 0 : -72 });
+        }
       });
     });
-  });
+  }
+}
 
-  document.getElementById('checkoutForm')?.addEventListener('submit', submitDemoOrder);
+function boot() {
+  runPreloader();
+  initSmoothScroll();
+  initCinemaChapters();
+  initSignatureCollection();
+  initCatalogControls();
+  initExperienceStepper();
+  initCommerceWiring();
+}
 
-  // 13. Order Management Actions (Simulate Fulfillment Step / Print Receipt)
-  document.getElementById('ordersListContainer')?.addEventListener('click', (e) => {
-    const adv = e.target.closest('[data-advance-order]');
-    if (adv) {
-      const ord = orders.find((o) => o.id === adv.dataset.advanceOrder);
-      if (ord && ord.statusIndex < 3) {
-        ord.statusIndex += 1;
-        saveStorage(STORAGE_ORDERS_KEY, orders);
-        renderOrdersDrawer();
-        showToast(`Order #${ord.id} updated to: ${ORDER_STAGES[ord.statusIndex]}`);
-      }
-      return;
-    }
-    const pr = e.target.closest('[data-print-order]');
-    if (pr) {
-      window.print();
-    }
-  });
-});
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
