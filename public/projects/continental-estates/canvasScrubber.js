@@ -43,8 +43,8 @@ export function initCinemaCanvasScrubbers() {
     let videoReady = false;
 
     const pad3 = (n) => String(n + 1).padStart(3, '0');
-    const lowUrl = (i) => `frames/${seq}/low/${pad3(i)}.webp`;
-    const highUrl = (i) => `frames/${seq}/high/${pad3(i)}.webp`;
+    const lowUrl = (i) => `assets/frames/${seq}/low/${pad3(i)}.webp`;
+    const highUrl = (i) => `assets/frames/${seq}/high/${pad3(i)}.webp`;
 
     // Optional Google Flow MP4 drop-in
     if (video && enabledClips[seq]) {
