@@ -11,12 +11,12 @@
  */
 
 const ROAST_STOPS = [
-  { p: 0.00, temp: 25,  rgb: [198, 208, 196], darkInk: true,  stage: 'Green roast',     time: '00:00 — Green raw seed',       note: 'Botanical moisture evaporates as the dense mountain seed begins to warm.' },
-  { p: 0.28, temp: 90,  rgb: [207, 202, 192], darkInk: true,  stage: 'Green roast',     time: '03:15 — Drying phase',         note: 'Chlorophyll softens into warm hay and toasted grain aromatics.' },
-  { p: 0.52, temp: 199, rgb: [192, 122, 101], darkInk: false, stage: 'Light roast',     time: '08:10 — Maillard caramel',     note: 'Sugars caramelise rapidly; bright stone-fruit and florals lock in.' },
-  { p: 0.68, temp: 204, rgb: [165, 88, 71],   darkInk: false, stage: 'City roast',      time: '09:40 — First crack at 204°C', note: 'Steam pressure fractures the bean center seam with an audible pop.' },
-  { p: 0.84, temp: 222, rgb: [93, 50, 44],    darkInk: false, stage: 'Full city roast', time: '10:55 — Peak crack expansion', note: 'Rich dark cocoa and velvety syrupy sweetness reach full balance.' },
-  { p: 1.00, temp: 228, rgb: [30, 23, 21],    darkInk: false, stage: 'Espresso roast',  time: '11:20 — Espresso drop at 228°C', note: 'Dark chocolate, roasted hazelnut, and a thick amber crema finish.' }
+  { p: 0.00, temp: 25,  rgb: [199, 210, 197], darkInk: true,  stage: 'Green roast',     time: '00:00 — Green raw seed',       note: 'Botanical moisture evaporates as the dense mountain seed begins to warm.' },
+  { p: 0.28, temp: 90,  rgb: [182, 193, 180], darkInk: true,  stage: 'Green roast',     time: '03:15 — Drying phase',         note: 'Chlorophyll softens into warm hay and toasted grain aromatics.' },
+  { p: 0.42, temp: 199, rgb: [126, 132, 121], darkInk: false, stage: 'Light roast',     time: '08:10 — Maillard caramel',     note: 'Sugars caramelise rapidly; bright stone-fruit and florals lock in.' },
+  { p: 0.52, temp: 204, rgb: [89, 90, 80],    darkInk: false, stage: 'City roast',      time: '09:40 — First crack at 204°C', note: 'Steam pressure fractures the bean center seam with an audible pop.' },
+  { p: 0.64, temp: 222, rgb: [40, 36, 32],    darkInk: false, stage: 'Full city roast', time: '10:55 — Peak crack expansion', note: 'Silverskin chaff bursts away as dark cocoa sweetness locks in.' },
+  { p: 1.00, temp: 228, rgb: [28, 24, 18],    darkInk: false, stage: 'Espresso roast',  time: '11:20 — Espresso drop at 228°C', note: 'Dark chocolate, roasted hazelnut, and a thick amber crema finish.' }
 ];
 
 const MENU_DRINKS = [
@@ -138,7 +138,7 @@ function initAct1Journey() {
 
   if (!track || !canvas) return { onReady: Promise.resolve() };
   const ctx = canvas.getContext('2d', { alpha: false });
-  const total = 90;
+  const total = 120;
   const lowCache = new Array(total);
   const highCache = new Array(total);
   const lowLoading = new Set();
@@ -195,13 +195,14 @@ function initAct1Journey() {
   }
 
   function updateStageCopy(p) {
+    // Beat-locked to exact 120-frame Google Flow timeline (C1 cut at p=0.250, C2 at 0.367, C3 at 0.567, C4 at 0.783)
     let key = 'intro', html = 'Scroll to brew<br />your espresso.';
-    if (p >= 0.08 && p < 0.16) { key = 'picked'; html = 'Picked.'; }
-    else if (p >= 0.16 && p < 0.35) { key = 'roasted'; html = 'Roasted.'; }
-    else if (p >= 0.35 && p < 0.52) { key = 'ground'; html = 'Ground.'; }
-    else if (p >= 0.52 && p < 0.78) { key = 'pulled'; html = 'Pulled.'; }
-    else if (p >= 0.78 && p < 0.90) { key = 'poured'; html = 'Poured.'; }
-    else if (p >= 0.90) { key = 'done'; html = ''; }
+    if (p >= 0.08 && p < 0.24) { key = 'picked'; html = 'Picked.'; }
+    else if (p >= 0.24 && p < 0.37) { key = 'roasted'; html = 'Roasted.'; }
+    else if (p >= 0.37 && p < 0.56) { key = 'ground'; html = 'Ground.'; }
+    else if (p >= 0.56 && p < 0.78) { key = 'pulled'; html = 'Pulled.'; }
+    else if (p >= 0.78 && p < 0.89) { key = 'poured'; html = 'Poured.'; }
+    else if (p >= 0.89) { key = 'done'; html = ''; }
 
     if (key !== lastWordKey && wordEl) {
       lastWordKey = key;
@@ -209,23 +210,23 @@ function initAct1Journey() {
       wordEl.style.opacity = html ? '1' : '0';
     }
 
-    // Live Extraction Timer 00:00 -> 00:27 & 0.0 g -> 36.0 g during Pulled.
-    const inPull = p >= 0.53 && p <= 0.78;
+    // Live Extraction Timer 00:00 -> 00:27 & 0.0 g -> 36.0 g synced exactly to Clip 3 bottomless portafilter
+    const inPull = p >= 0.56 && p <= 0.78;
     if (pullHud) pullHud.classList.toggle('is-visible', inPull);
     if (inPull) {
-      const t = clamp01((p - 0.53) / 0.24);
+      const t = clamp01((p - 0.56) / 0.22);
       const sec = Math.round(t * 27);
       const grams = (t * 36.0).toFixed(1);
       if (pullTimer) pullTimer.textContent = `00:${String(sec).padStart(2, '0')}`;
       if (pullGrams) pullGrams.textContent = `${grams} g`;
     }
 
-    // Bold KAFA lockup at end of Pour (0.87..1.0)
-    if (lockup) lockup.classList.toggle('is-visible', p >= 0.87);
+    // Bold white KAFA lockup over finished rosetta pour (0.88..0.98)
+    if (lockup) lockup.classList.toggle('is-visible', p >= 0.88);
 
-    // Rising curved botanical sage wave at 0.91..1.0
+    // Rising curved botanical sage wave (#C7D2C5) matching Act 2 Frame 0 seamlessly
     if (sageWave) {
-      const wt = clamp01((p - 0.90) / 0.10);
+      const wt = clamp01((p - 0.91) / 0.09);
       sageWave.style.transform = `translateY(${(105 - wt * 105).toFixed(1)}%)`;
     }
 
@@ -272,21 +273,86 @@ function initAct1Journey() {
 }
 
 /* ============================================================================
-   ACT 2 — 25°C -> 228°C SCROLL ROAST CURVE + LIVE SVG + CRACK BURST
+   ACT 2 — 25°C -> 228°C GOOGLE FLOW 60-FRAME ROAST & CRACK CINEMA CANVAS
    ============================================================================ */
 function initAct2RoastCurve() {
   const track = document.getElementById('roast');
   const sticky = document.getElementById('act2Sticky');
+  const canvas = document.getElementById('act2Canvas');
   const tempEl = document.getElementById('roastTempVal');
   const subTimeEl = document.getElementById('roastSubTime');
   const stageEl = document.getElementById('roastStageName');
   const noteEl = document.getElementById('roastStageNote');
   const crackEl = document.getElementById('crackWord');
-  const beanStage = document.getElementById('beanStage');
-  const sprites = Array.from(document.querySelectorAll('.kafa-bean-sprite'));
   const curvePath = document.getElementById('roastCurvePath');
 
-  if (!track || !sticky) return;
+  if (!track || !sticky || !canvas) return;
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const total = 60;
+  const lowCache = new Array(total);
+  const highCache = new Array(total);
+  const lowLoading = new Set();
+  const highLoading = new Set();
+
+  let bgLut = null;
+  fetch('assets/cinema/roast/bg_lut.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d && Array.isArray(d.bg)) bgLut = d.bg; })
+    .catch(() => {});
+
+  let cssW = 0, cssH = 0, targetFrame = 0, currentFrame = 0, lastKey = '';
+  let inView = false;
+
+  const pad3 = (i) => String(i + 1).padStart(3, '0');
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cssW = Math.max(320, Math.round(r.width));
+    cssH = Math.max(320, Math.round(r.height));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lastKey = '';
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  function loadFrame(idx, tier) {
+    if (idx < 0 || idx >= total) return;
+    const cache = tier === 'high' ? highCache : lowCache;
+    const set = tier === 'high' ? highLoading : lowLoading;
+    if (cache[idx] || set.has(idx)) return;
+    set.add(idx);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = `assets/cinema/roast/${tier}/${pad3(idx)}.webp`;
+    const done = () => {
+      if (img.naturalWidth > 0) {
+        cache[idx] = img;
+        if (Math.abs(idx - Math.round(currentFrame)) <= 1) lastKey = '';
+      }
+      set.delete(idx);
+    };
+    img.onload = () => (img.decode ? img.decode().then(done).catch(done) : done());
+    img.onerror = () => set.delete(idx);
+  }
+
+  for (let i = 0; i < 12; i++) { loadFrame(i, 'low'); loadFrame(i, 'high'); }
+
+  function warm(center) {
+    for (let i = Math.max(0, center - 8); i <= Math.min(total - 1, center + 18); i++) {
+      loadFrame(i, 'low');
+      loadFrame(i, 'high');
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      inView = es[0] ? es[0].isIntersecting : false;
+      if (inView) warm(Math.round(targetFrame));
+    }, { rootMargin: '650px 0px' }).observe(track);
+  }
 
   let pathLen = 1800;
   if (curvePath && curvePath.getTotalLength) {
@@ -295,16 +361,37 @@ function initAct2RoastCurve() {
     curvePath.style.strokeDashoffset = String(pathLen);
   }
 
+  function sampleBgRgb(cp) {
+    if (bgLut && bgLut.length) {
+      const f = cp * (bgLut.length - 1);
+      const i0 = Math.floor(f);
+      const i1 = Math.min(bgLut.length - 1, i0 + 1);
+      const t = f - i0;
+      return [
+        Math.round(lerp(bgLut[i0][0], bgLut[i1][0], t)),
+        Math.round(lerp(bgLut[i0][1], bgLut[i1][1], t)),
+        Math.round(lerp(bgLut[i0][2], bgLut[i1][2], t))
+      ];
+    }
+    return lerpRGB(ROAST_STOPS, cp);
+  }
+
+  let activeRgb = [199, 210, 197];
+
   function applyRoast(p) {
     const cp = clamp01(p);
-    const rgb = lerpRGB(ROAST_STOPS, cp);
-    sticky.style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+    targetFrame = cp * (total - 1);
+    inView = true;
+    warm(Math.round(targetFrame));
 
-    const isLightBg = cp < 0.36;
+    activeRgb = sampleBgRgb(cp);
+    sticky.style.backgroundColor = `rgb(${activeRgb[0]}, ${activeRgb[1]}, ${activeRgb[2]})`;
+
+    const luma = 0.299 * activeRgb[0] + 0.587 * activeRgb[1] + 0.114 * activeRgb[2];
+    const isLightBg = luma >= 145;
     sticky.style.color = isLightBg ? '#181715' : '#F7F5F2';
     setNavDarkInk(isLightBg);
 
-    // Smooth non-linear roast temperature curve matching 0000.mp4 (25 -> 90 -> 199 -> 204 -> 222 -> 228)
     let temp = 25;
     let activeStop = ROAST_STOPS[0];
     for (let i = 0; i < ROAST_STOPS.length - 1; i++) {
@@ -321,34 +408,51 @@ function initAct2RoastCurve() {
     if (stageEl) stageEl.textContent = activeStop.stage;
     if (noteEl) noteEl.textContent = activeStop.note;
 
-    // Animate SVG diagonal roast line
     if (curvePath) {
       curvePath.style.strokeDashoffset = String(Math.round(pathLen * (1 - cp)));
     }
 
-    // Cross-fade 5 floating studio bean sprites smoothly + continuous rotation & thermal expansion
-    const pos = cp * (sprites.length - 1);
-    const nearest = Math.round(pos);
-    sprites.forEach((sp, idx) => {
-      const dist = Math.abs(pos - idx);
-      const alpha = idx === nearest ? 1 : Math.pow(Math.max(0, 1 - dist * 1.45), 2.2);
-      sp.style.opacity = alpha.toFixed(3);
-      sp.style.zIndex = idx === nearest ? '2' : '1';
-    });
+    // Exact sync to Clip 5 First Crack & flying chaff burst (frames 28..43 => p = 0.47..0.73, peak at p = 0.60)
+    const crackPeak = Math.max(0, 1 - Math.abs(cp - 0.60) / 0.14);
+    const shakeX = crackPeak > 0.12 ? Math.sin(cp * 440) * crackPeak * 4 : 0;
+    canvas.style.transform = `translate3d(${shakeX.toFixed(1)}px, 0, 0)`;
 
-    // Subtle vibration right at CRACK (0.68..0.86)
-    const crackPeak = Math.max(0, 1 - Math.abs(cp - 0.78) / 0.11);
-    const shakeX = crackPeak > 0.1 ? Math.sin(cp * 420) * crackPeak * 5 : 0;
-    const scale = 0.94 + cp * 0.18 + crackPeak * 0.06;
-    const rot = -8 + cp * 34;
-    if (beanStage) {
-      beanStage.style.transform = `translate3d(${shakeX.toFixed(1)}px, 0, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-    }
     if (crackEl) {
-      crackEl.style.opacity = (crackPeak * 0.92).toFixed(3);
-      crackEl.style.transform = `scale(${(0.84 + crackPeak * 0.22).toFixed(3)})`;
+      crackEl.style.opacity = (crackPeak * 0.90).toFixed(3);
+      crackEl.style.transform = `scale(${(0.86 + crackPeak * 0.18).toFixed(3)})`;
     }
   }
+
+  function drawFrame(idx) {
+    const img = highCache[idx] || lowCache[idx] || highCache[0] || lowCache[0];
+    const key = highCache[idx] ? `h${idx}` : lowCache[idx] ? `l${idx}` : 'fb';
+    if (!img || key === lastKey) return;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return;
+
+    const rgb = bgLut && bgLut[idx] ? bgLut[idx] : activeRgb;
+    ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Landscape: crisp cover fill; Portrait/Mobile: safe aspect-fit so full bean & flying chaff never clip
+    const isPortrait = cssW / cssH < 1.15;
+    const sc = isPortrait
+      ? Math.min((cssW * 1.18) / iw, (cssH * 0.84) / ih)
+      : Math.max(cssW / iw, cssH / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+    lastKey = key;
+  }
+
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!inView || document.hidden) return;
+    currentFrame += (targetFrame - currentFrame) * 0.16;
+    const idx = Math.max(0, Math.min(total - 1, Math.floor(currentFrame + 0.0001)));
+    warm(idx);
+    drawFrame(idx);
+  }
+  loop();
 
   applyRoast(0);
   if (window.gsap && window.ScrollTrigger) {
@@ -645,7 +749,7 @@ function initAct5Roastery() {
   }
 
   const ctx = canvas.getContext('2d', { alpha: false });
-  const total = 30;
+  const total = 48;
   const frames = new Array(total);
   let cssW = 0, cssH = 0, inView = false;
 
@@ -671,12 +775,14 @@ function initAct5Roastery() {
     new IntersectionObserver((es) => { inView = es[0] ? es[0].isIntersecting : false; }, { rootMargin: '400px 0px' }).observe(section);
   }
 
-  let f = 0;
+  // Smooth ping-pong playback (0 -> 47 -> 0) for seamless endless roastery brass-arm sweep
+  let phase = 0;
   function tick() {
     requestAnimationFrame(tick);
     if (!inView || document.hidden) return;
-    f = (f + 0.16) % total;
-    const img = frames[Math.floor(f)] || frames[0];
+    phase = (phase + 0.24) % ((total - 1) * 2);
+    const idx = phase < total ? Math.floor(phase) : Math.max(0, (total - 1) * 2 - Math.floor(phase));
+    const img = frames[idx] || frames[0];
     if (!img || !img.naturalWidth) return;
     const sc = Math.max(cssW / img.naturalWidth, cssH / img.naturalHeight);
     const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
