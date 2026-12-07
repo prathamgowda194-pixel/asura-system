@@ -123,8 +123,86 @@ function setNavDarkInk(isDark) {
   if (nav) nav.classList.toggle('is-dark-ink', isDark);
 }
 
+/* Shared hardware-accelerated 32x18 ambient backlight buffer for portrait mobile cinema */
+const __kafaGlowCanvas = document.createElement('canvas');
+__kafaGlowCanvas.width = 32;
+__kafaGlowCanvas.height = 18;
+const __kafaGlowCtx = __kafaGlowCanvas.getContext('2d', { alpha: false });
+
+function drawAdaptiveCinemaFrame(ctx, img, cssW, cssH, opts = {}) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const viewAR = cssW / cssH;
+  if (viewAR >= 1.05) {
+    const sc = Math.max(cssW / iw, cssH / ih);
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+    return;
+  }
+
+  // Portrait Mobile: Zero-Zoom Supersampled Cinema Viewport (81% of entire 16:9 shot visible!)
+  const bgHex = opts.bgHex || '#100D0C';
+  const centerRatio = opts.centerRatio || 0.43;
+  const zoomMax = opts.zoomMax || 1.24;
+
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  if (__kafaGlowCtx) {
+    __kafaGlowCtx.drawImage(img, 0, 0, 32, 18);
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    const bgSc = Math.max(cssW / 32, cssH / 18);
+    const bw = 32 * bgSc;
+    const bh = 18 * bgSc;
+    ctx.drawImage(__kafaGlowCanvas, (cssW - bw) * 0.5, (cssH - bh) * 0.5, bw, bh);
+    ctx.restore();
+  }
+
+  const veil = ctx.createLinearGradient(0, 0, 0, cssH);
+  veil.addColorStop(0, 'rgba(16, 13, 12, 0.88)');
+  veil.addColorStop(0.24, 'rgba(16, 13, 12, 0.36)');
+  veil.addColorStop(0.66, 'rgba(16, 13, 12, 0.42)');
+  veil.addColorStop(1, 'rgba(16, 13, 12, 0.96)');
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  const sc = Math.min((cssW * zoomMax) / iw, (cssH * 0.50) / ih);
+  const dw = iw * sc;
+  const dh = ih * sc;
+  const dx = (cssW - dw) * 0.5;
+  const dy = Math.round(cssH * centerRatio - dh * 0.5);
+
+  ctx.drawImage(img, dx, dy, dw, dh);
+
+  // Smooth multi-stop cinema dissolve top & bottom (zero hard horizontal box seams)
+  const topH = Math.min(72, Math.round(dh * 0.24));
+  const topFade = ctx.createLinearGradient(0, dy - 2, 0, dy + topH);
+  topFade.addColorStop(0.0, 'rgba(16, 13, 12, 1)');
+  topFade.addColorStop(0.28, 'rgba(16, 13, 12, 0.72)');
+  topFade.addColorStop(0.62, 'rgba(16, 13, 12, 0.24)');
+  topFade.addColorStop(1.0, 'rgba(16, 13, 12, 0)');
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, dy - 2, cssW, topH + 3);
+
+  const botH = Math.min(84, Math.round(dh * 0.28));
+  const botFade = ctx.createLinearGradient(0, dy + dh - botH, 0, dy + dh + 2);
+  botFade.addColorStop(0.0, 'rgba(16, 13, 12, 0)');
+  botFade.addColorStop(0.38, 'rgba(16, 13, 12, 0.28)');
+  botFade.addColorStop(0.74, 'rgba(16, 13, 12, 0.78)');
+  botFade.addColorStop(1.0, 'rgba(16, 13, 12, 1)');
+  ctx.fillStyle = botFade;
+  ctx.fillRect(0, dy + dh - botH, cssW, botH + 3);
+}
+
 /* ============================================================================
-   ACT 1 — 90-FRAME OPUS 5.5 WEBP SCRUBBER + LIVE EXTRACTION HUD + SAGE WAVE
+   ACT 1 — 120-FRAME OPUS 5.5 FULL-HD WEBP SCRUBBER + LIVE EXTRACTION HUD
    ============================================================================ */
 function initAct1Journey() {
   const track = document.querySelector('.kafa-act1-track');
@@ -153,12 +231,14 @@ function initAct1Journey() {
   const pad3 = (i) => String(i + 1).padStart(3, '0');
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cssW = Math.max(320, Math.round(rect.width));
     cssH = Math.max(320, Math.round(rect.height));
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     lastKey = '';
   }
   resize();
@@ -176,8 +256,8 @@ function initAct1Journey() {
     const done = () => {
       if (img.naturalWidth > 0) {
         cache[idx] = img;
-        if (idx === 0 && !readyDone) { readyDone = true; resolveReady(); }
-        if (Math.abs(idx - Math.round(currentFrame)) <= 1) lastKey = '';
+        if (idx === 0 && tier === 'high' && !readyDone) { readyDone = true; resolveReady(); }
+        if (tier === 'high' || Math.abs(idx - Math.round(currentFrame)) <= 2) lastKey = '';
       }
       set.delete(idx);
     };
@@ -187,11 +267,27 @@ function initAct1Journey() {
 
   for (let i = 0; i < 16; i++) { loadFrame(i, 'low'); loadFrame(i, 'high'); }
 
+  // Center-outward spiral preloader: current exact frame loads FIRST in milliseconds!
   function warm(center) {
-    for (let i = Math.max(0, center - 8); i <= Math.min(total - 1, center + 18); i++) {
-      loadFrame(i, 'low');
-      loadFrame(i, 'high');
+    loadFrame(center, 'low');
+    loadFrame(center, 'high');
+    for (let d = 1; d <= 16; d++) {
+      if (center + d < total) { loadFrame(center + d, 'low'); loadFrame(center + d, 'high'); }
+      if (center - d >= 0 && d <= 6) { loadFrame(center - d, 'low'); loadFrame(center - d, 'high'); }
     }
+  }
+
+  function resolveBestFrame(idx) {
+    if (highCache[idx]) return { img: highCache[idx], key: `h${idx}` };
+    if (lowCache[idx]) return { img: lowCache[idx], key: `l${idx}` };
+    for (let d = 1; d < 18; d++) {
+      if (idx - d >= 0 && highCache[idx - d]) return { img: highCache[idx - d], key: `h${idx - d}` };
+      if (idx + d < total && highCache[idx + d]) return { img: highCache[idx + d], key: `h${idx + d}` };
+      if (idx - d >= 0 && lowCache[idx - d]) return { img: lowCache[idx - d], key: `l${idx - d}` };
+      if (idx + d < total && lowCache[idx + d]) return { img: lowCache[idx + d], key: `l${idx + d}` };
+    }
+    const fb = highCache[0] || lowCache[0];
+    return fb ? { img: fb, key: 'fb' } : null;
   }
 
   function updateStageCopy(p) {
@@ -236,6 +332,7 @@ function initAct1Journey() {
   function applyProgress(p) {
     const cp = clamp01(p);
     targetFrame = cp * (total - 1);
+    warm(Math.round(targetFrame));
     updateStageCopy(cp);
   }
 
@@ -254,17 +351,13 @@ function initAct1Journey() {
   function loop() {
     requestAnimationFrame(loop);
     if (document.hidden) return;
-    currentFrame += (targetFrame - currentFrame) * 0.14;
+    currentFrame += (targetFrame - currentFrame) * 0.16;
     const idx = Math.max(0, Math.min(total - 1, Math.floor(currentFrame + 0.0001)));
     warm(idx);
-    const img = highCache[idx] || lowCache[idx] || highCache[0] || lowCache[0];
-    const key = highCache[idx] ? `h${idx}` : lowCache[idx] ? `l${idx}` : 'fb';
-    if (img && key !== lastKey) {
-      const iw = img.naturalWidth, ih = img.naturalHeight;
-      const sc = Math.max(cssW / iw, cssH / ih);
-      const dw = iw * sc, dh = ih * sc;
-      ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
-      lastKey = key;
+    const best = resolveBestFrame(idx);
+    if (best && best.key !== lastKey) {
+      drawAdaptiveCinemaFrame(ctx, best.img, cssW, cssH, { bgHex: '#100D0C', centerRatio: 0.44, zoomMax: 1.36 });
+      lastKey = best.key;
     }
   }
   loop();
@@ -307,12 +400,14 @@ function initAct2RoastCurve() {
   const pad3 = (i) => String(i + 1).padStart(3, '0');
   function resize() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cssW = Math.max(320, Math.round(r.width));
     cssH = Math.max(320, Math.round(r.height));
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     lastKey = '';
   }
   resize();
@@ -330,7 +425,7 @@ function initAct2RoastCurve() {
     const done = () => {
       if (img.naturalWidth > 0) {
         cache[idx] = img;
-        if (Math.abs(idx - Math.round(currentFrame)) <= 1) lastKey = '';
+        if (tier === 'high' || Math.abs(idx - Math.round(currentFrame)) <= 2) lastKey = '';
       }
       set.delete(idx);
     };
@@ -338,12 +433,14 @@ function initAct2RoastCurve() {
     img.onerror = () => set.delete(idx);
   }
 
-  for (let i = 0; i < 12; i++) { loadFrame(i, 'low'); loadFrame(i, 'high'); }
+  for (let i = 0; i < 14; i++) { loadFrame(i, 'low'); loadFrame(i, 'high'); }
 
   function warm(center) {
-    for (let i = Math.max(0, center - 8); i <= Math.min(total - 1, center + 18); i++) {
-      loadFrame(i, 'low');
-      loadFrame(i, 'high');
+    loadFrame(center, 'low');
+    loadFrame(center, 'high');
+    for (let d = 1; d <= 14; d++) {
+      if (center + d < total) { loadFrame(center + d, 'low'); loadFrame(center + d, 'high'); }
+      if (center - d >= 0 && d <= 6) { loadFrame(center - d, 'low'); loadFrame(center - d, 'high'); }
     }
   }
 
@@ -430,14 +527,17 @@ function initAct2RoastCurve() {
     const iw = img.naturalWidth, ih = img.naturalHeight;
     if (!iw || !ih) return;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
     const rgb = bgLut && bgLut[idx] ? bgLut[idx] : activeRgb;
     ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
     ctx.fillRect(0, 0, cssW, cssH);
 
-    // Landscape: crisp cover fill; Portrait/Mobile: safe aspect-fit so full bean & flying chaff never clip
+    // Landscape: crisp full-HD cover; Portrait/Mobile: zero-crop supersampled full bean & flying chaff
     const isPortrait = cssW / cssH < 1.15;
     const sc = isPortrait
-      ? Math.min((cssW * 1.18) / iw, (cssH * 0.84) / ih)
+      ? Math.min((cssW * 1.06) / iw, (cssH * 0.80) / ih)
       : Math.max(cssW / iw, cssH / ih);
     const dw = iw * sc, dh = ih * sc;
     ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
@@ -755,12 +855,14 @@ function initAct5Roastery() {
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cssW = Math.max(320, Math.round(r.width));
     cssH = Math.max(320, Math.round(r.height));
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
   }
   resize();
   window.addEventListener('resize', resize, { passive: true });
@@ -784,9 +886,7 @@ function initAct5Roastery() {
     const idx = phase < total ? Math.floor(phase) : Math.max(0, (total - 1) * 2 - Math.floor(phase));
     const img = frames[idx] || frames[0];
     if (!img || !img.naturalWidth) return;
-    const sc = Math.max(cssW / img.naturalWidth, cssH / img.naturalHeight);
-    const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-    ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+    drawAdaptiveCinemaFrame(ctx, img, cssW, cssH, { bgHex: '#14100E', centerRatio: 0.28, zoomMax: 1.36 });
   }
   tick();
 }
