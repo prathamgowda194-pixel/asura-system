@@ -893,7 +893,7 @@
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
     }
 
-    #estate-bg-video,
+    #estate-bg-canvas,
     .estate-bg-img {
       position: absolute;
       inset: 0;
@@ -1315,6 +1315,11 @@
         grid-template-columns: 1fr;
       }
     }
+
+    @media (max-width: 640px) {
+      .estate-rotating-seal { transform: scale(0.68) !important; right: 12px !important; bottom: 14px !important; }
+      .estate-sunlit-card-wrap { width: 42vw !important; left: 72% !important; }
+    }
   </style>
 </head>
 <body>
@@ -1362,8 +1367,7 @@
        ======================================================================== -->
   <section class="hero-master-pin" id="top">
     <!-- 4K Dual-Tier WebP Canvas: Coorg Plantation Drone Fly-Through -->
-    <video id="drone-video" src="/projects/filter-coffee/assets/coorg_origin_hero.mp4" class="drone-video-bg" muted playsinline preload="auto"></video>
-    <canvas id="drone-canvas" style="display:none;"></canvas>
+    <canvas id="drone-canvas" aria-label="Coorg coffee plantation aerial fly-through"></canvas>
 
     <!-- Centered Intro Lockup (00:00 - 00:01.4) -->
     <div class="intro-center-lockup" id="intro-lockup">
@@ -1506,8 +1510,7 @@
        ======================================================================== -->
   <section class="ritual-section" id="the-ritual">
     <!-- 4K Dual-Tier WebP Canvas: 3D Brass Tumbler & Dabara Metre Pour -->
-    <video id="ritual-video" src="/projects/filter-coffee/assets/decoction_pour_ritual.mp4" class="ritual-video-bg" muted playsinline preload="auto"></video>
-    <canvas id="ritual-canvas" style="display:none;"></canvas>
+    <canvas id="ritual-canvas" aria-label="South Indian filter coffee brass metre pour"></canvas>
     <!-- Volumetric Golden Steam Particle Canvas -->
     <canvas id="steam-canvas"></canvas>
 
@@ -1651,13 +1654,13 @@
 
     <!-- Expanding Roman Arch Window Portal -->
     <div class="estate-arch-portal" id="estate-arch-portal">
-      <video id="estate-bg-video" src="/projects/filter-coffee/assets/bean_harvest_pack.mp4" class="estate-bg-img" autoplay loop muted playsinline preload="auto"></video>
+      <canvas id="estate-bg-canvas" class="estate-bg-img" style="z-index:1;" aria-label="Coorg estate coffee harvest cinema"></canvas>
       <img
         src="/projects/filter-coffee/assets/estate-harvest-4k.webp"
         alt="Hand-picking ripe red coffee cherries on our Coorg estate in the Western Ghats"
         class="estate-bg-img"
         id="estate-bg-img"
-        style="display:none;"
+        style="z-index:0;"
         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=2000&q=85';"
       />
       <div class="estate-scrim"></div>
@@ -1850,86 +1853,259 @@
       });
       gsap.ticker.lagSmoothing(0);
 
-      // 2. Hardware-Accelerated 1080p Video Scrubbing & Interpolation Engine
-      class Asura4KVideoScrubEngine {
+      // 2. Opus 5.5 1080p Dual-Tier WebP Canvas Scrub & Zero-Zoom Mobile Cinema Engine
+      const __bruvaGlow = document.createElement('canvas');
+      __bruvaGlow.width = 32;
+      __bruvaGlow.height = 18;
+      const __bruvaGlowCtx = __bruvaGlow.getContext('2d', { alpha: false });
+
+      class AsuraWebPCinemaEngine {
         constructor(options) {
-          this.video = document.getElementById(options.videoId);
           this.canvas = document.getElementById(options.canvasId);
-          this.lerpFactor = options.lerpFactor || 0.15;
-          this.targetTime = 0;
-          this.currentTime = 0;
-          this.duration = 0;
-          this.isReady = false;
+          this.seq = options.seq;
+          this.totalFrames = options.totalFrames || 64;
+          this.lerpFactor = options.lerpFactor || 0.16;
+          this.bgHex = options.bgHex || '#190B06';
+          this.fadeRgb = options.fadeRgb || '20, 9, 5';
+          this.mobileAdaptive = options.mobileAdaptive !== false;
+          this.autoLoop = Boolean(options.autoLoop);
+          this.basePath = '/projects/filter-coffee/assets/cinema/' + this.seq;
 
-          if (this.video) {
-            this.video.muted = true;
-            this.video.playsInline = true;
-            this.video.preload = 'auto';
+          this.ctx = this.canvas ? this.canvas.getContext('2d', { alpha: false }) : null;
+          this.lowCache = new Array(this.totalFrames);
+          this.highCache = new Array(this.totalFrames);
+          this.lowLoading = new Set();
+          this.highLoading = new Set();
+          this.targetFrame = 0;
+          this.currentFrame = 0;
+          this.lastKey = '';
+          this.cssW = 0;
+          this.cssH = 0;
+          this.inView = options.eager === true;
+          this.loopPhase = 0;
 
-            const onMeta = () => {
-              if (this.video.duration && !isNaN(this.video.duration) && this.video.duration > 0) {
-                this.duration = this.video.duration;
-                this.isReady = true;
-                if (this.pendingProgress !== undefined) {
-                  this.setProgress(this.pendingProgress);
-                }
-              }
-            };
+          if (!this.canvas || !this.ctx) return;
 
-            this.video.addEventListener('loadedmetadata', onMeta);
-            this.video.addEventListener('canplay', onMeta);
-            this.video.addEventListener('loadeddata', onMeta);
-            if (this.video.readyState >= 1) onMeta();
+          this.resize();
+          window.addEventListener('resize', () => this.resize(), { passive: true });
 
-            this.video.pause();
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver((es) => {
+              this.inView = es[0] ? es[0].isIntersecting : false;
+              if (this.inView) this.warm(Math.round(this.targetFrame));
+            }, { rootMargin: '700px 0px' }).observe(this.canvas);
+          } else {
+            this.inView = true;
+          }
+
+          // Instant frame 0 + initial window bootstrap
+          const initCount = options.eager ? 18 : 8;
+          for (let i = 0; i < Math.min(initCount, this.totalFrames); i++) {
+            this.loadFrame(i, 'low');
+            this.loadFrame(i, 'high');
           }
 
           this.startRAFLoop();
         }
 
+        pad3(i) {
+          return String(i + 1).padStart(3, '0');
+        }
+
+        resize() {
+          const r = this.canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          this.cssW = Math.max(240, Math.round(r.width || window.innerWidth));
+          this.cssH = Math.max(240, Math.round(r.height || window.innerHeight));
+          this.canvas.width = Math.round(this.cssW * dpr);
+          this.canvas.height = Math.round(this.cssH * dpr);
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.ctx.imageSmoothingEnabled = true;
+          this.ctx.imageSmoothingQuality = 'high';
+          this.lastKey = '';
+        }
+
+        loadFrame(idx, tier) {
+          if (idx < 0 || idx >= this.totalFrames) return;
+          const cache = tier === 'high' ? this.highCache : this.lowCache;
+          const set = tier === 'high' ? this.highLoading : this.lowLoading;
+          if (cache[idx] || set.has(idx)) return;
+          set.add(idx);
+
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = `${this.basePath}/${tier}/${this.pad3(idx)}.webp`;
+          const done = () => {
+            if (img.naturalWidth > 0) {
+              cache[idx] = img;
+              if (tier === 'high' || Math.abs(idx - Math.round(this.currentFrame)) <= 2) {
+                this.lastKey = '';
+              }
+            }
+            set.delete(idx);
+          };
+          img.onload = () => (img.decode ? img.decode().then(done).catch(done) : done());
+          img.onerror = () => set.delete(idx);
+        }
+
+        warm(center) {
+          this.loadFrame(center, 'low');
+          this.loadFrame(center, 'high');
+          for (let d = 1; d <= 14; d++) {
+            if (center + d < this.totalFrames) {
+              this.loadFrame(center + d, 'low');
+              this.loadFrame(center + d, 'high');
+            }
+            if (center - d >= 0 && d <= 6) {
+              this.loadFrame(center - d, 'low');
+              this.loadFrame(center - d, 'high');
+            }
+          }
+        }
+
+        resolveBest(idx) {
+          if (this.highCache[idx]) return { img: this.highCache[idx], key: `h${idx}` };
+          if (this.lowCache[idx]) return { img: this.lowCache[idx], key: `l${idx}` };
+          for (let d = 1; d < 16; d++) {
+            if (idx - d >= 0 && this.highCache[idx - d]) return { img: this.highCache[idx - d], key: `h${idx - d}` };
+            if (idx + d < this.totalFrames && this.highCache[idx + d]) return { img: this.highCache[idx + d], key: `h${idx + d}` };
+            if (idx - d >= 0 && this.lowCache[idx - d]) return { img: this.lowCache[idx - d], key: `l${idx - d}` };
+            if (idx + d < this.totalFrames && this.lowCache[idx + d]) return { img: this.lowCache[idx + d], key: `l${idx + d}` };
+          }
+          const fb = this.highCache[0] || this.lowCache[0];
+          return fb ? { img: fb, key: 'fb' } : null;
+        }
+
+        drawFrame(img) {
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          if (!iw || !ih) return;
+          const ctx = this.ctx;
+          const cssW = this.cssW, cssH = this.cssH;
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const viewAR = cssW / cssH;
+          if (!this.mobileAdaptive || viewAR >= 1.02) {
+            const sc = Math.max(cssW / iw, cssH / ih);
+            const dw = iw * sc, dh = ih * sc;
+            ctx.drawImage(img, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+            return;
+          }
+
+          // Portrait Mobile Zero-Zoom Supersampled Cinema Stage
+          ctx.fillStyle = this.bgHex;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          if (__bruvaGlowCtx) {
+            __bruvaGlowCtx.drawImage(img, 0, 0, 32, 18);
+            ctx.save();
+            ctx.globalAlpha = 0.28;
+            const bgSc = Math.max(cssW / 32, cssH / 18);
+            ctx.drawImage(__bruvaGlow, (cssW - 32 * bgSc) * 0.5, (cssH - 18 * bgSc) * 0.5, 32 * bgSc, 18 * bgSc);
+            ctx.restore();
+          }
+
+          const veil = ctx.createLinearGradient(0, 0, 0, cssH);
+          veil.addColorStop(0, `rgba(${this.fadeRgb}, 0.84)`);
+          veil.addColorStop(0.25, `rgba(${this.fadeRgb}, 0.34)`);
+          veil.addColorStop(0.68, `rgba(${this.fadeRgb}, 0.42)`);
+          veil.addColorStop(1, `rgba(${this.fadeRgb}, 0.94)`);
+          ctx.fillStyle = veil;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          const sc = Math.min((cssW * 1.36) / iw, (cssH * 0.52) / ih);
+          const dw = iw * sc, dh = ih * sc;
+          const dx = (cssW - dw) * 0.5;
+          const dy = Math.round(cssH * 0.42 - dh * 0.5);
+          ctx.drawImage(img, dx, dy, dw, dh);
+
+          const topH = Math.min(70, Math.round(dh * 0.24));
+          const topFade = ctx.createLinearGradient(0, dy - 2, 0, dy + topH);
+          topFade.addColorStop(0, `rgba(${this.fadeRgb}, 1)`);
+          topFade.addColorStop(0.45, `rgba(${this.fadeRgb}, 0.42)`);
+          topFade.addColorStop(1, `rgba(${this.fadeRgb}, 0)`);
+          ctx.fillStyle = topFade;
+          ctx.fillRect(0, dy - 2, cssW, topH + 3);
+
+          const botH = Math.min(82, Math.round(dh * 0.28));
+          const botFade = ctx.createLinearGradient(0, dy + dh - botH, 0, dy + dh + 2);
+          botFade.addColorStop(0, `rgba(${this.fadeRgb}, 0)`);
+          botFade.addColorStop(0.55, `rgba(${this.fadeRgb}, 0.48)`);
+          botFade.addColorStop(1, `rgba(${this.fadeRgb}, 1)`);
+          ctx.fillStyle = botFade;
+          ctx.fillRect(0, dy + dh - botH, cssW, botH + 3);
+        }
+
         setProgress(progress01) {
           const clamped = Math.max(0, Math.min(1, progress01));
-          this.pendingProgress = clamped;
-          if (this.duration > 0) {
-            this.targetTime = clamped * this.duration;
-          } else if (this.video && this.video.duration) {
-            this.duration = this.video.duration;
-            this.targetTime = clamped * this.duration;
-          }
+          this.targetFrame = clamped * (this.totalFrames - 1);
+          this.inView = true;
+          this.warm(Math.round(this.targetFrame));
         }
 
         startRAFLoop() {
           const tick = () => {
-            if (this.video && this.duration > 0) {
-              const diff = this.targetTime - this.currentTime;
-              if (Math.abs(diff) > 0.001) {
-                this.currentTime += diff * this.lerpFactor;
-                if (Math.abs(this.video.currentTime - this.currentTime) > 0.02 && !this.video.seeking) {
-                  if ('fastSeek' in this.video) {
-                    this.video.fastSeek(this.currentTime);
-                  } else {
-                    this.video.currentTime = this.currentTime;
-                  }
-                }
-              }
-            }
             requestAnimationFrame(tick);
+            if (!this.inView || document.hidden) return;
+            if (this.autoLoop) {
+              this.loopPhase = (this.loopPhase + 0.22) % ((this.totalFrames - 1) * 2);
+              const idx = this.loopPhase < this.totalFrames
+                ? Math.floor(this.loopPhase)
+                : Math.max(0, (this.totalFrames - 1) * 2 - Math.floor(this.loopPhase));
+              this.warm(idx);
+              const best = this.resolveBest(idx);
+              if (best && best.key !== this.lastKey) {
+                this.drawFrame(best.img);
+                this.lastKey = best.key;
+              }
+              return;
+            }
+            this.currentFrame += (this.targetFrame - this.currentFrame) * this.lerpFactor;
+            const idx = Math.max(0, Math.min(this.totalFrames - 1, Math.floor(this.currentFrame + 0.0001)));
+            this.warm(idx);
+            const best = this.resolveBest(idx);
+            if (best && best.key !== this.lastKey) {
+              this.drawFrame(best.img);
+              this.lastKey = best.key;
+            }
           };
           requestAnimationFrame(tick);
         }
       }
 
-      // 3. Instantiate the Hardware-Accelerated 1080p Video Scrub Engines
-      const droneEngine = new Asura4KVideoScrubEngine({
-        videoId: 'drone-video',
+      // 3. Instantiate Full-HD 1080p Dual-Tier WebP Cinema Engines
+      const droneEngine = new AsuraWebPCinemaEngine({
         canvasId: 'drone-canvas',
-        lerpFactor: 0.18
+        seq: 'drone',
+        totalFrames: 64,
+        lerpFactor: 0.18,
+        bgHex: '#190B06',
+        eager: true,
+        mobileAdaptive: true
       });
 
-      const ritualEngine = new Asura4KVideoScrubEngine({
-        videoId: 'ritual-video',
+      const ritualEngine = new AsuraWebPCinemaEngine({
         canvasId: 'ritual-canvas',
-        lerpFactor: 0.16
+        seq: 'ritual',
+        totalFrames: 64,
+        lerpFactor: 0.16,
+        bgHex: '#7A3B16',
+        fadeRgb: '122, 59, 22',
+        eager: false,
+        mobileAdaptive: true
+      });
+
+      const estateEngine = new AsuraWebPCinemaEngine({
+        canvasId: 'estate-bg-canvas',
+        seq: 'estate',
+        totalFrames: 48,
+        lerpFactor: 0.14,
+        bgHex: '#160D08',
+        eager: false,
+        mobileAdaptive: false,
+        autoLoop: true
       });
 
       // 4. Volumetric Golden Steam Canvas over THE RITUAL Brass Cup
@@ -2359,6 +2535,8 @@
           // Subtle scale on estate background panorama
           const bgScale = 1.08 - p * 0.08;
           estateBgImg.style.transform = `scale(${bgScale.toFixed(3)})`;
+          const estateCvs = document.getElementById('estate-bg-canvas');
+          if (estateCvs) { estateCvs.style.transform = `scale(${bgScale.toFixed(3)})`; estateEngine.resize(); }
 
           // Phase B (0.28 -> 1.00): 3 Narrative Beats + Rotating Seal + Rising Sunlit Card
           const storyP = Math.max(0, (p - 0.26) / 0.74);
