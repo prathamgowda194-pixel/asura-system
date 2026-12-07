@@ -45,7 +45,6 @@ export default async function handler(req, res) {
   return res.status(200).json([
     { slug: "pixnova-voice", name: "Pixnova AI // 24/7 Neural Voice Receptionist", url: "https://asura-system.vercel.app/projects/pixnova-voice/index.html", status: "200 OK" },
     { slug: "lopfait-restaurant", name: "L'Opfait // Haute Gastronomy & Wine Cellar", url: "https://asura-system.vercel.app/projects/lopfait-restaurant/index.html", status: "200 OK" },
-    { slug: "forge-automotive", name: "Forge Automotive // Detailing & Ceramic Studio", url: "https://asura-system.vercel.app/projects/forge-automotive/index.html", status: "200 OK" },
     { slug: "era-residence", name: "ERA Residence // Haute Clifftop Horizon", url: "https://asura-system.vercel.app/projects/era-residence/index.html", status: "200 OK" },
     { slug: "ktm-showroom", name: "KTM 390 Duke // Ready To Race Interactive Showroom", url: "https://asura-system.vercel.app/projects/ktm-showroom/index.html", status: "200 OK" },
     { slug: "harley-davidson", name: "Harley-Davidson // Freedom Machine Cruiser", url: "https://asura-system.vercel.app/projects/harley-davidson/index.html", status: "200 OK" },
@@ -57,7 +56,6 @@ export default async function handler(req, res) {
     { slug: "aadriti-learning-centre", name: "Aadriti Centre For Learning And Psychological Well Being", url: "https://asura-system.vercel.app/projects/aadriti-learning-centre/index.html", status: "200 OK" },
     { slug: "tesla-cybertruck", name: "Tesla Cybertruck // The Power of Innovation", url: "https://asura-system.vercel.app/projects/tesla-cybertruck/index.html", status: "200 OK" },
     { slug: "find-real-estate", name: "FIND Real Estate // Find What Moves You", url: "https://asura-system.vercel.app/projects/find-real-estate/index.html", status: "200 OK" },
-    { slug: "pixnova", name: "Pixnova // Digital Architecture Showcase", url: "https://asura-system.vercel.app/projects/pixnova/index.html", status: "200 OK" },
     { slug: "demo-dental-client", name: "Dr. Shetty Dental & Maxillofacial Implantology Clinic", url: "https://asura-system.vercel.app/projects/demo-dental-client/index.html", status: "200 OK" }
   ]);
 }

@@ -642,6 +642,13 @@ const BLACKLIST_PATTERNS = [
 ];
 
 export default async function handler(req, res) {
+  const TERMINATED_SLUGS = new Set(["royal-wedding-invitation", "royal-wedding-invitation-4k", "royal-wedding", "wedding", "meenakshi-wedding", "fantasy-view-resorts", "aaradhya-saree-website", "on-the-key-exotic-cars", "bayt-travel", "rolex-oyster-perpetual", "ice-cream-slider", "forge-automotive", "luxhabitat-dubai", "celeste-elixir", "solmere-resort", "portiva", "pixnova", "pixnova-9mojo", "pixnova-wpufq", "ganga-river-cleaner", "bhoomiputra-real-estate-developers-bangalore", "ssb111-constructions-hyderabad"]);
+  const __rawSlug = String((req.query && req.query.slug) || '').trim().toLowerCase();
+  if (TERMINATED_SLUGS.has(__rawSlug)) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    return res.status(410).send('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>410 — Permanently Deleted</title></head><body style="background:#0d0c0b;color:#e5e2dc;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;"><div style="text-align:center;"><h1 style="font-weight:500;letter-spacing:0.08em;">410 GONE</h1><p style="opacity:0.65;">This website has been permanently deleted.</p></div></body></html>');
+  }
   // 0. BLACKLIST ENFORCEMENT FIRST (handles /projects/:slug, /index.html, and /assets/*)
   const parsedUrl = new URL(req.url || '/', 'http://localhost');
   const qAsset = (req.query && (req.query.asset || req.query.file || req.query.path)) || parsedUrl.searchParams.get('asset') || parsedUrl.searchParams.get('file') || parsedUrl.searchParams.get('path') || '';
@@ -913,31 +920,8 @@ export default async function handler(req, res) {
     } catch (e) {}
   }
 
-  // 2. ZERO-404 FALLBACK: Compile on-the-fly and deliver immediately
-  try {
-    const leadInfo = parseSlugInfo(slug);
-    const html = buildLuxuryHTML(leadInfo);
-
-    (async () => {
-      try {
-        const putUrl = `https://api.github.com/repos/${REPO}/contents/projects/${slug}/index.html`;
-        await fetch(putUrl, {
-          method: 'PUT',
-          headers: { 'Authorization': `Bearer ${GITHUB_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'ASURA-Edge' },
-          body: JSON.stringify({
-            message: `feat(on-the-fly): auto-compiled luxury prototype for ${slug} [skip ci]`,
-            content: Buffer.from(html, 'utf8').toString('base64'),
-            branch: 'main'
-          })
-        });
-      } catch (err) {}
-    })();
-
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, s-maxage=0');
-    return res.status(200).send(html);
-
-  } catch (err) {
-    return res.status(500).send("<h1>Error compiling prototype.</h1>");
-  }
+  // 2. STRICT 404: Never auto-generate or re-commit deleted / non-existent websites
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  return res.status(404).send('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>404 — Site Removed</title></head><body style="background:#0d0c0b;color:#e5e2dc;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;"><div style="text-align:center;"><h1 style="font-weight:500;letter-spacing:0.08em;">404</h1><p style="opacity:0.65;">This project has been permanently deleted.</p></div></body></html>');
 }
