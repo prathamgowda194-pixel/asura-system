@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trending Streams — Direct-Estate Coffee, Highland Tea &amp; Artisan Snacks</title>
+  <meta name="description" content="Trending Streams direct-to-door flagship for single-estate Chikmagalur coffee, first-flush Nilgiri &amp; Assam tea, and slow kiln-roasted snacks with instant UPI &amp; card checkout." />
+
+  <!-- Approved Curated Part 2 Typography (Switzer + Familjen Grotesk + IBM Plex Mono — Zero Banned AI Fonts) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/projects/trending-streams/styles.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY DEEP BURNT-ORANGE TOP HEADER BAR (Exact aa.mp4 #02-#64 Structure)
+       ======================================================================== -->
+  <header class="ts-header" id="tsHeader">
+    <div class="ts-header-inner">
+      <div class="ts-header-left">
+        <button type="button" class="ts-icon-ghost" id="menuToggleBtn" aria-label="Browse categories">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="17" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+
+        <a href="#top" class="ts-brand" aria-label="Trending Streams Home">
+          <span class="ts-brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="6" fill="#FF7A26"/>
+              <path d="M6.5 9.5C9 7.5 11.5 11.5 14 9.5C15.5 8.3 16.8 8.2 17.5 8.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M6.5 14.5C9 12.5 11.5 16.5 14 14.5C15.5 13.3 16.8 13.2 17.5 13.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="ts-brand-name">Trending Streams</span>
+        </a>
+      </div>
+
+      <!-- Centered Pill Search Bar with Instant Live Dropdown -->
+      <div class="ts-search-wrap">
+        <form class="ts-search-form" id="headerSearchForm" role="search" autocomplete="off">
+          <input
+            type="search"
+            id="headerSearchInput"
+            class="ts-search-input"
+            placeholder="Search for Coffee, Highland Tea, or Roasted Snacks..."
+            aria-label="Search products"
+          />
+          <button type="submit" class="ts-search-btn" aria-label="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+            </svg>
+          </button>
+        </form>
+        <div class="ts-search-dropdown" id="searchDropdown" aria-live="polite"></div>
+      </div>
+
+      <!-- Express Dispatch Note + Cart Icon with Fly Target + Orders Trigger -->
+      <div class="ts-header-right">
+        <div class="ts-dispatch-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFB273" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
+          <span>Order now &amp; get fresh dispatch <strong style="color:#FFD2AC;">within 24 hrs!</strong></span>
+        </div>
+
+        <button type="button" class="ts-cart-trigger" id="headerCartBtn" aria-label="Open shopping basket">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+            <path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6.2"></path>
+          </svg>
+          <span class="ts-cart-badge" id="headerCartCount">0</span>
+        </button>
+
+        <button type="button" class="ts-orders-trigger" id="headerOrdersBtn" aria-label="Track orders">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="ts-main">
+
+    <!-- ======================================================================
+         SECTION 1 — CURVED-NOTCH BURNT-ORANGE HERO BANNER (Exact aa.mp4 #02-#04)
+         ====================================================================== -->
+    <section class="ts-shell ts-hero-section">
+      <div class="ts-hero-card">
+        <div class="ts-hero-copy">
+          <h1 class="ts-hero-title">We bring the estate<br />to your door</h1>
+          <p class="ts-hero-sub">
+            Direct-harvest single-origin coffee, highland whole-leaf tea, and slow kiln-roasted snacks delivered fresh at up to 20% off.
+          </p>
+          <div class="ts-hero-actions">
+            <a href="#you-might-need" class="ts-btn-white" id="heroShopBtn">
+              <span>Shop now</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </a>
+            <button type="button" class="ts-btn-ghost-light" id="heroExploreBtn">Browse all 15 lots</button>
+          </div>
+        </div>
+
+        <div class="ts-hero-visual" id="heroVisualWrap">
+          <img
+            src="/projects/trending-streams/assets/hero/hero_bag.webp"
+            alt="Trending Streams burnt-orange canvas tote filled with estate coffee pouches, gold tea caddies, and roasted cashews and almonds"
+            class="ts-hero-bag-img"
+            onerror="this.onerror=null; this.src='/projects/trending-streams/assets/promos/promo_hamper.webp';"
+          />
+        </div>
+
+        <!-- Exact aa.mp4 Concave White Bottom Notch Curve -->
+        <svg class="ts-hero-notch" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,54 L1440,54 L1440,8 C1080,54 360,54 0,8 Z" fill="#FAF7F4"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2 — 5-TILE QUICK CATEGORY STRIP + VIBRANT ORANGE "See all" TILE
+         ====================================================================== -->
+    <section class="ts-shell ts-cat-section" aria-label="Quick categories">
+      <div class="ts-cat-grid" id="quickCatGrid">
+        <button type="button" class="ts-cat-card" data-jump-cat="coffee">
+          <div class="ts-cat-meta">
+            <span class="ts-cat-name">Estate Coffee</span>
+            <span class="ts-cat-sub">Single-origin roasts</span>
+          </div>
+          <img src="/projects/trending-streams/assets/products/ts_01.webp" alt="Estate Coffee" class="ts-cat-thumb" loading="lazy" />
+        </button>
+
+        <button type="button" class="ts-cat-card" data-jump-cat="coffee" data-jump-sub="filter">
+          <div class="ts-cat-meta">
+            <span class="ts-cat-name">Filter &amp; Brew</span>
+            <span class="ts-cat-sub">80:20 &amp; Cold Brew</span>
+          </div>
+          <img src="/projects/trending-streams/assets/products/ts_02.webp" alt="Filter and Cold Brew" class="ts-cat-thumb" loading="lazy" />
+        </button>
+
+        <button type="button" class="ts-cat-card" data-jump-cat="tea">
+          <div class="ts-cat-meta">
+            <span class="ts-cat-name">Highland Tea</span>
+            <span class="ts-cat-sub">First-flush caddies</span>
+          </div>
+          <img src="/projects/trending-streams/assets/products/ts_06.webp" alt="Highland Tea" class="ts-cat-thumb" loading="lazy" />
+        </button>
+
+        <button type="button" class="ts-cat-card" data-jump-cat="tea" data-jump-sub="spiced">
+          <div class="ts-cat-meta">
+            <span class="ts-cat-name">Chai &amp; Kahwa</span>
+            <span class="ts-cat-sub">Spiced infusions</span>
+          </div>
+          <img src="/projects/trending-streams/assets/products/ts_08.webp" alt="Chai and Kahwa" class="ts-cat-thumb" loading="lazy" />
+        </button>
+
+        <button type="button" class="ts-cat-card" data-jump-cat="snacks">
+          <div class="ts-cat-meta">
+            <span class="ts-cat-name">Artisan Snacks</span>
+            <span class="ts-cat-sub">Kiln-roasted nuts</span>
+          </div>
+          <img src="/projects/trending-streams/assets/products/ts_11.webp" alt="Artisan Snacks" class="ts-cat-thumb" loading="lazy" />
+        </button>
+
+        <!-- Exact aa.mp4 Bright Accent "See all" Tile -->
+        <button type="button" class="ts-cat-seeall" id="seeAllTileBtn">
+          <span class="ts-seeall-circle" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+          <span class="ts-seeall-label">See all</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3 — "You might need" 5x2 PRODUCT GRID (Fly-to-Cart + Morph Pill)
+         ====================================================================== -->
+    <section id="you-might-need" class="ts-shell ts-section">
+      <div class="ts-sec-head">
+        <h2 class="ts-sec-title">You might need</h2>
+        <button type="button" class="ts-see-more" data-open-all="all">
+          <span>See more</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ts-prod-grid" id="youMightNeedGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4 — "Featured store" 3-CARD COLLECTIONS ROW (Exact aa.mp4 #19-#20)
+         ====================================================================== -->
+    <section class="ts-shell ts-section" aria-label="Featured collections">
+      <div class="ts-sec-head">
+        <h2 class="ts-sec-title">Featured houses</h2>
+        <button type="button" class="ts-see-more" data-open-all="all">
+          <span>Visit all houses</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ts-stores-grid">
+        <button type="button" class="ts-store-card" data-jump-cat="coffee">
+          <div class="ts-store-top ts-store-top--coffee">
+            <div class="ts-store-pattern"></div>
+          </div>
+          <div class="ts-store-bottom">
+            <span class="ts-store-badge ts-store-badge--coffee">CR</span>
+            <div class="ts-store-title">Coorg Roast House</div>
+            <div class="ts-store-sub">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#EA580C"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              <span>Roasted to order · 5 estate coffees</span>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="ts-store-card" data-jump-cat="tea">
+          <div class="ts-store-top ts-store-top--tea">
+            <div class="ts-store-pattern"></div>
+          </div>
+          <div class="ts-store-bottom">
+            <span class="ts-store-badge ts-store-badge--tea">NL</span>
+            <div class="ts-store-title">Nilgiri Leaf Atelier</div>
+            <div class="ts-store-sub">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#EA580C"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              <span>Highland whole-leaf · 5 curated teas</span>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="ts-store-card" data-jump-cat="snacks">
+          <div class="ts-store-top ts-store-top--snacks">
+            <div class="ts-store-pattern"></div>
+          </div>
+          <div class="ts-store-bottom">
+            <span class="ts-store-badge ts-store-badge--snacks">MP</span>
+            <div class="ts-store-title">Malabar Pantry Snacks</div>
+            <div class="ts-store-sub">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#EA580C"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              <span>Kiln-roasted batches · 5 artisan snacks</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5 — INTERACTIVE FEATURED DEAL SHOWCASE (Exact aa.mp4 #21-#28 PDP!)
+         ====================================================================== -->
+    <section id="featured-deal" class="ts-shell ts-section" aria-label="Featured estate lot">
+      <div class="ts-pdp-card">
+        <div class="ts-pdp-gallery">
+          <span class="ts-discount-orb">20%<br />OFF</span>
+          <div class="ts-pdp-stage">
+            <img
+              id="spotMainImg"
+              src="/projects/trending-streams/assets/pdp/pdp_coffee_front.webp"
+              alt="Chikmagalur Single-Estate Arabica Coffee Pouch"
+              class="ts-pdp-main-img"
+            />
+          </div>
+          <div class="ts-pdp-thumbs" id="spotThumbs" role="tablist" aria-label="Product angles">
+            <button type="button" class="ts-pdp-thumb is-active" data-spot-src="/projects/trending-streams/assets/pdp/pdp_coffee_front.webp" data-spot-idx="0" aria-selected="true">
+              <img src="/projects/trending-streams/assets/pdp/pdp_coffee_front.webp" alt="Front pack view" />
+            </button>
+            <button type="button" class="ts-pdp-thumb" data-spot-src="/projects/trending-streams/assets/pdp/pdp_coffee_angle.webp" data-spot-idx="1" aria-selected="false">
+              <img src="/projects/trending-streams/assets/pdp/pdp_coffee_angle.webp" alt="Side angle view" />
+            </button>
+            <button type="button" class="ts-pdp-thumb" data-spot-src="/projects/trending-streams/assets/pdp/pdp_coffee_back.webp" data-spot-idx="2" aria-selected="false">
+              <img src="/projects/trending-streams/assets/pdp/pdp_coffee_back.webp" alt="Back origin label view" />
+            </button>
+            <button type="button" class="ts-pdp-thumb" data-spot-src="/projects/trending-streams/assets/pdp/pdp_coffee_top.webp" data-spot-idx="3" aria-selected="false">
+              <img src="/projects/trending-streams/assets/pdp/pdp_coffee_top.webp" alt="Top studio view" />
+            </button>
+          </div>
+          <div class="ts-pdp-bar-track"><div class="ts-pdp-bar-fill" id="spotBarFill"></div></div>
+        </div>
+
+        <div class="ts-pdp-info">
+          <div class="ts-countdown-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 14"></polyline>
+            </svg>
+            <span class="ts-countdown-clock font-mono" id="dealCountdown">04 : 18 : 42 : 19</span>
+          </div>
+
+          <div class="ts-pdp-vendor">Trending Streams Roast Reserve</div>
+          <h2 class="ts-pdp-title">Chikmagalur Single-Estate Arabica</h2>
+
+          <div class="ts-pdp-rating">
+            <span class="ts-stars" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#EA580C"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span>4.9 Rating (148 reviews)</span>
+          </div>
+
+          <div class="ts-pdp-price-row">
+            <span class="ts-pdp-price font-mono" id="spotPrice">₹540<sup>.00</sup></span>
+            <span class="ts-pdp-mrp font-mono" id="spotMrp">₹675.00</span>
+          </div>
+
+          <!-- Pack Size Selector -->
+          <div class="ts-variant-group" id="spotVariants">
+            <button type="button" class="ts-var-pill is-active" data-v-idx="0">250g Pouch</button>
+            <button type="button" class="ts-var-pill" data-v-idx="1">500g Estate Pack</button>
+            <button type="button" class="ts-var-pill" data-v-idx="2">1kg Roaster Tin</button>
+          </div>
+
+          <!-- Dual Action Row matching aa.mp4 #22 -->
+          <div class="ts-pdp-actions">
+            <button type="button" class="ts-btn-outline" id="spotAddBasketBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="20" r="1.5"></circle>
+                <circle cx="18" cy="20" r="1.5"></circle>
+                <path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6.2"></path>
+              </svg>
+              <span>Add to basket</span>
+            </button>
+
+            <button type="button" class="ts-btn-orange" id="spotBuyNowBtn">
+              <span>Buy now · UPI / Card</span>
+            </button>
+          </div>
+
+          <div class="ts-pdp-links">
+            <button type="button" class="ts-inline-link" id="spotWishlistBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span>Add to wishlist</span>
+            </button>
+            <button type="button" class="ts-inline-link" data-open-all="coffee">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              <span>Compare all coffees</span>
+            </button>
+          </div>
+
+          <div class="ts-pdp-trust-row">
+            <div class="ts-pay-chips">
+              <span class="ts-pay-chip">UPI</span>
+              <span class="ts-pay-chip">VISA</span>
+              <span class="ts-pay-chip">RuPay</span>
+              <span class="ts-pay-chip">Razorpay</span>
+            </div>
+            <div class="ts-sold-pulse">
+              <span class="ts-pulse-dot" aria-hidden="true"></span>
+              <span>124 packs ordered in last 24 hrs</span>
+            </div>
+          </div>
+
+          <div class="ts-pdp-meta">
+            <div><strong class="font-mono">SKU:</strong> TS-CF-1420</div>
+            <div><strong>Category:</strong> Coffee · Single-Estate Arabica · Medium-Dark</div>
+            <p>
+              Shade-grown at 1,420m in Chikmagalur, small-batch roasted every Tuesday for silky dark cacao body, toasted hazelnut sweetness, and zero bitterness across pour-over, moka pot, or espresso.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6 — 4-COLUMN VERTICAL PROMO DEAL CARDS (Exact aa.mp4 #29-#30)
+         ====================================================================== -->
+    <section class="ts-shell ts-section" aria-label="Estate offers">
+      <div class="ts-promos-grid">
+        <button type="button" class="ts-promo-tile ts-promo-tile--1" data-apply-promo="COFFEE250" data-promo-cat="coffee">
+          <div class="ts-promo-top">
+            <span class="ts-promo-kicker">Save</span>
+            <div class="ts-promo-big font-mono">₹250</div>
+            <p class="ts-promo-desc">Enjoy estate combo savings across all Coffee pouches</p>
+          </div>
+          <div class="ts-promo-bot">
+            <img src="/projects/trending-streams/assets/products/ts_02.webp" alt="Coorg Filter Coffee Promo" loading="lazy" />
+          </div>
+        </button>
+
+        <button type="button" class="ts-promo-tile ts-promo-tile--2" data-apply-promo="TEA20" data-promo-cat="tea">
+          <div class="ts-promo-top">
+            <span class="ts-promo-kicker">Discount</span>
+            <div class="ts-promo-big font-mono">20%</div>
+            <p class="ts-promo-desc">Direct savings on First-Flush Nilgiri &amp; Assam Tea caddies</p>
+          </div>
+          <div class="ts-promo-bot">
+            <img src="/projects/trending-streams/assets/products/ts_06.webp" alt="Nilgiri First Flush Tea Promo" loading="lazy" />
+          </div>
+        </button>
+
+        <button type="button" class="ts-promo-tile ts-promo-tile--3" data-apply-promo="SNACKS30" data-promo-cat="snacks">
+          <div class="ts-promo-top">
+            <span class="ts-promo-kicker">Up to</span>
+            <div class="ts-promo-big font-mono">30%</div>
+            <p class="ts-promo-desc">Fresh kiln-roasted Cashews, Mamra Almonds &amp; Makhana</p>
+          </div>
+          <div class="ts-promo-bot">
+            <img src="/projects/trending-streams/assets/products/ts_11.webp" alt="Malabar Cashews Promo" loading="lazy" />
+          </div>
+        </button>
+
+        <button type="button" class="ts-promo-tile ts-promo-tile--4" data-apply-promo="FREESHIP" data-promo-cat="all">
+          <div class="ts-promo-top">
+            <span class="ts-promo-kicker">Free</span>
+            <div class="ts-promo-big font-mono">SHIP</div>
+            <p class="ts-promo-desc">Complimentary express pan-India delivery above ₹999</p>
+          </div>
+          <div class="ts-promo-bot">
+            <img src="/projects/trending-streams/assets/products/ts_12.webp" alt="Free Shipping Estate Pantry" loading="lazy" />
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7 — "Weekly best selling items" + STAGGERED TAB CASCADE (#31-#37)
+         ====================================================================== -->
+    <section id="weekly-best" class="ts-shell ts-section">
+      <div class="ts-sec-head">
+        <h2 class="ts-sec-title">Weekly best selling items</h2>
+        <button type="button" class="ts-see-more" data-open-all="all">
+          <span>See more</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ts-tab-pills" id="weeklyTabs" role="tablist" aria-label="Filter weekly best sellers">
+        <button type="button" class="ts-tab-pill is-active" data-wtab="all" role="tab" aria-selected="true">All favorites</button>
+        <button type="button" class="ts-tab-pill" data-wtab="coffee" role="tab" aria-selected="false">Estate Coffee</button>
+        <button type="button" class="ts-tab-pill" data-wtab="tea" role="tab" aria-selected="false">Highland Tea</button>
+        <button type="button" class="ts-tab-pill" data-wtab="snacks" role="tab" aria-selected="false">Artisan Snacks</button>
+        <button type="button" class="ts-tab-pill" data-wtab="filter" role="tab" aria-selected="false">Filter &amp; Cold Brew</button>
+        <button type="button" class="ts-tab-pill" data-wtab="spiced" role="tab" aria-selected="false">Masala &amp; Kahwa</button>
+        <button type="button" class="ts-tab-pill" data-wtab="nuts" role="tab" aria-selected="false">Kiln-Roasted Nuts</button>
+      </div>
+
+      <div class="ts-prod-grid" id="weeklyBestGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 8 — WIDE BURNT-ORANGE DIRECT DISPATCH BANNER (Exact aa.mp4 #38-#40)
+         ====================================================================== -->
+    <section class="ts-shell ts-section">
+      <div class="ts-wide-banner">
+        <div class="ts-wide-banner-copy">
+          <h2 class="ts-wide-banner-title">Stay Home and Get All<br />Your Coffee, Tea &amp; Snacks<br />From Trending Streams!</h2>
+          <p class="ts-wide-banner-sub">Fresh Tuesday &amp; Friday roast dispatches across India with instant UPI &amp; card checkout.</p>
+          <div class="ts-wide-banner-actions">
+            <button type="button" class="ts-btn-white" id="bannerQuickBundleBtn">Add 3-Category Tasting Box</button>
+            <button type="button" class="ts-btn-ghost-light" id="bannerTrackOrdersBtn">Track active order</button>
+          </div>
+        </div>
+        <div class="ts-wide-banner-visual">
+          <img
+            src="/projects/trending-streams/assets/promos/promo_hamper.webp"
+            alt="Trending Streams Coffee, Tea and Snacks curated tasting trio"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 9 — "Most selling products" 5-COLUMN ROW (Exact aa.mp4 #41-#42)
+         ====================================================================== -->
+    <section class="ts-shell ts-section">
+      <div class="ts-sec-head">
+        <h2 class="ts-sec-title">Most selling products</h2>
+        <button type="button" class="ts-see-more" data-open-all="all">
+          <span>See more</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ts-prod-grid" id="mostSellingGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 10 — 2-COLUMN SPLIT OFFER BANNERS (Exact aa.mp4 #43-#44)
+         ====================================================================== -->
+    <section class="ts-shell ts-section">
+      <div class="ts-split-banners">
+        <div class="ts-split-card ts-split-card--dark">
+          <div class="ts-split-copy">
+            <span class="ts-split-pill">Free delivery</span>
+            <h3>Get up to 20% off<br />Fresh roast dispatch<br />Fast and free</h3>
+            <button type="button" class="ts-split-cta" data-apply-promo="TREND10" data-promo-cat="all">Apply TREND10 →</button>
+          </div>
+          <div class="ts-split-icon" aria-hidden="true">
+            <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
+              <rect x="14" y="34" width="60" height="40" rx="8" fill="#FF7A26" fill-opacity="0.22" stroke="#FFB273" stroke-width="2.2"/>
+              <rect x="10" y="24" width="68" height="14" rx="5" fill="#FF7A26" stroke="#FFD5B5" stroke-width="2"/>
+              <line x1="44" y1="24" x2="44" y2="74" stroke="#FFD5B5" stroke-width="2.4"/>
+              <path d="M44 24C44 15 32 11 28 17C25 21 31 24 44 24Z" stroke="#FFD5B5" stroke-width="2.2"/>
+              <path d="M44 24C44 15 56 11 60 17C63 21 57 24 44 24Z" stroke="#FFD5B5" stroke-width="2.2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ts-split-card ts-split-card--warm">
+          <div class="ts-split-copy">
+            <span class="ts-split-pill">Trending Club</span>
+            <h3>You can enjoy a 10%<br />discount on every<br />monthly pantry refill</h3>
+            <button type="button" class="ts-split-cta" data-apply-promo="COFFEE250" data-promo-cat="coffee">Claim ₹250 off →</button>
+          </div>
+          <div class="ts-split-icon" aria-hidden="true">
+            <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
+              <circle cx="44" cy="44" r="30" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFE4CC" stroke-width="2.4"/>
+              <circle cx="44" cy="44" r="22" fill="#FFFFFF" fill-opacity="0.92"/>
+              <line x1="44" y1="44" x2="44" y2="30" stroke="#9E3306" stroke-width="3" stroke-linecap="round"/>
+              <line x1="44" y1="44" x2="55" y2="48" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="44" cy="44" r="3" fill="#9E3306"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 11 — "Just for you" 5-COLUMN ROW (Exact aa.mp4 #43-#44, #51)
+         ====================================================================== -->
+    <section class="ts-shell ts-section">
+      <div class="ts-sec-head">
+        <h2 class="ts-sec-title">Just for you</h2>
+        <button type="button" class="ts-see-more" data-open-all="all">
+          <span>See more</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ts-prod-grid" id="justForYouGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 12 — "Trending Streams / All category" LIVE FILTER BAR (#55-#61)
+         ====================================================================== -->
+    <section id="all-categories" class="ts-shell ts-section">
+      <div class="ts-sec-head">
+        <div>
+          <h2 class="ts-sec-title">Trending Streams / <span id="allCatHeadingSpan" style="color:var(--orange-deep);">All category</span></h2>
+          <p class="ts-allcat-count" id="allCatCount">Showing 15 Coffee, Tea &amp; Snacks lots</p>
+        </div>
+      </div>
+
+      <div class="ts-filter-bar" id="allCatFilterBar">
+        <div class="ts-filter-controls">
+          <select id="filterCatSelect" class="ts-filter-select is-primary" aria-label="Category filter">
+            <option value="all">All Categories (Coffee, Tea &amp; Snacks)</option>
+            <option value="coffee">Coffee Only (5)</option>
+            <option value="tea">Tea Only (5)</option>
+            <option value="snacks">Snacks Only (5)</option>
+          </select>
+
+          <select id="filterPriceSelect" class="ts-filter-select" aria-label="Price filter">
+            <option value="all">Price: Any</option>
+            <option value="under400">Under ₹400</option>
+            <option value="400to550">₹400 – ₹550</option>
+            <option value="over550">₹550+</option>
+          </select>
+
+          <select id="filterRatingSelect" class="ts-filter-select" aria-label="Review rating filter">
+            <option value="all">Review: All</option>
+            <option value="4.9">4.9★ &amp; above</option>
+            <option value="4.8">4.8★ &amp; above</option>
+          </select>
+
+          <select id="filterWeightSelect" class="ts-filter-select" aria-label="Pack weight filter">
+            <option value="all">Pack Size: Any</option>
+            <option value="small">100g – 180g</option>
+            <option value="medium">200g – 250g</option>
+            <option value="large">500g+</option>
+          </select>
+
+          <button type="button" class="ts-filter-reset" id="resetFiltersBtn">Reset filters</button>
+        </div>
+
+        <select id="filterSortSelect" class="ts-filter-select" aria-label="Sort products">
+          <option value="featured">Sort by: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+
+      <div class="ts-prod-grid" id="allCategoryGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 13 — CURVED APRICOT-ORANGE PERKS BAND + 4 ARCH CARDS (#45-#50)
+         ====================================================================== -->
+    <section class="ts-perks-band" aria-label="Trending Streams promise">
+      <div class="ts-perks-curve-top" aria-hidden="true">
+        <svg viewBox="0 0 1440 86" preserveAspectRatio="none">
+          <path d="M0,86 L0,76 C420,-18 1020,-18 1440,76 L1440,86 Z" fill="#FFE6D1"></path>
+        </svg>
+      </div>
+
+      <div class="ts-shell ts-perks-inner">
+        <div class="ts-perks-head">
+          <h2>We always provide<br />you the best in town</h2>
+          <p>
+            Direct partnerships with Chikmagalur coffee estates, Nilgiri tea gardens, and Malabar kiln roasters for zero-middleman freshness.
+          </p>
+        </div>
+
+        <div class="ts-arch-grid">
+          <article class="ts-arch-card">
+            <h3>Trending Streams<br />Gift Vouchers.</h3>
+            <div class="ts-arch-illus" aria-hidden="true">
+              <svg width="92" height="92" viewBox="0 0 96 96" fill="none">
+                <rect x="18" y="24" width="60" height="38" rx="8" stroke="#FFAD73" stroke-width="2.4"/>
+                <circle cx="48" cy="43" r="10" stroke="#FFAD73" stroke-width="2.4"/>
+                <path d="M18 38a5 5 0 0 1 0 10M78 38a5 5 0 0 0 0 10" stroke="#FFAD73" stroke-width="2.4"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="ts-arch-card">
+            <h3>Curate a<br />Tasting Hamper.</h3>
+            <div class="ts-arch-illus" aria-hidden="true">
+              <svg width="92" height="92" viewBox="0 0 96 96" fill="none">
+                <rect x="20" y="34" width="56" height="40" rx="8" stroke="#FFAD73" stroke-width="2.4"/>
+                <line x1="20" y1="48" x2="76" y2="48" stroke="#FFAD73" stroke-width="2.2"/>
+                <line x1="48" y1="34" x2="48" y2="74" stroke="#FFAD73" stroke-width="2.2"/>
+                <path d="M48 34C48 22 35 19 32 26C30 30 36 34 48 34Z" stroke="#FFAD73" stroke-width="2.2"/>
+                <path d="M48 34C48 22 61 19 64 26C66 30 60 34 48 34Z" stroke="#FFAD73" stroke-width="2.2"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="ts-arch-card">
+            <h3>Instant UPI &amp;<br />Card Checkout.</h3>
+            <div class="ts-arch-illus" aria-hidden="true">
+              <svg width="92" height="92" viewBox="0 0 96 96" fill="none">
+                <rect x="28" y="16" width="40" height="64" rx="8" stroke="#FFAD73" stroke-width="2.4"/>
+                <line x1="42" y1="70" x2="54" y2="70" stroke="#FFAD73" stroke-width="2.4" stroke-linecap="round"/>
+                <polyline points="39 45 45 51 58 37" stroke="#FFAD73" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="ts-arch-card">
+            <h3>Express Order<br />&amp; Track Live.</h3>
+            <div class="ts-arch-illus" aria-hidden="true">
+              <svg width="92" height="92" viewBox="0 0 96 96" fill="none">
+                <rect x="16" y="28" width="44" height="32" rx="6" stroke="#FFAD73" stroke-width="2.4"/>
+                <path d="M60 40h12l8 10v10H60V40z" stroke="#FFAD73" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="31" cy="64" r="7" stroke="#FFAD73" stroke-width="2.4"/>
+                <circle cx="68" cy="64" r="7" stroke="#FFAD73" stroke-width="2.4"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       PURE WHITE EDITORIAL FOOTER (Exact aa.mp4 #49-#50)
+       ======================================================================== -->
+  <footer class="ts-footer">
+    <div class="ts-shell ts-footer-grid">
+      <div class="ts-footer-brand-col">
+        <div class="ts-footer-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#C2410C"/>
+            <path d="M6.5 9.5C9 7.5 11.5 11.5 14 9.5C15.5 8.3 16.8 8.2 17.5 8.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M6.5 14.5C9 12.5 11.5 16.5 14 14.5C15.5 13.3 16.8 13.2 17.5 13.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+          <span>Trending Streams</span>
+        </div>
+        <p class="ts-footer-desc">
+          Direct-estate Indian specialty coffee, highland whole-leaf teas, and slow kiln-roasted snacks — packed fresh and dispatched nationwide.
+        </p>
+        <div class="ts-footer-pay-title">Accepted Payments</div>
+        <div class="ts-pay-chips">
+          <span class="ts-pay-chip">UPI</span>
+          <span class="ts-pay-chip">VISA</span>
+          <span class="ts-pay-chip">Mastercard</span>
+          <span class="ts-pay-chip">RuPay</span>
+          <span class="ts-pay-chip">COD</span>
+        </div>
+      </div>
+
+      <div>
+        <h4>Collections</h4>
+        <ul>
+          <li><button type="button" data-open-all="coffee">Estate Coffee</button></li>
+          <li><button type="button" data-open-all="tea">Highland Tea</button></li>
+          <li><button type="button" data-open-all="snacks">Artisan Snacks</button></li>
+          <li><a href="#featured-deal">Weekly Reserve Deal</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#top">About Trending Streams</a></li>
+          <li><a href="#weekly-best">Best Sellers</a></li>
+          <li><button type="button" id="footerWholesaleBtn">Wholesale &amp; Corporate</button></li>
+          <li><a href="#all-categories">Full Harvest Catalog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><button type="button" id="footerOrdersBtn">Track Your Order</button></li>
+          <li><button type="button" id="footerCartBtn">Shopping Basket</button></li>
+          <li><button type="button" data-apply-promo="FREESHIP" data-promo-cat="all">Free Shipping Offer</button></li>
+          <li><button type="button" data-apply-promo="TREND10" data-promo-cat="all">Promo Code TREND10</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><button type="button" id="footerHelpBtn">Order Assistance</button></li>
+          <li><span>Bengaluru · Dispatch Hub</span></li>
+          <li><span>Mon – Sat · 9am – 8pm IST</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ts-shell ts-footer-bottom">
+      <div class="ts-footer-bottom-links">
+        <span>Direct Trade Certified</span>
+        <span>GST Invoicing Enabled</span>
+        <span>Secure Encrypted Payments</span>
+      </div>
+      <div>&copy; 2026 Trending Streams. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       SHARED OVERLAY BACKDROP
+       ======================================================================== -->
+  <div class="ts-backdrop" id="tsBackdrop" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       LEFT QUICK NAVIGATION DRAWER (Hamburger Menu)
+       ======================================================================== -->
+  <aside class="ts-nav-drawer" id="navDrawer" aria-label="Store menu" aria-hidden="true">
+    <div class="ts-drawer-head">
+      <span style="font-weight:700;font-size:1.05rem;">Trending Streams</span>
+      <button type="button" class="ts-close-btn" data-close-overlay aria-label="Close menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="ts-drawer-nav">
+      <button type="button" data-nav-cat="all">All Products (15)</button>
+      <button type="button" data-nav-cat="coffee">Coffee Collection (5)</button>
+      <button type="button" data-nav-cat="tea">Tea Collection (5)</button>
+      <button type="button" data-nav-cat="snacks">Artisan Snacks (5)</button>
+      <a href="#featured-deal" data-close-overlay>Featured Estate Deal (20% Off)</a>
+      <button type="button" id="navTrackOrderBtn">Track My Orders</button>
+    </nav>
+  </aside>
+
+  <!-- ========================================================================
+       SLIDE-OVER SHOPPING BASKET DRAWER (Full Cart + Promo + Free Shipping Meter)
+       ======================================================================== -->
+  <aside class="ts-cart-drawer" id="cartDrawer" aria-label="Shopping basket" aria-hidden="true">
+    <div class="ts-drawer-head">
+      <div>
+        <div class="ts-drawer-title">Your Basket</div>
+        <div class="ts-drawer-sub" id="cartCountLabel">0 items</div>
+      </div>
+      <button type="button" class="ts-close-btn" data-close-overlay aria-label="Close basket">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="ts-ship-banner">
+      <div class="ts-ship-text" id="cartShipMsg">Add ₹999 more for complimentary pan-India delivery</div>
+      <div class="ts-ship-track"><div class="ts-ship-fill" id="cartShipFill"></div></div>
+    </div>
+
+    <div class="ts-cart-items" id="cartItemsList"></div>
+
+    <div class="ts-cart-foot">
+      <form class="ts-promo-form" id="promoForm">
+        <input type="text" id="promoInput" class="ts-promo-input" placeholder="Promo code (TREND10, COFFEE250, TEA20)" />
+        <button type="submit" class="ts-promo-apply">Apply</button>
+      </form>
+      <div class="ts-active-promo" id="activePromoBadge" style="display:none;"></div>
+
+      <div class="ts-totals-list">
+        <div class="ts-tot-row"><span>Subtotal</span><span class="font-mono" id="cartSubVal">₹0</span></div>
+        <div class="ts-tot-row ts-tot-row--disc" id="cartDiscRow" style="display:none;"><span>Promo discount</span><span class="font-mono" id="cartDiscVal">-₹0</span></div>
+        <div class="ts-tot-row"><span>Shipping</span><span class="font-mono" id="cartShipVal">₹79</span></div>
+        <div class="ts-tot-row"><span>GST (5%)</span><span class="font-mono" id="cartGstVal">₹0</span></div>
+        <div class="ts-tot-row ts-tot-row--grand"><span>Total Payable</span><span class="font-mono" id="cartTotalVal">₹0</span></div>
+      </div>
+
+      <button type="button" class="ts-btn-orange ts-btn-full" id="proceedCheckoutBtn">
+        <span>Proceed to Secure Payment</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       QUICK PRODUCT DETAIL MODAL (Click Any Product Card -> Full PDP View)
+       ======================================================================== -->
+  <div class="ts-modal" id="pdpModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ts-modal-card ts-modal-card--wide">
+      <button type="button" class="ts-close-btn ts-modal-close" data-close-overlay aria-label="Close product detail">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="ts-modal-pdp-grid" id="pdpModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MULTI-RAIL SECURE CHECKOUT & PAYMENT INTEGRATION MODAL (UPI/Card/NetBanking/COD)
+       ======================================================================== -->
+  <div class="ts-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ts-modal-card ts-modal-card--checkout">
+      <div class="ts-drawer-head">
+        <div>
+          <div class="ts-drawer-title">Trending Streams · Secure Checkout</div>
+          <div class="ts-drawer-sub">256-bit Encrypted Payment Gateway · Instant Order Confirmation</div>
+        </div>
+        <button type="button" class="ts-close-btn" data-close-overlay aria-label="Close checkout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form class="ts-checkout-body" id="checkoutForm" novalidate>
+        <div class="ts-checkout-col">
+          <h3 class="ts-chk-heading">1. Delivery Address</h3>
+          <div class="ts-form-grid">
+            <label class="ts-field">
+              <span>Full Name</span>
+              <input type="text" id="chkName" required placeholder="Madhusudhan Rao" value="Madhusudhan Rao" />
+            </label>
+            <label class="ts-field">
+              <span>Phone Number</span>
+              <input type="tel" id="chkPhone" required placeholder="+91 98450 12345" value="+91 98450 12345" />
+            </label>
+            <label class="ts-field ts-field--full">
+              <span>Email Address (for GST Invoice)</span>
+              <input type="email" id="chkEmail" required placeholder="madhusudhan@trendingstreams.in" value="madhusudhan@trendingstreams.in" />
+            </label>
+            <label class="ts-field ts-field--full">
+              <span>Street Address / Apartment</span>
+              <input type="text" id="chkAddress" required placeholder="42 Indiranagar 100 Feet Road" value="42 Indiranagar 100 Feet Road" />
+            </label>
+            <label class="ts-field">
+              <span>City</span>
+              <input type="text" id="chkCity" required placeholder="Bengaluru" value="Bengaluru" />
+            </label>
+            <label class="ts-field">
+              <span>PIN Code</span>
+              <input type="text" id="chkPin" required maxlength="6" placeholder="560038" value="560038" />
+            </label>
+          </div>
+        </div>
+
+        <div class="ts-checkout-col">
+          <h3 class="ts-chk-heading">2. Payment Method</h3>
+          <div class="ts-pay-tabs" id="payMethodTabs" role="tablist">
+            <button type="button" class="ts-pay-tab is-active" data-pay="upi">UPI Instant</button>
+            <button type="button" class="ts-pay-tab" data-pay="card">Card</button>
+            <button type="button" class="ts-pay-tab" data-pay="netbanking">NetBanking</button>
+            <button type="button" class="ts-pay-tab" data-pay="cod">Cash on Delivery</button>
+          </div>
+
+          <!-- UPI Panel -->
+          <div class="ts-pay-panel is-active" id="payPanelUpi">
+            <div class="ts-upi-box">
+              <div class="ts-upi-qr" aria-label="Dynamic UPI QR Preview">
+                <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+                  <rect width="80" height="80" rx="8" fill="#FFFFFF"/>
+                  <rect x="8" y="8" width="22" height="22" rx="3" stroke="#1C1511" stroke-width="4"/>
+                  <rect x="14" y="14" width="10" height="10" fill="#C2410C"/>
+                  <rect x="50" y="8" width="22" height="22" rx="3" stroke="#1C1511" stroke-width="4"/>
+                  <rect x="56" y="14" width="10" height="10" fill="#1C1511"/>
+                  <rect x="8" y="50" width="22" height="22" rx="3" stroke="#1C1511" stroke-width="4"/>
+                  <rect x="14" y="56" width="10" height="10" fill="#1C1511"/>
+                  <rect x="36" y="36" width="8" height="8" fill="#C2410C"/>
+                  <rect x="48" y="36" width="8" height="8" fill="#1C1511"/>
+                  <rect x="60" y="48" width="12" height="8" fill="#1C1511"/>
+                  <rect x="36" y="52" width="12" height="12" fill="#1C1511"/>
+                  <rect x="54" y="62" width="14" height="10" fill="#C2410C"/>
+                </svg>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink);">GPay · PhonePe · Paytm · BHIM</div>
+                <label class="ts-field" style="margin-top:8px;">
+                  <span>Enter UPI ID (VPA)</span>
+                  <input type="text" id="chkUpiId" placeholder="name@okaxis" value="trendingstreams@okhdfcbank" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Panel -->
+          <div class="ts-pay-panel" id="payPanelCard">
+            <div class="ts-form-grid">
+              <label class="ts-field ts-field--full">
+                <span>Card Number</span>
+                <input type="text" id="chkCardNum" maxlength="19" placeholder="4532 8810 2944 7812" />
+              </label>
+              <label class="ts-field">
+                <span>Expiry (MM/YY)</span>
+                <input type="text" id="chkCardExp" maxlength="5" placeholder="08/29" />
+              </label>
+              <label class="ts-field">
+                <span>CVV</span>
+                <input type="password" id="chkCardCvv" maxlength="4" placeholder="***" />
+              </label>
+            </div>
+          </div>
+
+          <!-- NetBanking Panel -->
+          <div class="ts-pay-panel" id="payPanelNetbanking">
+            <div class="ts-bank-pills" id="bankPills">
+              <button type="button" class="ts-bank-pill is-active" data-bank="HDFC Bank">HDFC Bank</button>
+              <button type="button" class="ts-bank-pill" data-bank="ICICI Bank">ICICI Bank</button>
+              <button type="button" class="ts-bank-pill" data-bank="State Bank of India">SBI</button>
+              <button type="button" class="ts-bank-pill" data-bank="Axis Bank">Axis Bank</button>
+            </div>
+          </div>
+
+          <!-- COD Panel -->
+          <div class="ts-pay-panel" id="payPanelCod">
+            <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.55;">
+              Pay in cash or scan UPI right at your doorstep upon delivery. Zero extra COD surcharge on Trending Streams orders.
+            </p>
+          </div>
+
+          <div class="ts-chk-summary">
+            <div class="ts-tot-row"><span>Order Items</span><span class="font-mono" id="chkItemCount">0 items</span></div>
+            <div class="ts-tot-row ts-tot-row--grand"><span>Amount to Pay</span><span class="font-mono" id="chkPayTotal">₹0</span></div>
+          </div>
+
+          <div class="ts-form-error" id="chkErrorMsg"></div>
+
+          <button type="submit" class="ts-btn-orange ts-btn-full" id="placeOrderSubmitBtn">
+            <span>Confirm &amp; Pay Securely</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LIVE ORDER MANAGEMENT & RECEIPT TRACKER DRAWER
+       ======================================================================== -->
+  <aside class="ts-cart-drawer" id="ordersDrawer" aria-label="Order tracking" aria-hidden="true">
+    <div class="ts-drawer-head">
+      <div>
+        <div class="ts-drawer-title">Order Management</div>
+        <div class="ts-drawer-sub">Live dispatch status &amp; GST invoices</div>
+      </div>
+      <button type="button" class="ts-close-btn" data-close-overlay aria-label="Close orders">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="ts-orders-body" id="ordersListBody"></div>
+  </aside>
+
+  <div class="ts-toast" id="tsToast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/projects/trending-streams/app.js"></script>
+</body>
+</html>
