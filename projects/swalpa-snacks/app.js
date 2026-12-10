@@ -839,6 +839,71 @@
   }
 
   /* ==========================================================================
+     IMMEDIATE-LOAD ACCEPT / REJECT COOKIE CONSENT MANAGER
+     ========================================================================== */
+  function initCookieConsent() {
+    const KEY = 'swp_cookie_consent_v1';
+    const banner = document.getElementById('cookieBanner');
+    const prefsPanel = document.getElementById('cookiePrefsPanel');
+    const optAnalytics = document.getElementById('cookieOptAnalytics');
+    const optPersonal = document.getElementById('cookieOptPersonal');
+    if (!banner) return;
+
+    function readConsent() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function saveConsent(payload, toastMsg) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(Object.assign({ updatedAt: new Date().toISOString() }, payload)));
+      } catch (_) {}
+      banner.classList.remove('is-visible');
+      prefsPanel?.classList.remove('is-open');
+      showToast(toastMsg);
+    }
+
+    function openBanner() {
+      const existing = readConsent();
+      if (existing && optAnalytics && optPersonal) {
+        optAnalytics.checked = Boolean(existing.analytics);
+        optPersonal.checked = Boolean(existing.personalization);
+      }
+      banner.classList.add('is-visible');
+    }
+
+    document.getElementById('cookieAcceptBtn')?.addEventListener('click', () => {
+      saveConsent({ status: 'accepted', necessary: true, analytics: true, personalization: true }, 'All cookies accepted');
+    });
+
+    document.getElementById('cookieRejectBtn')?.addEventListener('click', () => {
+      saveConsent({ status: 'rejected', necessary: true, analytics: false, personalization: false }, 'Non-essential cookies rejected');
+    });
+
+    document.getElementById('cookieCustomizeBtn')?.addEventListener('click', () => {
+      prefsPanel?.classList.toggle('is-open');
+    });
+
+    document.getElementById('cookieSavePrefsBtn')?.addEventListener('click', () => {
+      const a = Boolean(optAnalytics?.checked);
+      const p = Boolean(optPersonal?.checked);
+      saveConsent({ status: 'custom', necessary: true, analytics: a, personalization: p }, 'Custom cookie preferences saved');
+    });
+
+    document.getElementById('footerCookieBtn')?.addEventListener('click', () => {
+      openBanner();
+      prefsPanel?.classList.add('is-open');
+    });
+
+    // Show immediately on initial load if no choice recorded yet
+    if (!readConsent()) {
+      setTimeout(openBanner, 350);
+    }
+  }
+
+  /* ==========================================================================
      COOLER EDITORIAL SCROLL CHOREOGRAPHY (GSAP SCROLLTRIGGER + LENIS)
      ========================================================================== */
   function initEditorialScrollMotion() {
@@ -1006,6 +1071,7 @@
     syncHeaderAndDrawers();
     renderOrdersDrawer();
     initInteractions();
+    initCookieConsent();
     initMagneticButtons();
     initEditorialScrollMotion();
 

@@ -148,17 +148,17 @@ function createCircularDustTexture() {
 function createSubtleStudioEnv(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b1c30);
+  envScene.background = new THREE.Color(0xfbf3e6);
 
-  const softWarm = new THREE.MeshBasicMaterial({ color: 0xf7f1e8 });
-  const softCool = new THREE.MeshBasicMaterial({ color: 0xb9cce2 });
+  const softWarm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const softBounce = new THREE.MeshBasicMaterial({ color: 0xfae7cf });
 
-  const b1 = new THREE.Mesh(new THREE.PlaneGeometry(7, 10), softWarm);
+  const b1 = new THREE.Mesh(new THREE.PlaneGeometry(8, 10), softWarm);
   b1.position.set(6, 5, 6);
   b1.lookAt(0, 0, 0);
   envScene.add(b1);
 
-  const b2 = new THREE.Mesh(new THREE.PlaneGeometry(7, 8), softCool);
+  const b2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), softBounce);
   b2.position.set(-7, 2, 4);
   b2.lookAt(0, 0, 0);
   envScene.add(b2);
@@ -262,20 +262,38 @@ function initHero3D() {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
   camera.position.set(0, 0.04, 5.1);
 
-  // Clean Photographic Softbox Studio Lighting (NO neon red/green/cyan point lights)
-  scene.add(new THREE.AmbientLight(0xfbf5ec, 1.05));
+  // Bright Daylight Commercial Food Studio Lighting + Soft Grounding Contact Shadow
+  scene.add(new THREE.AmbientLight(0xfffaf2, 1.18));
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.45);
-  keyLight.position.set(3.2, 4.4, 5.2);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
+  keyLight.position.set(3.2, 4.6, 5.2);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xcbdcf0, 0.72);
-  fillLight.position.set(-4.0, 1.6, 3.2);
+  const fillLight = new THREE.DirectionalLight(0xfff0d8, 0.82);
+  fillLight.position.set(-4.0, 1.8, 3.6);
   scene.add(fillLight);
 
-  const backRim = new THREE.DirectionalLight(0xf4e3cf, 0.55);
+  const backRim = new THREE.DirectionalLight(0xffe6c7, 0.55);
   backRim.position.set(0.8, 2.4, -4.5);
   scene.add(backRim);
+
+  // Crisp soft studio contact shadow ellipse beneath pouch so it grounds on sunlit ivory
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = 256;
+  shadowCanvas.height = 128;
+  const sctx = shadowCanvas.getContext('2d');
+  const sg = sctx.createRadialGradient(128, 64, 12, 128, 64, 118);
+  sg.addColorStop(0, 'rgba(72, 46, 24, 0.28)');
+  sg.addColorStop(0.55, 'rgba(72, 46, 24, 0.11)');
+  sg.addColorStop(1, 'rgba(72, 46, 24, 0)');
+  sctx.fillStyle = sg;
+  sctx.fillRect(0, 0, 256, 128);
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 0.72),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+  );
+  shadowPlane.position.set(0, -1.24, -0.1);
+  scene.add(shadowPlane);
 
   const texLoader = new THREE.TextureLoader();
   const roughMap = texLoader.load(`${ASSET_BASE}/textures/pouch_foil_roughness.png`);
@@ -299,13 +317,13 @@ function initHero3D() {
   heroGroup.add(pouchMesh);
   scene.add(heroGroup);
 
-  // Orbiting real studio-photographed snack cutouts at balanced editorial depth
+  // Orbiting real studio-photographed snack cutouts framing the pouch silhouette cleanly
   const orbitersGroup = new THREE.Group();
   const orbiterConfigs = [
-    { tex: sprites.chakli, size: 1.0, radius: 1.56, angle: 0.42, y: 0.62, zBias: 0.28, speed: 0.28 },
-    { tex: sprites.kodubale, size: 0.78, radius: 1.52, angle: 2.55, y: -0.58, zBias: 0.22, speed: 0.24 },
-    { tex: sprites.chilli, size: 0.76, radius: 1.64, angle: 4.35, y: 0.26, zBias: -0.26, speed: 0.22 },
-    { tex: sprites.chakli, size: 0.62, radius: 1.68, angle: 5.5, y: -0.78, zBias: -0.34, speed: 0.30 }
+    { tex: sprites.chakli, size: 0.92, radius: 1.88, angle: 0.36, y: 0.72, zBias: -0.22, speed: 0.22 },
+    { tex: sprites.kodubale, size: 0.74, radius: 1.78, angle: 2.65, y: -0.62, zBias: -0.18, speed: 0.20 },
+    { tex: sprites.chilli, size: 0.72, radius: 1.84, angle: 4.45, y: 0.24, zBias: -0.28, speed: 0.18 },
+    { tex: sprites.chakli, size: 0.58, radius: 1.82, angle: 5.55, y: -0.82, zBias: -0.34, speed: 0.24 }
   ];
 
   const orbiters = orbiterConfigs.map((cfg) => {
@@ -314,9 +332,6 @@ function initHero3D() {
     return { mesh, cfg };
   });
   scene.add(orbitersGroup);
-
-  const spiceDust = createNaturalSpiceDust(72);
-  scene.add(spiceDust);
 
   const fallback = document.getElementById('hero3dFallback');
   if (fallback) fallback.classList.add('is-hidden');
@@ -409,8 +424,6 @@ function initHero3D() {
       mesh.position.z = Math.sin(a) * 0.88 + cfg.zBias;
       mesh.lookAt(camera.position);
     });
-
-    spiceDust.rotation.y = t * 0.05 + scrollProgress * 0.55;
 
     renderer.render(scene, camera);
   }
