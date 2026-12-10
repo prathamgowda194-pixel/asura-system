@@ -262,38 +262,20 @@ function initHero3D() {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
   camera.position.set(0, 0.04, 5.1);
 
-  // Bright Daylight Commercial Food Studio Lighting + Soft Grounding Contact Shadow
-  scene.add(new THREE.AmbientLight(0xfffaf2, 1.18));
+  // Bright Crisp Studio Lighting against Royal Cobalt-Slate Hero (No muddy floor disc)
+  scene.add(new THREE.AmbientLight(0xfffaf2, 1.15));
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.48);
   keyLight.position.set(3.2, 4.6, 5.2);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xfff0d8, 0.82);
+  const fillLight = new THREE.DirectionalLight(0xd9ecff, 0.78);
   fillLight.position.set(-4.0, 1.8, 3.6);
   scene.add(fillLight);
 
-  const backRim = new THREE.DirectionalLight(0xffe6c7, 0.55);
+  const backRim = new THREE.DirectionalLight(0xffe7c8, 0.58);
   backRim.position.set(0.8, 2.4, -4.5);
   scene.add(backRim);
-
-  // Crisp soft studio contact shadow ellipse beneath pouch so it grounds on sunlit ivory
-  const shadowCanvas = document.createElement('canvas');
-  shadowCanvas.width = 256;
-  shadowCanvas.height = 128;
-  const sctx = shadowCanvas.getContext('2d');
-  const sg = sctx.createRadialGradient(128, 64, 12, 128, 64, 118);
-  sg.addColorStop(0, 'rgba(72, 46, 24, 0.28)');
-  sg.addColorStop(0.55, 'rgba(72, 46, 24, 0.11)');
-  sg.addColorStop(1, 'rgba(72, 46, 24, 0)');
-  sctx.fillStyle = sg;
-  sctx.fillRect(0, 0, 256, 128);
-  const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 0.72),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
-  );
-  shadowPlane.position.set(0, -1.24, -0.1);
-  scene.add(shadowPlane);
 
   const texLoader = new THREE.TextureLoader();
   const roughMap = texLoader.load(`${ASSET_BASE}/textures/pouch_foil_roughness.png`);
