@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Swalpa Snacks · Express Delivery</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C91622'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23F4C400' stroke-width='5' stroke-dasharray='76 14'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/projects/swalpa-crunch/styles.css" />
+</head>
+<body class="sw-flow-body">
+
+  <header class="sw-flow-header">
+    <div class="sw-container sw-flow-header-inner">
+      <a href="/projects/swalpa-crunch/index.html" class="sw-logo-badge">
+        <span class="sw-logo-seal" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4.5C7.86 4.5 4.5 7.86 4.5 12C4.5 16.14 7.86 19.5 12 19.5C15.6 19.5 18.6 16.95 19.34 13.55C19.8 11.4 18.3 9 16 8.5C13.6 7.98 11.3 9.45 10.9 11.7" stroke="#FAF6EE" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="sw-logo-text" style="display:inline;">SWALPA</span>
+      </a>
+
+      <nav class="sw-breadcrumb" aria-label="Checkout Steps">
+        <a href="/projects/swalpa-crunch/index.html" class="sw-bc-step is-done">
+          <span class="sw-bc-dot">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          <span>Bag</span>
+        </a>
+        <span class="sw-bc-sep"></span>
+        <div class="sw-bc-step is-active"><span class="sw-bc-dot">2</span><span>Delivery</span></div>
+        <span class="sw-bc-sep"></span>
+        <a href="/projects/swalpa-crunch/payment.html" class="sw-bc-step"><span class="sw-bc-dot">3</span><span>Payment</span></a>
+      </nav>
+
+      <div class="sw-ssl-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>256-BIT ENCRYPTED</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="sw-container">
+    <!-- Empty Bag Guard -->
+    <div id="emptyCheckoutState" style="display:none;max-width:520px;margin:52px auto 80px;text-align:center;background:#FFFFFF;border-radius:22px;padding:38px 28px;border:1px solid var(--border);">
+      <img src="/projects/swalpa-crunch/assets/editorial/cart-kid.png" alt="Swalpa Mascot" style="width:136px;margin:0 auto 14px;" />
+      <h1 class="font-display" style="margin:0 0 8px;font-size:1.4rem;text-transform:uppercase;">Your bag is empty</h1>
+      <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 22px;">Pick fresh small-batch Karnataka snacks or jump straight in with our All 5 Full House Combo.</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button type="button" id="quickAddComboBtn" class="sw-btn-crimson">Add All 5 Combo &middot; ₹644</button>
+        <a href="/projects/swalpa-crunch/index.html" class="sw-btn-outline-dark">Back to Store</a>
+      </div>
+    </div>
+
+    <form id="checkoutPageForm" class="sw-flow-layout" novalidate>
+      <div>
+        <div class="sw-panel">
+          <div class="sw-panel-title">
+            <span>Delivery Details</span>
+            <span class="font-mono" style="font-size:0.72rem;color:var(--ink-muted);">STEP 2 OF 3</span>
+          </div>
+
+          <div class="font-mono" style="font-size:0.68rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">One-Tap Bengaluru Express Fill</div>
+          <div class="sw-preset-grid" id="addressPresets">
+            <button type="button" class="sw-preset-btn" data-preset="indiranagar">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:0.84rem;color:var(--ink);">Home &middot; Indiranagar</strong>
+                <span class="font-mono" style="font-size:0.7rem;color:var(--forest);font-weight:700;">560038</span>
+              </div>
+              <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:3px;">100 Feet Road, HAL 2nd Stage, Bengaluru</div>
+            </button>
+            <button type="button" class="sw-preset-btn" data-preset="koramangala">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:0.84rem;color:var(--ink);">Office &middot; Koramangala</strong>
+                <span class="font-mono" style="font-size:0.7rem;color:var(--forest);font-weight:700;">560034</span>
+              </div>
+              <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:3px;">4th Block, 80 Feet Road, Bengaluru</div>
+            </button>
+          </div>
+
+          <div class="sw-form-grid">
+            <div class="sw-field">
+              <label for="chkName">Full Name *</label>
+              <input type="text" id="chkName" placeholder="Pratham Gowda" required />
+            </div>
+            <div class="sw-field">
+              <label for="chkPhone">Mobile Number (+91) *</label>
+              <input type="tel" id="chkPhone" placeholder="9845022819" required />
+            </div>
+            <div class="sw-field is-full">
+              <label for="chkEmail">Email (for Tax Invoice) *</label>
+              <input type="email" id="chkEmail" placeholder="you@example.com" required />
+            </div>
+            <div class="sw-field is-full">
+              <label for="chkAddress">Street Address &amp; Locality *</label>
+              <input type="text" id="chkAddress" placeholder="#42, 100 Feet Road, HAL 2nd Stage, Indiranagar" required />
+            </div>
+            <div class="sw-field">
+              <label for="chkPin">6-Digit PIN Code *</label>
+              <input type="text" id="chkPin" maxlength="6" inputmode="numeric" placeholder="560038" required />
+              <span id="pinHint" style="font-size:0.72rem;color:var(--forest);font-weight:600;min-height:16px;"></span>
+            </div>
+            <div class="sw-field">
+              <label for="chkCity">City *</label>
+              <input type="text" id="chkCity" placeholder="Bengaluru" required />
+            </div>
+            <div class="sw-field">
+              <label for="chkState">State</label>
+              <select id="chkState">
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Delhi NCR">Delhi NCR</option>
+                <option value="Other State">Other State</option>
+              </select>
+            </div>
+            <div class="sw-field">
+              <label for="chkLandmark">Landmark (Optional)</label>
+              <input type="text" id="chkLandmark" placeholder="Near Metro Station" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-panel">
+          <h2 class="sw-panel-title">Delivery &amp; Gifting</h2>
+          <div style="display:grid;gap:10px;">
+            <label class="sw-radio-card is-selected" id="delCardStandard">
+              <div style="display:flex;gap:11px;align-items:center;">
+                <input type="radio" name="deliverySpeed" value="standard" checked style="accent-color:var(--crimson);" />
+                <div>
+                  <strong style="font-size:0.88rem;color:var(--ink);">Standard Karnataka Fresh Delivery (2–4 Days)</strong>
+                  <div style="font-size:0.76rem;color:var(--ink-muted);">Free on orders ₹299+ &middot; ₹29 below ₹299</div>
+                </div>
+              </div>
+              <strong id="stdShipPriceLabel" class="font-mono" style="color:var(--forest);font-size:0.86rem;">FREE</strong>
+            </label>
+
+            <label class="sw-radio-card" id="delCardExpress">
+              <div style="display:flex;gap:11px;align-items:center;">
+                <input type="radio" name="deliverySpeed" value="express" style="accent-color:var(--crimson);" />
+                <div>
+                  <strong style="font-size:0.88rem;color:var(--ink);">Bengaluru Same-Day Fresh Batch</strong>
+                  <div style="font-size:0.76rem;color:var(--ink-muted);">Direct courier straight from today’s kitchen batch</div>
+                </div>
+              </div>
+              <strong class="font-mono" style="color:var(--ink);font-size:0.86rem;">₹49</strong>
+            </label>
+
+            <label class="sw-radio-card" id="giftToteCard">
+              <div style="display:flex;gap:11px;align-items:center;">
+                <input type="checkbox" id="chkGiftTote" style="width:16px;height:16px;accent-color:var(--crimson);" />
+                <div>
+                  <strong style="font-size:0.88rem;color:var(--ink);">Add Natural Jute Gift Tote + Card</strong>
+                  <div style="font-size:0.76rem;color:var(--ink-muted);">Reusable jute tote packed with a printed greeting card</div>
+                </div>
+              </div>
+              <strong class="font-mono" style="color:var(--crimson);font-size:0.86rem;">+₹75</strong>
+            </label>
+
+            <div id="giftNoteWrap" class="sw-field" style="display:none;margin-top:4px;">
+              <label for="chkGiftNote">Personal Note on Card</label>
+              <textarea id="chkGiftNote" rows="2" placeholder="Enjoy this fresh Bengaluru crunch box with filter coffee!"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="chkFormError" style="margin-top:10px;color:var(--crimson);font-size:0.84rem;font-weight:700;min-height:20px;"></div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;">
+          <a href="/projects/swalpa-crunch/index.html" class="sw-btn-outline-dark">Back to Store</a>
+          <button type="submit" id="continueToPayBtn" class="sw-btn-crimson" style="padding:15px 30px;">
+            <span>Continue to Payment</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
+      </div>
+
+      <aside class="sw-panel" style="position:sticky;top:82px;">
+        <h2 class="sw-panel-title">
+          <span>Order Summary</span>
+          <span id="sumItemCount" class="font-mono" style="font-size:0.76rem;color:var(--ink-muted);">0 items</span>
+        </h2>
+
+        <div id="chkSummaryItems" style="display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto;margin-bottom:16px;"></div>
+
+        <div id="chkUpsellWrap" style="margin-bottom:14px;"></div>
+
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="chkPromoInput" placeholder="Promo code" style="flex:1;padding:9px 12px;border-radius:10px;border:1.5px solid var(--border-strong);font-size:0.82rem;text-transform:uppercase;" />
+            <button type="button" id="chkPromoApplyBtn" class="sw-btn-dark" style="padding:9px 15px;">Apply</button>
+          </div>
+          <div class="sw-promo-chips">
+            <button type="button" class="sw-promo-chip" data-quick-promo="SWALPA10">SWALPA10 (10% OFF)</button>
+            <button type="button" class="sw-promo-chip" data-quick-promo="BENGALURU15">BENGALURU15 (15% OFF)</button>
+            <button type="button" class="sw-promo-chip" data-quick-promo="FREESHIP">FREESHIP</button>
+          </div>
+          <div id="chkPromoStatus" style="font-size:0.74rem;color:var(--forest);font-weight:600;margin-top:6px;"></div>
+        </div>
+
+        <div class="sw-totals-list">
+          <div class="sw-totals-row"><span>Subtotal</span><strong id="sumSub" class="font-mono">₹0</strong></div>
+          <div class="sw-totals-row" id="sumDiscRow" style="display:none;color:var(--forest);"><span>Promo Discount</span><strong id="sumDisc" class="font-mono">-₹0</strong></div>
+          <div class="sw-totals-row" id="sumGiftRow" style="display:none;"><span>Natural Jute Tote</span><strong class="font-mono">₹75</strong></div>
+          <div class="sw-totals-row"><span>Delivery</span><strong id="sumShip" class="font-mono">FREE</strong></div>
+          <div class="sw-totals-row" style="font-size:0.75rem;color:var(--ink-muted);"><span>Incl. 5% Food GST</span><span id="sumGst" class="font-mono">₹0</span></div>
+          <div class="sw-totals-row is-grand"><span>Total Payable</span><strong id="sumTotal" class="font-mono" style="color:var(--crimson);">₹0</strong></div>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <div id="swToast" class="sw-toast" role="status" aria-live="polite">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F4C400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="swToastText"></span>
+  </div>
+
+  <script src="/projects/swalpa-crunch/data.js"></script>
+  <script defer src="/projects/swalpa-crunch/checkout.js"></script>
+</body>
+</html>
