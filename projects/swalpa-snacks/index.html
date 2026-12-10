@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swalpa Snacks — Small-Batch Karnataka Savouries · 3D Flagship Store</title>
+  <meta name="description" content="Freshly prepared small-batch Karnataka snacks from Bengaluru. Classic Chakli, Peri Peri Chakli, Kodubale, Nippattu & Butter Muruku with zero palm oil, zero preservatives, and 3D interactive shopping." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D92027'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23FFE492' stroke-width='5' stroke-dasharray='80 14'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3C/svg%3E" />
+
+  <!-- Distinctive Editorial Typography: Fraunces + Plus Jakarta Sans + IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/projects/swalpa-snacks/styles.css" />
+
+  <!-- Lenis Smooth Scroll & GSAP ScrollTrigger -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- Fast Brand Preloader Curtain -->
+  <div id="swpPreloader" class="swp-preloader" aria-hidden="true">
+    <div class="swp-preloader-crest">
+      <strong>SWALPA</strong>
+      <strong>SNACKS</strong>
+    </div>
+    <div class="swp-preloader-bar"><div id="swpPreloaderFill" class="swp-preloader-fill"></div></div>
+    <span class="font-mono" style="font-size:0.72rem;letter-spacing:0.18em;color:rgba(255,255,255,0.62);">BENGALURU · SMALL-BATCH 3D STORE</span>
+  </div>
+
+  <!-- ========================================================================
+       FLOATING EDITORIAL TOP NAVIGATION (Reference Image Structure)
+       ======================================================================== -->
+  <header id="swpHeader" class="swp-header">
+    <div class="swp-container swp-nav-inner">
+      <a href="#top" class="swp-brand" aria-label="Swalpa Snacks Home">
+        <span class="swp-brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4.5C7.86 4.5 4.5 7.86 4.5 12C4.5 16.14 7.86 19.5 12 19.5C15.6 19.5 18.6 16.95 19.34 13.55C19.8 11.4 18.3 9 16 8.5C13.6 7.98 11.3 9.45 10.9 11.7C10.6 13.4 12.05 14.8 13.65 14.4" stroke="#FFE492" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="swp-brand-text">
+          <span class="swp-brand-name">Swalpa Snacks<sup>™</sup></span>
+          <span class="swp-brand-sub">Bengaluru · Est. Craft</span>
+        </span>
+      </a>
+
+      <nav class="swp-nav-links" aria-label="Primary Navigation">
+        <a href="#top" class="swp-nav-link is-active">Home</a>
+        <a href="#collections" class="swp-nav-link">Collections</a>
+        <a href="#bestsellers" class="swp-nav-link">Shop</a>
+        <a href="#showcase3d" class="swp-nav-link">3D Tasting</a>
+        <a href="#story" class="swp-nav-link">Our Story</a>
+        <a href="/projects/swalpa-snacks/checkout.html" class="swp-nav-link">Checkout</a>
+      </nav>
+
+      <div class="swp-nav-actions">
+        <button type="button" id="headerSearchBtn" class="swp-icon-btn" aria-label="Search snacks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="headerOrdersBtn" class="swp-icon-btn" aria-label="Track orders">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <button type="button" id="headerCartBtn" class="swp-icon-btn swp-cart-btn" aria-label="Open shopping cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+            <path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.5 7H6.2"></path>
+          </svg>
+          <span id="headerCartBadge" class="swp-cart-badge">0</span>
+        </button>
+
+        <button type="button" id="mobileMenuBtn" class="swp-icon-btn swp-mobile-menu-btn" aria-label="Open menu">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Instant Search Popover -->
+  <div id="searchPopover" class="swp-search-popover" role="dialog" aria-label="Search Swalpa Snacks">
+    <div class="swp-search-input-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#66707E" stroke-width="2">
+        <circle cx="11" cy="11" r="7.5"></circle>
+        <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+      </svg>
+      <input type="search" id="liveSearchInput" placeholder="Search Chakli, Kodubale, Nippattu, Peri Peri, Tote..." autocomplete="off" />
+    </div>
+    <div id="liveSearchResults" class="swp-search-results"></div>
+  </div>
+
+  <main id="top">
+
+    <!-- ======================================================================
+         SECTION 1 — 3D SCROLL-ANIMATED HERO (EXACT REFERENCE ARCHITECTURE)
+         ====================================================================== -->
+    <section id="heroSection" class="swp-hero">
+      <div class="swp-hero-drape" aria-hidden="true"></div>
+
+      <div class="swp-container swp-hero-grid">
+        <!-- Left Editorial Typography Column -->
+        <div class="swp-hero-copy">
+          <div class="swp-eyebrow">
+            <span class="swp-eyebrow-dot"></span>
+            <span>SMALL-BATCH KARNATAKA SNACKS · BENGALURU</span>
+          </div>
+
+          <h1 class="swp-hero-title">
+            Bold Crunch<br />
+            From <em>Karnataka</em>
+          </h1>
+
+          <p class="swp-hero-desc">
+            Hand-spun Chakli, spiced Kodubale, peanut-studded Nippattu &amp; melt-in-mouth Butter Muruku — fried fresh in small Bengaluru batches with zero palm oil and zero preservatives.
+          </p>
+
+          <div class="swp-hero-actions">
+            <a href="#bestsellers" class="swp-btn swp-btn-crimson magnetic-btn">
+              <span>Shop Snacks</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#collections" class="swp-btn swp-btn-glass magnetic-btn">
+              <span>Explore Collections</span>
+            </a>
+          </div>
+
+          <!-- 3-Column Trust Row Matching Reference Divider Pattern -->
+          <div class="swp-hero-trust">
+            <div class="swp-trust-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+              </svg>
+              <span>No Palm Oil</span>
+            </div>
+            <div class="swp-trust-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span>Zero Preservatives</span>
+            </div>
+            <div class="swp-trust-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15.5 14"></polyline>
+              </svg>
+              <span>15-Day Fresh Batch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D WebGL Sculpted Stand-Up Pouch Stage -->
+        <div class="swp-hero-stage">
+          <div class="swp-hero-canvas-wrap" id="hero3dWrap">
+            <div id="hero3dHalo" class="swp-hero-halo" aria-hidden="true"></div>
+            <canvas id="hero3dCanvas" aria-label="Interactive 3D Swalpa Snacks stand-up pouch"></canvas>
+
+            <!-- Instant Studio Image Fallback before WebGL frames mount -->
+            <div id="hero3dFallback" class="swp-hero-3d-fallback">
+              <img src="/projects/swalpa-snacks/assets/editorial/five-pack-hero.png" alt="Swalpa Snacks 5-pack collection" />
+            </div>
+
+            <div class="swp-hero-hud-top">
+              <span class="swp-hero-hud-dot"></span>
+              <span>DRAG TO SPIN 360° · SCROLL 3D</span>
+            </div>
+          </div>
+
+          <!-- Interactive 5-Flavor 3D Switcher Dock + Direct Fly-to-Cart Button -->
+          <div class="swp-hero-flavor-bar" id="heroFlavorBar" role="tablist" aria-label="Switch 3D snack flavour">
+            <button type="button" class="swp-flavor-pill is-active" data-hero-flavor="chakli">
+              <span class="swp-flavor-swatch" style="background:#D92027;"></span>Chakli
+            </button>
+            <button type="button" class="swp-flavor-pill" data-hero-flavor="periperi">
+              <span class="swp-flavor-swatch" style="background:#8B0F2B;"></span>Peri Peri
+            </button>
+            <button type="button" class="swp-flavor-pill" data-hero-flavor="kodubale">
+              <span class="swp-flavor-swatch" style="background:#0E7C35;"></span>Kodubale
+            </button>
+            <button type="button" class="swp-flavor-pill" data-hero-flavor="nippattu">
+              <span class="swp-flavor-swatch" style="background:#E3A700;"></span>Nippattu
+            </button>
+            <button type="button" class="swp-flavor-pill" data-hero-flavor="muruku">
+              <span class="swp-flavor-swatch" style="background:#D84A14;"></span>Muruku
+            </button>
+            <button type="button" class="swp-hero-quickadd" id="heroQuickAddBtn" title="Fly current 3D flavour into cart">
+              <span>+ Add ₹129</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sweeping Organic Cream Wave Divider Matching Reference Hero Bottom -->
+      <div class="swp-hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0,22 C240,98 480,10 790,62 C1060,108 1280,82 1440,34 L1440,120 L0,120 Z" fill="#FAF5ED"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2 — SHOP BY COLLECTION (EXACT 6-CARD CREAM BAND)
+         ====================================================================== -->
+    <section id="collections" class="swp-section-cream">
+      <div class="swp-container">
+        <p class="swp-sec-eyebrow">EXPLORE OUR RANGE</p>
+        <div class="swp-sec-header">
+          <h2 class="swp-sec-title">Shop by Collection</h2>
+          <a href="#catalog" class="swp-link-arrow">
+            <span>View All Collections</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div id="collectionsGrid" class="swp-collections-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3 — OUR BEST SELLERS ("MOST LOVED SNACKS" — REFERENCE 5-COL)
+         ====================================================================== -->
+    <section id="bestsellers" class="swp-bestsellers-section">
+      <div class="swp-container">
+        <div class="swp-bestsellers-grid" id="bestSellersGrid">
+          <div class="swp-bestsellers-intro">
+            <p class="swp-sec-eyebrow">OUR BEST SELLERS</p>
+            <h2 class="swp-sec-title">Most Loved<br />Snacks</h2>
+            <p>
+              The everyday Bengaluru favourites and filter-coffee companions, fried fresh in small batches and loved across Karnataka.
+            </p>
+            <a href="#catalog" class="swp-btn swp-btn-crimson magnetic-btn">
+              <span>Shop Best Sellers</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+          <!-- 4 Best Seller Stand-Up Pouch Cards Injected Dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4 — 3D SCROLL-ANIMATED 5-FLAVOR ORBIT SHOWCASE (THREE.JS)
+         ====================================================================== -->
+    <section id="showcase3d" class="swp-orbit-section">
+      <div class="swp-container">
+        <div class="swp-orbit-grid">
+          <!-- Left: 5-Pouch 3D WebGL Orbit Ring synced to scroll -->
+          <div class="swp-orbit-stage">
+            <canvas id="orbit3dCanvas" aria-label="3D rotating carousel of all 5 Swalpa Snacks pouches"></canvas>
+            <div class="swp-orbit-controls">
+              <button type="button" id="orbitPrevBtn" class="swp-orbit-arrow" aria-label="Previous 3D flavour">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span id="orbitCounter" class="swp-orbit-counter">01 / 05</span>
+              <button type="button" id="orbitNextBtn" class="swp-orbit-arrow" aria-label="Next 3D flavour">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Synchronized Tasting Telemetry Card -->
+          <div class="swp-orbit-card" id="orbitHudCard">
+            <div class="swp-orbit-kicker">
+              <span>3D SCROLL TASTING ROOM</span>
+              <span>·</span>
+              <span id="orbitKannada">ಚಕ್ಕುಲಿ</span>
+            </div>
+            <h2 id="orbitTitle" class="swp-orbit-title">Swalpa Chakli</h2>
+            <p id="orbitTagline" class="swp-orbit-tagline">“You came for one. Sure?”</p>
+            <p id="orbitDesc" class="swp-orbit-desc">
+              Classic Karnataka Chakli with the familiar savoury crunch you grew up with — made for filter coffee breaks, office drawers, and every "one more" moment.
+            </p>
+
+            <div class="swp-meters">
+              <div class="swp-meter-box">
+                <div class="swp-meter-label">
+                  <span>Spice Heat</span>
+                  <strong id="orbitHeatLabel" class="font-mono">2 / 5</strong>
+                </div>
+                <div class="swp-meter-track">
+                  <div id="orbitHeatFill" class="swp-meter-fill" style="width:40%;"></div>
+                </div>
+              </div>
+              <div class="swp-meter-box">
+                <div class="swp-meter-label">
+                  <span>Crunch Index</span>
+                  <strong id="orbitCrunchLabel" class="font-mono">98%</strong>
+                </div>
+                <div class="swp-meter-track">
+                  <div id="orbitCrunchFill" class="swp-meter-fill" style="width:98%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="orbitIngredients" class="swp-ingredient-pills"></div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+              <button type="button" id="orbitAddBtn" class="swp-btn swp-btn-crimson magnetic-btn">
+                <span>Fly to Cart · <strong id="orbitPrice" class="font-mono">₹129</strong></span>
+              </button>
+              <button type="button" id="orbitInspectBtn" class="swp-btn swp-btn-glass">
+                <span>Full Details &amp; Gallery</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5 — BUILD YOUR OWN 3-PACK BENGALURU MIX BOX
+         ====================================================================== -->
+    <section id="mixbox" class="swp-mix-band">
+      <div class="swp-container">
+        <div class="swp-mix-box">
+          <div>
+            <p class="swp-sec-eyebrow">CUSTOM SNACK STASH · SAVE ₹28</p>
+            <h2 class="swp-sec-title">Build Your Own 3-Pack Box</h2>
+            <p style="margin:10px 0 0;color:var(--ink-muted);font-size:0.93rem;max-width:52ch;">
+              Tap any three 120g pouches below — mix spicy Peri Peri with buttery Muruku or triple-stack classic Chakli. Unlocks <strong>Free Karnataka Delivery</strong> automatically!
+            </p>
+            <div id="mixPickerGrid" class="swp-mix-picker-grid"></div>
+          </div>
+
+          <div class="swp-mix-crate" id="mixCrateBox">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);font-family:var(--font-mono);">YOUR 3-PACK TASTING BOX</div>
+                <div id="mixCrateStatus" style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:2px;">Pick 3 pouches</div>
+              </div>
+              <button type="button" id="mixResetBtn" style="background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:0.74rem;padding:6px 12px;border-radius:99px;cursor:pointer;">Clear</button>
+            </div>
+
+            <div id="mixSlots" class="swp-mix-slots"></div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <span class="font-mono" style="font-size:1.35rem;font-weight:700;color:#fff;">₹369</span>
+                <span class="font-mono" style="font-size:0.82rem;color:rgba(255,255,255,0.5);text-decoration:line-through;margin-left:6px;">₹397</span>
+                <div style="font-size:0.72rem;color:#86EFAC;font-weight:600;">Free Delivery Included</div>
+              </div>
+              <button type="button" id="mixAddCartBtn" class="swp-btn swp-btn-crimson" disabled style="opacity:0.5;cursor:not-allowed;">
+                <span>Add Mix Box</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6 — FULL INTERACTIVE CATALOG (ALL 8 AUTHENTIC SKUS)
+         ====================================================================== -->
+    <section id="catalog" class="swp-catalog-section">
+      <div class="swp-container">
+        <p class="swp-sec-eyebrow">COMPLETE SWALPA PANTRY</p>
+        <div class="swp-sec-header">
+          <h2 class="swp-sec-title">Fresh Batch Catalogue</h2>
+          <span class="font-mono" style="font-size:0.8rem;color:var(--ink-muted);">Free Karnataka delivery on ₹299+</span>
+        </div>
+
+        <div class="swp-filter-bar">
+          <div class="swp-filter-tabs" id="catalogFilterTabs" role="tablist">
+            <button type="button" class="swp-filter-tab is-active" data-cat="all">All Snacks (8)</button>
+            <button type="button" class="swp-filter-tab" data-cat="chakli">Chakli &amp; Muruku</button>
+            <button type="button" class="swp-filter-tab" data-cat="crisps">Kodubale &amp; Nippattu</button>
+            <button type="button" class="swp-filter-tab" data-cat="combos">Combos &amp; Gift Totes</button>
+            <button type="button" class="swp-filter-tab" data-cat="merch">Bengaluru Merch</button>
+          </div>
+          <select id="catalogSortSelect" class="swp-sort-select" aria-label="Sort products">
+            <option value="featured">Sort: Most Popular</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+
+        <div id="catalogGrid" class="swp-catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7 — OUR STORY: DARK SLATE CRAFT BAND (EXACT REFERENCE LAYOUT)
+         ====================================================================== -->
+    <section id="story" class="swp-story-section">
+      <div class="swp-story-grid">
+        <div class="swp-story-media">
+          <img src="/projects/swalpa-snacks/assets/editorial/story-craft.jpg" alt="Hand-pressing golden Karnataka Chakli into hot kadhai in Bengaluru kitchen" loading="lazy" />
+        </div>
+
+        <div class="swp-story-content">
+          <!-- Crimson Curry Leaf Botanical Accent Matching Reference Right Corner -->
+          <svg class="swp-story-leaf-accent" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+            <path d="M180 20 C120 45 80 110 70 190 C130 175 190 120 215 45 Z" fill="#D92027"/>
+            <path d="M210 110 C155 125 125 165 118 220 C168 212 215 178 232 128 Z" fill="#A6151C"/>
+            <path d="M196 34 C148 82 112 135 76 184" stroke="#10151C" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+
+          <p class="swp-sec-eyebrow" style="color:rgba(255,255,255,0.68);">OUR STORY · BENGALURU</p>
+          <h2 class="swp-story-title">
+            A Passion for<br />
+            <span>Authentic Crunch</span>
+          </h2>
+          <p class="swp-story-copy">
+            Born in Bengaluru’s kitchen traditions, Swalpa Snacks brings back the honest taste of freshly fried Karnataka savouries. We hand-press Chakli, roll spiced Kodubale, and flatten peanut-studded Nippattu in small daily batches — never touching palm oil, preservatives, or artificial colours.
+          </p>
+
+          <div class="swp-story-pillars">
+            <div class="swp-story-pillar">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0353C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Made in Bengaluru</span>
+            </div>
+            <div class="swp-story-pillar">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0353C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"></circle>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+              </svg>
+              <span>Zero Palm Oil</span>
+            </div>
+            <div class="swp-story-pillar">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0353C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>15-Day Fresh Pack</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 8 — TESTIMONIALS ("TRUSTED BY HOME COOKS & SNACKERS")
+         ====================================================================== -->
+    <section id="reviews" class="swp-reviews-section">
+      <div class="swp-container swp-reviews-layout">
+        <div class="swp-reviews-heading-wrap">
+          <p class="swp-sec-eyebrow">WHAT OUR CUSTOMERS SAY</p>
+          <h2 class="swp-sec-title">Trusted by<br />Bengaluru<br />Snack Lovers</h2>
+          <svg class="swp-brush-svg" viewBox="0 0 160 18" fill="none" aria-hidden="true">
+            <path d="M3 13 C46 5 112 4 156 10" stroke="#D92027" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M24 16 C64 11 102 10 138 14" stroke="#F2B705" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+
+        <div id="reviewsGrid" class="swp-reviews-cards"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 9 — CRIMSON COMMUNITY & EXCLUSIVE OFFERS STRIP
+         ====================================================================== -->
+    <section id="newsletter" class="swp-newsletter-section">
+      <div class="swp-container swp-newsletter-grid">
+        <div>
+          <h2 class="swp-newsletter-title">Get Fresh Batch Drops<br />&amp; Exclusive Offers</h2>
+        </div>
+
+        <div class="swp-newsletter-form-wrap">
+          <p>Join our Bengaluru crunch club for first-batch alerts, chai pairings, and instant <strong>10% OFF (SWALPA10)</strong>.</p>
+          <form id="newsletterForm" class="swp-pill-form">
+            <input type="email" id="newsletterEmail" placeholder="Enter your email address" required />
+            <button type="submit">Subscribe →</button>
+          </form>
+        </div>
+
+        <div class="swp-newsletter-visual">
+          <img src="/projects/swalpa-snacks/assets/editorial/five-pack-hero.png" alt="All five Swalpa Snacks standee pouches" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       DEEP CHARCOAL 5-COLUMN FOOTER (EXACT REFERENCE ARCHITECTURE)
+       ======================================================================== -->
+  <footer class="swp-footer">
+    <div class="swp-container">
+      <div class="swp-footer-grid">
+        <div>
+          <a href="#top" class="swp-brand" style="margin-bottom:14px;">
+            <span class="swp-brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4.5C7.86 4.5 4.5 7.86 4.5 12C4.5 16.14 7.86 19.5 12 19.5C15.6 19.5 18.6 16.95 19.34 13.55C19.8 11.4 18.3 9 16 8.5C13.6 7.98 11.3 9.45 10.9 11.7" stroke="#FFE492" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="swp-brand-text">
+              <span class="swp-brand-name">Swalpa Snacks<sup>™</sup></span>
+              <span class="swp-brand-sub">Pure Crunch. Bengaluru Soul.</span>
+            </span>
+          </a>
+          <p style="font-size:0.84rem;line-height:1.65;color:rgba(255,255,255,0.62);max-width:30ch;margin:10px 0 0;">
+            Small-batch Karnataka savouries made fresh in Bengaluru without palm oil, preservatives, or artificial colours.
+          </p>
+        </div>
+
+        <div>
+          <h4>Shop</h4>
+          <ul class="swp-footer-links">
+            <li><a href="#catalog" data-jump-cat="all">All Snacks</a></li>
+            <li><a href="#bestsellers">Best Sellers</a></li>
+            <li><a href="#catalog" data-jump-cat="chakli">Chakli &amp; Muruku</a></li>
+            <li><a href="#catalog" data-jump-cat="combos">Combos &amp; Gift Totes</a></li>
+            <li><a href="#mixbox">Build Your 3-Pack Box</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Company</h4>
+          <ul class="swp-footer-links">
+            <li><a href="#story">Our Story</a></li>
+            <li><a href="#showcase3d">3D Tasting Room</a></li>
+            <li><a href="#reviews">Customer Reviews</a></li>
+            <li><a href="#newsletter">Bengaluru Club</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Help &amp; Orders</h4>
+          <ul class="swp-footer-links">
+            <li><a href="/projects/swalpa-snacks/checkout.html">Checkout Page</a></li>
+            <li><a href="/projects/swalpa-snacks/payment.html">Secure Payment Page</a></li>
+            <li><button type="button" id="footerTrackBtn">Track My Orders</button></li>
+            <li><button type="button" id="footerCartBtn">View Shopping Cart</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Stay in the Loop</h4>
+          <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);margin:0;">Fresh Karnataka batch alerts &amp; member deals.</p>
+          <form id="footerMiniForm" class="swp-footer-mini-form">
+            <input type="email" id="footerMiniEmail" placeholder="Your email" required />
+            <button type="submit" aria-label="Subscribe">→</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="swp-footer-wordmark" aria-hidden="true">SWALPA SNACKS</div>
+
+      <div class="swp-footer-bottom">
+        <div>© 2026 Swalpa Snacks · Bengaluru, Karnataka. Crafted on Asura 3D Commerce.</div>
+        <div class="swp-footer-badges">
+          <span>✦ Zero Palm Oil</span>
+          <span>✦ 2–4 Day Karnataka Delivery</span>
+          <span>✦ 100% Secure UPI &amp; Card Pay</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       BACKDROP & OVERLAYS (CART DRAWER, ORDERS DRAWER, MOBILE NAV, PDP MODAL)
+       ======================================================================== -->
+  <div id="swpBackdrop" class="swp-backdrop"></div>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <aside id="cartDrawer" class="swp-drawer" aria-hidden="true" aria-label="Shopping Cart">
+    <div class="swp-drawer-head">
+      <div>
+        <h3>Your Snack Cart</h3>
+        <span id="cartDrawerSubtitle" style="font-size:0.78rem;color:var(--ink-muted);">0 items</span>
+      </div>
+      <button type="button" class="swp-close-btn" data-close-overlays aria-label="Close cart">&times;</button>
+    </div>
+
+    <div class="swp-ship-progress">
+      <div id="cartShipText">Add ₹299 more for FREE Karnataka delivery</div>
+      <div class="swp-ship-bar"><div id="cartShipFill" class="swp-ship-fill" style="width:0%;"></div></div>
+    </div>
+
+    <div id="cartDrawerItems" class="swp-drawer-body"></div>
+
+    <div class="swp-drawer-foot">
+      <!-- Promo Input -->
+      <form id="drawerPromoForm" style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" id="drawerPromoInput" placeholder="Promo code (try SWALPA10)" style="flex:1;padding:9px 12px;border-radius:10px;border:1.5px solid rgba(22,28,36,0.14);font-size:0.82rem;text-transform:uppercase;" />
+        <button type="submit" class="swp-btn swp-btn-dark" style="padding:9px 16px;font-size:0.8rem;">Apply</button>
+      </form>
+      <div id="drawerPromoMsg" style="font-size:0.76rem;margin:-6px 0 10px;color:var(--emerald);font-weight:600;display:none;"></div>
+
+      <div class="swp-totals-list">
+        <div class="swp-totals-row"><span>Subtotal</span><strong id="drawerSub" class="font-mono">₹0</strong></div>
+        <div class="swp-totals-row" id="drawerDiscRow" style="display:none;color:var(--emerald);"><span>Promo Discount</span><strong id="drawerDisc" class="font-mono">-₹0</strong></div>
+        <div class="swp-totals-row"><span>Karnataka Delivery</span><strong id="drawerShip" class="font-mono">₹0</strong></div>
+        <div class="swp-totals-row is-grand"><span>Estimated Total</span><strong id="drawerTotal" class="font-mono">₹0</strong></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+        <a href="/projects/swalpa-snacks/checkout.html" id="proceedCheckoutLink" class="swp-btn swp-btn-crimson" style="width:100%;">
+          <span>Proceed to Checkout →</span>
+        </a>
+        <button type="button" class="swp-btn swp-btn-outline-dark" data-close-overlays style="width:100%;padding:10px 18px;font-size:0.82rem;">Continue Shopping</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-Over My Orders & Live Batch Tracker Drawer -->
+  <aside id="ordersDrawer" class="swp-drawer" aria-hidden="true" aria-label="My Orders">
+    <div class="swp-drawer-head">
+      <div>
+        <h3>My Swalpa Orders</h3>
+        <span style="font-size:0.78rem;color:var(--ink-muted);">Live Bengaluru batch status</span>
+      </div>
+      <button type="button" class="swp-close-btn" data-close-overlays aria-label="Close orders">&times;</button>
+    </div>
+    <div id="ordersDrawerBody" class="swp-drawer-body"></div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside id="mobileNavDrawer" class="swp-drawer" aria-hidden="true" aria-label="Mobile Navigation" style="width:min(320px,86vw);">
+    <div class="swp-drawer-head">
+      <h3>Swalpa Menu</h3>
+      <button type="button" class="swp-close-btn" data-close-overlays aria-label="Close menu">&times;</button>
+    </div>
+    <div class="swp-drawer-body" style="gap:8px;">
+      <a href="#top" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">Home</a>
+      <a href="#collections" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">Shop by Collection</a>
+      <a href="#bestsellers" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">Most Loved Snacks</a>
+      <a href="#showcase3d" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">3D Tasting Room</a>
+      <a href="#mixbox" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">Build 3-Pack Mix Box</a>
+      <a href="#story" class="swp-btn swp-btn-outline-dark" data-close-overlays style="justify-content:flex-start;">Our Bengaluru Story</a>
+      <a href="/projects/swalpa-snacks/checkout.html" class="swp-btn swp-btn-crimson" style="margin-top:8px;">Go to Checkout →</a>
+    </div>
+  </aside>
+
+  <!-- Multi-Angle Product Detail Modal -->
+  <div id="pdpModal" class="swp-modal" role="dialog" aria-hidden="true" aria-label="Product Quick View">
+    <button type="button" class="swp-close-btn" data-close-overlays aria-label="Close product details" style="position:absolute;top:16px;right:16px;z-index:10;">&times;</button>
+    <div id="pdpModalContent"></div>
+  </div>
+
+  <!-- Live Toast Feedback -->
+  <div id="swpToast" class="swp-toast" role="status" aria-live="polite"></div>
+
+  <script src="/projects/swalpa-snacks/data.js"></script>
+  <script type="module" src="/projects/swalpa-snacks/scene3d.js"></script>
+  <script defer src="/projects/swalpa-snacks/app.js"></script>
+</body>
+</html>
