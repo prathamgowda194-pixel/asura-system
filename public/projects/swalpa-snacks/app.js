@@ -1,62 +1,51 @@
 /**
  * ============================================================================
- * SWALPA SNACKS — INTERACTIVE STOREFRONT & FLYING ADD-TO-CART ENGINE
+ * SWALPA SNACKS — UNSLOP INTERACTIVE ENGINE & EDITORIAL SCROLL CHOREOGRAPHY
  * ============================================================================
- * - 3D Parabolic Bezier Flying Add-to-Cart with Golden Sparkle Burst & Spring Catch
- * - Morphing Add-to-Cart / Inline Quantity Stepper synced live with Cart Drawer
- * - 6 Collection 3D-Tilt Glare Cards & 4 Best-Seller Stand-Up Pouch Showcase
- * - 3D Scroll-Animated Hero + 5-Flavor 3D Orbit Carousel sync via Lenis & GSAP
- * - Custom 3-Pack Bengaluru Mix Box Builder with Flying Pouches
- * - Multi-Angle Product Detail Modal, Live Search & Order History Drawer
+ * - Zero unicode emojis (100% crisp stroke SVGs)
+ * - Uniform-baseline stand-up pouch cards with parabolic flying add-to-cart
+ * - Multi-plane 3D Z-depth Tasting Room synced to scroll & pointer perspective
+ * - Masked split-line hero reveal, clip-path collection wipes & SVG brush draw
  */
 
 (function () {
   const { PRODUCTS, COLLECTIONS, REVIEWS, ASSET_BASE, Store } = window.SWALPA_DATA;
 
+  const SHORT_NAMES = {
+    chakli: 'Swalpa Chakli',
+    nippattu: 'Swalpa Nippattu',
+    periperi: 'Peri Peri Chakli',
+    kodubale: 'Swalpa Kodubale',
+    muruku: 'Butter Muruku',
+    'combo-all5': 'All 5 Snacks Combo',
+    'combo-3chakli': '3-Type Chakli Combo',
+    stickers: 'Bengaluru Stickers'
+  };
+
+  const TASTE_KEYS = ['chakli', 'periperi', 'kodubale', 'nippattu', 'muruku'];
   const selectedVariants = {};
   PRODUCTS.forEach((p) => { selectedVariants[p.id] = 0; });
 
   let activeCat = 'all';
   let activeSort = 'featured';
+  let activeTasteKey = 'chakli';
   let mixSelections = [];
-  let activeOrbitFlavorKey = 'chakli';
   let toastTimer = null;
-
-  /* ==========================================================================
-     SUBTLE WEB AUDIO CRUNCH-POP SYNTH (Zero External Files, Safe Fallback)
-     ========================================================================== */
-  function playPopChime() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.085);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.15);
-    } catch (_) {}
-  }
 
   function showToast(msg) {
     const el = document.getElementById('swpToast');
-    if (!el) return;
-    el.textContent = msg;
+    const txt = document.getElementById('swpToastText');
+    if (!el || !txt) return;
+    txt.textContent = msg;
     el.classList.add('is-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2900);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2600);
   }
 
   /* ==========================================================================
-     3D PARABOLIC BEZIER FLYING ADD-TO-CART SYSTEM
+     PARABOLIC FLYING ADD-TO-CART (CRISP PHYSICAL MOTION, ZERO NEON GLOW)
      ========================================================================== */
-  function flyToCart(sourceEl, imgSrc, accentColor = '#D92027') {
+  function flyToCart(sourceEl, imgSrc) {
     const cartBtn = document.getElementById('headerCartBtn');
     if (!cartBtn || !sourceEl) {
       triggerCartCatch();
@@ -66,14 +55,13 @@
     const sRect = sourceEl.getBoundingClientRect();
     const tRect = cartBtn.getBoundingClientRect();
 
-    const startX = sRect.left + sRect.width * 0.5 - 39;
-    const startY = sRect.top + sRect.height * 0.5 - 46;
-    const endX = tRect.left + tRect.width * 0.5 - 39;
-    const endY = tRect.top + tRect.height * 0.5 - 46;
+    const startX = sRect.left + sRect.width * 0.5 - 36;
+    const startY = sRect.top + sRect.height * 0.5 - 43;
+    const endX = tRect.left + tRect.width * 0.5 - 36;
+    const endY = tRect.top + tRect.height * 0.5 - 43;
 
-    // Parabolic high arc apex
-    const ctrlX = (startX + endX) * 0.5 + (startX < endX ? -60 : 60);
-    const ctrlY = Math.min(startY, endY) - Math.max(120, Math.min(240, Math.abs(startY - endY) * 0.45));
+    const ctrlX = (startX + endX) * 0.5 + (startX < endX ? -55 : 55);
+    const ctrlY = Math.min(startY, endY) - Math.max(110, Math.min(220, Math.abs(startY - endY) * 0.4));
 
     const fly = document.createElement('div');
     fly.className = 'swp-fly-projectile';
@@ -82,62 +70,30 @@
     fly.innerHTML = `<img src="${imgSrc}" alt="" />`;
     document.body.appendChild(fly);
 
-    // Launch 8 golden/crimson burst sparkles from origin
-    const sparkColors = [accentColor, '#F2B705', '#FFE492', '#FFFFFF'];
-    for (let i = 0; i < 8; i++) {
-      const sp = document.createElement('div');
-      sp.className = 'swp-fly-spark';
-      sp.style.background = sparkColors[i % sparkColors.length];
-      sp.style.left = `${sRect.left + sRect.width * 0.5}px`;
-      sp.style.top = `${sRect.top + sRect.height * 0.5}px`;
-      document.body.appendChild(sp);
-
-      const angle = (i / 8) * Math.PI * 2 + Math.random() * 0.35;
-      const dist = 34 + Math.random() * 44;
-      const spStart = performance.now();
-      const spDur = 420 + Math.random() * 140;
-      const animSpark = (now) => {
-        const p = Math.min(1, (now - spStart) / spDur);
-        const ease = 1 - Math.pow(1 - p, 3);
-        sp.style.transform = `translate3d(${Math.cos(angle) * dist * ease}px, ${Math.sin(angle) * dist * ease - 18 * ease}px, 0) scale(${1 - p})`;
-        sp.style.opacity = String(1 - p);
-        if (p < 1) requestAnimationFrame(animSpark);
-        else sp.remove();
-      };
-      requestAnimationFrame(animSpark);
-    }
-
-    // Quadratic Bezier 3D tumble animation into Cart Icon
-    const duration = 680;
+    const duration = 640;
     const t0 = performance.now();
 
     function step(now) {
       const raw = Math.min(1, (now - t0) / duration);
-      // Smooth ease-in-out cubic
       const t = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
       const inv = 1 - t;
 
       const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
       const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
-      const scale = raw < 0.25
-        ? 1 + (raw / 0.25) * 0.18
-        : 1.18 - ((raw - 0.25) / 0.75) * 0.94;
-      const rotZ = raw * 380 * (startX < endX ? 1 : -1);
-      const rotY = Math.sin(raw * Math.PI * 2) * 32;
+      const scale = raw < 0.25 ? 1 + (raw / 0.25) * 0.14 : 1.14 - ((raw - 0.25) / 0.75) * 0.9;
+      const rotZ = raw * 220 * (startX < endX ? 1 : -1);
 
       fly.style.left = `${x}px`;
       fly.style.top = `${y}px`;
-      fly.style.transform = `perspective(700px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale.toFixed(3)})`;
-      fly.style.opacity = raw > 0.85 ? String(1 - (raw - 0.85) / 0.15) : '1';
+      fly.style.transform = `perspective(700px) rotateZ(${rotZ}deg) scale(${scale.toFixed(3)})`;
+      fly.style.opacity = raw > 0.86 ? String(1 - (raw - 0.86) / 0.14) : '1';
 
-      if (raw < 1) {
-        requestAnimationFrame(step);
-      } else {
+      if (raw < 1) requestAnimationFrame(step);
+      else {
         fly.remove();
         triggerCartCatch();
       }
     }
-
     requestAnimationFrame(step);
   }
 
@@ -147,21 +103,19 @@
     cartBtn.classList.remove('is-catching');
     void cartBtn.offsetWidth;
     cartBtn.classList.add('is-catching');
-    playPopChime();
 
-    // Floating +1 pop above cart icon
     const rect = cartBtn.getBoundingClientRect();
     const pop = document.createElement('div');
     pop.className = 'swp-cart-plus-pop';
-    pop.textContent = '+1 CRUNCH';
+    pop.textContent = '+1';
     pop.style.left = `${rect.left + rect.width * 0.5}px`;
-    pop.style.top = `${rect.top - 4}px`;
+    pop.style.top = `${rect.top - 6}px`;
     document.body.appendChild(pop);
-    setTimeout(() => pop.remove(), 820);
+    setTimeout(() => pop.remove(), 740);
   }
 
   /* ==========================================================================
-     PRODUCT CARD RENDERER (REFERENCE STAND-UP POUCH + CRIMSON FLY BUTTON)
+     UNIFORM-BASELINE PRODUCT CARD RENDERER (EXACT REFERENCE ALIGNMENT)
      ========================================================================== */
   function buildProductCardHTML(p, contextPrefix) {
     const vIdx = selectedVariants[p.id] || 0;
@@ -169,6 +123,7 @@
     const key = `${p.id}__${vIdx}`;
     const cartItem = Store.getCart().find((c) => c.key === key);
     const qty = cartItem ? cartItem.qty : 0;
+    const shortName = SHORT_NAMES[p.id] || p.name;
 
     const actionBtn = qty > 0
       ? `<div class="swp-qty-stepper" data-stepper-key="${key}">
@@ -176,8 +131,8 @@
            <span>${qty}</span>
            <button type="button" data-qty-delta="1" data-prod-id="${p.id}" data-v-idx="${vIdx}" aria-label="Increase quantity">+</button>
          </div>`
-      : `<button type="button" class="swp-add-sq-btn" data-fly-add="${p.id}" data-v-idx="${vIdx}" aria-label="Add ${p.name} to cart">
-           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      : `<button type="button" class="swp-add-sq-btn" data-fly-add="${p.id}" data-v-idx="${vIdx}" aria-label="Add ${shortName} to cart">
+           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
              <circle cx="9" cy="20" r="1.4"></circle>
              <circle cx="18" cy="20" r="1.4"></circle>
              <path d="M2 3h3l2.2 10.5a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6.2"></path>
@@ -194,16 +149,14 @@
 
     return `
       <article class="swp-pouch-card tilt-card" data-card-prod="${p.id}" id="${contextPrefix}-${p.id}">
-        <div class="swp-pouch-stage" data-open-pdp="${p.id}">
-          <span class="swp-pouch-badge">${p.badge}</span>
-          <img class="swp-pouch-img" src="${p.img}" alt="${p.name}" loading="lazy" />
+        <div class="swp-pouch-stage" data-open-pdp="${p.id}" title="Click to inspect ${shortName}">
+          <img class="swp-pouch-img" src="${p.img}" alt="${shortName}" loading="lazy" />
           <div class="card-glare"></div>
-          <button type="button" class="swp-pouch-quickview" data-open-pdp="${p.id}">Quick View · ${p.gallery.length} Photos</button>
         </div>
         <div class="swp-pouch-meta">
           <div class="swp-pouch-name-row">
-            <h3 class="swp-pouch-name" data-open-pdp="${p.id}">${p.name}</h3>
-            <span class="swp-pouch-kannada">${p.kannada}</span>
+            <h3 class="swp-pouch-name" data-open-pdp="${p.id}">${shortName}</h3>
+            <span class="swp-pouch-weight">${v.grams ? v.grams + 'g' : p.weight}</span>
           </div>
           ${variantChips}
           <div class="swp-pouch-bottom">
@@ -213,7 +166,7 @@
                 ${v.mrp > v.price ? `<span class="swp-mrp">${Store.formatINR(v.mrp)}</span>` : ''}
               </div>
               <div class="swp-stars">
-                <span class="swp-stars-icons">★★★★★</span>
+                <span class="swp-stars-icons" aria-label="5 out of 5 stars">★★★★★</span>
                 <span>(${p.reviews.toLocaleString('en-IN')})</span>
               </div>
             </div>
@@ -228,11 +181,10 @@
     const grid = document.getElementById('collectionsGrid');
     if (!grid) return;
     grid.innerHTML = COLLECTIONS.map((c) => `
-      <button type="button" class="swp-col-card tilt-card" data-col-filter="${c.filter}" data-col-prod="${c.productId}">
+      <button type="button" class="swp-col-card tilt-card" data-col-filter="${c.filter}">
         <img src="${c.img}" alt="${c.title}" loading="lazy" />
-        <div class="swp-col-scrim">
+        <div class="swp-col-caption">
           <div class="swp-col-title">${c.title}</div>
-          <div class="swp-col-sub">${c.subtitle}</div>
         </div>
         <div class="card-glare"></div>
       </button>
@@ -240,10 +192,9 @@
 
     grid.querySelectorAll('.swp-col-card').forEach((card) => {
       card.addEventListener('click', () => {
-        const filter = card.dataset.colFilter;
-        activeCat = filter;
+        activeCat = card.dataset.colFilter;
         document.querySelectorAll('#catalogFilterTabs .swp-filter-tab').forEach((t) => {
-          t.classList.toggle('is-active', t.dataset.cat === filter);
+          t.classList.toggle('is-active', t.dataset.cat === activeCat);
         });
         renderCatalog();
         document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
@@ -283,8 +234,8 @@
         <div class="swp-review-top">
           <div class="swp-avatar-circle" style="background:${r.avatarBg};">${r.initials}</div>
           <div>
-            <div style="color:#EA9E00;font-size:0.86rem;letter-spacing:1px;">★★★★★</div>
-            <div style="font-size:0.72rem;color:var(--crimson);font-weight:700;">Verified · ${r.product}</div>
+            <div style="color:var(--gold);font-size:0.84rem;letter-spacing:1px;">★★★★★</div>
+            <div style="font-size:0.72rem;color:var(--ink-muted);font-weight:600;">${r.product}</div>
           </div>
         </div>
         <p class="swp-review-quote">“${r.quote}”</p>
@@ -295,7 +246,73 @@
   }
 
   /* ==========================================================================
-     CUSTOM 3-PACK MIX BOX BUILDER WITH FLYING ANIMATION
+     MULTI-PLANE 3D DEPTH TASTING STAGE
+     ========================================================================== */
+  function setTastingFlavor(key, animatePop = true) {
+    const p = Store.getProduct(key);
+    if (!p) return;
+    activeTasteKey = key;
+
+    document.querySelectorAll('#tastingFlavorTabs .swp-tasting-dot').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.taste === key);
+    });
+
+    const img = document.getElementById('tastingPouchImg');
+    if (img && img.getAttribute('src') !== p.img) {
+      img.src = p.img;
+      img.alt = p.name;
+      if (animatePop && window.gsap) {
+        window.gsap.fromTo(img, { rotateY: -18, scale: 0.93, opacity: 0.5 }, { rotateY: 0, scale: 1, opacity: 1, duration: 0.52, ease: 'power3.out' });
+      }
+    }
+
+    document.getElementById('tasteKannada').textContent = p.kannada;
+    document.getElementById('tasteTitle').textContent = p.name;
+    document.getElementById('tasteTagline').textContent = `“${p.tagline}”`;
+    document.getElementById('tasteDesc').textContent = p.description;
+    document.getElementById('tasteHeatLabel').textContent = `${p.heatLevel} / 5`;
+    document.getElementById('tasteHeatFill').style.width = `${p.heatLevel * 20}%`;
+    document.getElementById('tasteCrunchLabel').textContent = `${p.crunchIndex}%`;
+    document.getElementById('tasteCrunchFill').style.width = `${p.crunchIndex}%`;
+    document.getElementById('tastePrice').textContent = Store.formatINR(p.price);
+    document.getElementById('tasteIngredients').innerHTML = p.ingredients.map((i) => `<span class="swp-ingredient-pill">${i}</span>`).join('');
+  }
+
+  function initTastingDepthPhysics() {
+    const stage = document.getElementById('tastingDepthStage');
+    const rig = document.getElementById('tastingDepthRig');
+    if (!stage || !rig) return;
+
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      stage.addEventListener('mousemove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 16;
+        rig.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      });
+      stage.addEventListener('mouseleave', () => {
+        rig.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    document.querySelectorAll('#tastingFlavorTabs .swp-tasting-dot').forEach((btn) => {
+      btn.addEventListener('click', () => setTastingFlavor(btn.dataset.taste, true));
+    });
+
+    document.getElementById('tasteAddBtn')?.addEventListener('click', () => {
+      const p = Store.getProduct(activeTasteKey);
+      if (!p) return;
+      flyToCart(document.getElementById('tastingPouchImg'), p.img);
+      Store.addItem(p.id, 0, 1);
+      showToast(`${p.name} added to cart`);
+    });
+
+    document.getElementById('tasteInspectBtn')?.addEventListener('click', () => openPdpModal(activeTasteKey));
+    setTastingFlavor('chakli', false);
+  }
+
+  /* ==========================================================================
+     CUSTOM 3-PACK MIX BOX BUILDER
      ========================================================================== */
   function renderMixBuilder() {
     const picker = document.getElementById('mixPickerGrid');
@@ -304,7 +321,7 @@
     const addBtn = document.getElementById('mixAddCartBtn');
     if (!picker || !slotsEl) return;
 
-    const core5 = PRODUCTS.filter((p) => ['chakli', 'periperi', 'kodubale', 'nippattu', 'muruku'].includes(p.id));
+    const core5 = PRODUCTS.filter((p) => TASTE_KEYS.includes(p.id));
     if (!picker.dataset.built) {
       picker.innerHTML = core5.map((p) => `
         <button type="button" class="swp-mix-tile" data-mix-pick="${p.id}">
@@ -318,28 +335,21 @@
         const tile = e.target.closest('[data-mix-pick]');
         if (!tile) return;
         if (mixSelections.length >= 3) {
-          showToast('Your 3-Pack Box is full! Add it to cart or clear a slot.');
+          showToast('Your 3-Pack Box is full — add it to cart or remove a slot.');
           return;
         }
         const prod = Store.getProduct(tile.dataset.mixPick);
         if (!prod) return;
         mixSelections.push(prod);
-
-        // Mini flying pouch straight into target slot!
-        const targetSlotIdx = mixSelections.length - 1;
+        const idx = mixSelections.length - 1;
         renderMixBuilder();
-        const targetSlot = slotsEl.children[targetSlotIdx];
-        if (targetSlot) {
-          flyBetweenElements(tile, targetSlot, prod.img);
-        }
+        if (slotsEl.children[idx]) flyBetweenElements(tile, slotsEl.children[idx], prod.img);
       });
     }
 
     slotsEl.innerHTML = [0, 1, 2].map((idx) => {
       const p = mixSelections[idx];
-      if (!p) {
-        return `<div class="swp-mix-slot"><span style="font-size:0.72rem;color:rgba(255,255,255,0.45);font-family:var(--font-mono);">SLOT 0${idx + 1}</span></div>`;
-      }
+      if (!p) return `<div class="swp-mix-slot"><span class="font-mono" style="font-size:0.7rem;color:rgba(255,255,255,0.42);">SLOT 0${idx + 1}</span></div>`;
       return `
         <div class="swp-mix-slot is-filled">
           <img src="${p.img}" alt="${p.name}" />
@@ -349,13 +359,11 @@
     }).join('');
 
     const rem = 3 - mixSelections.length;
-    if (statusEl) {
-      statusEl.textContent = rem > 0 ? `Pick ${rem} more ${rem === 1 ? 'pouch' : 'pouches'}` : 'Ready to Crunch! (3 / 3)';
-    }
+    if (statusEl) statusEl.textContent = rem > 0 ? `Pick ${rem} more ${rem === 1 ? 'pouch' : 'pouches'}` : 'Box Ready (3 / 3)';
     if (addBtn) {
       const ready = mixSelections.length === 3;
       addBtn.disabled = !ready;
-      addBtn.style.opacity = ready ? '1' : '0.5';
+      addBtn.style.opacity = ready ? '1' : '0.45';
       addBtn.style.cursor = ready ? 'pointer' : 'not-allowed';
     }
   }
@@ -365,23 +373,20 @@
     const d = dstEl.getBoundingClientRect();
     const el = document.createElement('div');
     el.className = 'swp-fly-projectile';
-    el.style.width = '58px';
-    el.style.height = '70px';
-    el.style.left = `${s.left + s.width / 2 - 29}px`;
-    el.style.top = `${s.top + s.height / 2 - 35}px`;
+    el.style.width = '54px';
+    el.style.height = '64px';
+    el.style.left = `${s.left + s.width / 2 - 27}px`;
+    el.style.top = `${s.top + s.height / 2 - 32}px`;
     el.innerHTML = `<img src="${imgSrc}" alt="" />`;
     document.body.appendChild(el);
 
     const t0 = performance.now();
-    const dur = 420;
     const animate = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
+      const p = Math.min(1, (now - t0) / 400);
       const ease = 1 - Math.pow(1 - p, 3);
-      const cx = s.left + (d.left - s.left) * ease;
-      const cy = s.top + (d.top - s.top) * ease - Math.sin(p * Math.PI) * 65;
-      el.style.left = `${cx}px`;
-      el.style.top = `${cy}px`;
-      el.style.transform = `scale(${1 - p * 0.25}) rotate(${(1 - p) * -14}deg)`;
+      el.style.left = `${s.left + (d.left - s.left) * ease}px`;
+      el.style.top = `${s.top + (d.top - s.top) * ease - Math.sin(p * Math.PI) * 58}px`;
+      el.style.transform = `scale(${1 - p * 0.25})`;
       if (p < 1) requestAnimationFrame(animate);
       else el.remove();
     };
@@ -389,7 +394,7 @@
   }
 
   /* ==========================================================================
-     CART DRAWER & ORDER HISTORY RENDERERS
+     CART DRAWER & ORDER HISTORY (ZERO EMOJIS)
      ========================================================================== */
   function syncHeaderAndDrawers() {
     const cart = Store.getCart();
@@ -399,16 +404,14 @@
     if (badge) badge.textContent = String(totals.itemCount);
 
     const sub = document.getElementById('cartDrawerSubtitle');
-    if (sub) sub.textContent = `${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'} in your basket`;
+    if (sub) sub.textContent = `${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'}`;
 
     const shipText = document.getElementById('cartShipText');
     const shipFill = document.getElementById('cartShipFill');
     if (shipText) {
-      if (totals.itemCount > 0 && totals.shipping === 0) {
-        shipText.innerHTML = '🎉 <strong>FREE Karnataka Delivery unlocked!</strong> (2–4 days)';
-      } else {
-        shipText.innerHTML = `Add <strong>${Store.formatINR(totals.freeShipRemaining)}</strong> more for <strong>FREE Karnataka delivery</strong>`;
-      }
+      shipText.innerHTML = (totals.itemCount > 0 && totals.shipping === 0)
+        ? 'Complimentary Karnataka delivery unlocked (2–4 days)'
+        : `Add <strong>${Store.formatINR(totals.freeShipRemaining)}</strong> more for complimentary Karnataka delivery`;
     }
     if (shipFill) shipFill.style.width = `${totals.itemCount > 0 && totals.shipping === 0 ? 100 : totals.freeShipPct}%`;
 
@@ -417,15 +420,15 @@
       if (!cart.length) {
         itemsWrap.innerHTML = `
           <div style="text-align:center;padding:28px 10px;">
-            <img src="${ASSET_BASE}/editorial/cart-kid.png" alt="Swalpa Snacks Cart Mascot" style="width:146px;margin:0 auto 12px;" />
-            <h4 style="font-family:var(--font-display);font-size:1.25rem;margin:0 0 6px;">Your crunch cart is empty!</h4>
-            <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 18px;">Tap the red cart icon on any snack to watch it fly straight here.</p>
-            <button type="button" class="swp-btn swp-btn-crimson" id="emptyCartQuickFill">Add Best-Seller Chakli · ₹129</button>
+            <img src="${ASSET_BASE}/editorial/cart-kid.png" alt="Swalpa Snacks Cart Mascot" style="width:136px;margin:0 auto 12px;" />
+            <h4 style="font-family:var(--font-display);font-size:1.2rem;margin:0 0 6px;">Your snack cart is empty</h4>
+            <p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 18px;">Tap any red cart button to fly fresh Karnataka snacks straight here.</p>
+            <button type="button" class="swp-btn swp-btn-vermilion" id="emptyCartQuickFill">Add Swalpa Chakli · ₹129</button>
           </div>
         `;
         itemsWrap.querySelector('#emptyCartQuickFill')?.addEventListener('click', () => {
           Store.addItem('chakli', 0, 1);
-          showToast('Swalpa Chakli added to your cart!');
+          showToast('Swalpa Chakli added to cart');
         });
       } else {
         const hasSticker = cart.some((c) => c.id === 'stickers');
@@ -435,41 +438,37 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;gap:8px;align-items:start;">
                 <div>
-                  <div style="font-weight:700;font-size:0.9rem;color:var(--ink);">${item.name}</div>
-                  <div style="font-size:0.75rem;color:var(--ink-muted);">${item.variant}</div>
+                  <div style="font-weight:700;font-size:0.88rem;color:var(--ink);">${item.name}</div>
+                  <div style="font-size:0.74rem;color:var(--ink-muted);">${item.variant}</div>
                 </div>
-                <button type="button" data-cart-remove="${item.key}" aria-label="Remove item" style="border:none;background:none;color:var(--ink-muted);font-size:1.1rem;cursor:pointer;padding:0 4px;">&times;</button>
+                <button type="button" data-cart-remove="${item.key}" aria-label="Remove item" style="border:none;background:none;color:var(--ink-muted);font-size:1.1rem;cursor:pointer;">&times;</button>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
-                <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border-light);border-radius:99px;padding:3px 10px;">
-                  <button type="button" data-cart-delta="-1" data-cart-key="${item.key}" style="border:none;background:none;font-weight:700;font-size:1rem;cursor:pointer;color:var(--crimson);">&minus;</button>
-                  <span class="font-mono" style="font-size:0.82rem;font-weight:700;">${item.qty}</span>
-                  <button type="button" data-cart-delta="1" data-cart-key="${item.key}" style="border:none;background:none;font-weight:700;font-size:1rem;cursor:pointer;color:var(--crimson);">+</button>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:9px;">
+                <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:99px;padding:3px 10px;">
+                  <button type="button" data-cart-delta="-1" data-cart-key="${item.key}" style="border:none;background:none;font-weight:700;font-size:0.95rem;cursor:pointer;color:var(--vermilion);">&minus;</button>
+                  <span class="font-mono" style="font-size:0.8rem;font-weight:700;">${item.qty}</span>
+                  <button type="button" data-cart-delta="1" data-cart-key="${item.key}" style="border:none;background:none;font-weight:700;font-size:0.95rem;cursor:pointer;color:var(--vermilion);">+</button>
                 </div>
-                <strong class="font-mono" style="font-size:0.92rem;">${Store.formatINR(item.price * item.qty)}</strong>
+                <strong class="font-mono" style="font-size:0.9rem;">${Store.formatINR(item.price * item.qty)}</strong>
               </div>
             </div>
           </div>
         `).join('') + (!hasSticker ? `
-          <div style="padding:12px;border-radius:14px;border:1.5px dashed rgba(217,32,39,0.28);background:#FFF8F5;display:flex;align-items:center;gap:12px;">
-            <img src="${ASSET_BASE}/products/stickers-1.jpg" alt="Swalpa Bengaluru Sticker Sheet" style="width:52px;height:52px;border-radius:8px;object-fit:cover;" />
+          <div style="padding:11px;border-radius:12px;border:1px dashed var(--border-strong);background:var(--cream);display:flex;align-items:center;gap:11px;">
+            <img src="${ASSET_BASE}/products/stickers-1.jpg" alt="Bengaluru Sticker Sheet" style="width:48px;height:48px;border-radius:7px;object-fit:cover;" />
             <div style="flex:1;">
-              <div style="font-size:0.8rem;font-weight:700;">Add Bengaluru Sticker Sheet</div>
-              <div style="font-size:0.72rem;color:var(--ink-muted);">10 vinyl Namma Bengaluru stickers · <strong class="font-mono" style="color:var(--crimson);">₹39</strong></div>
+              <div style="font-size:0.79rem;font-weight:700;">Bengaluru Sticker Sheet</div>
+              <div style="font-size:0.71rem;color:var(--ink-muted);">10 vinyl stickers · <strong class="font-mono" style="color:var(--vermilion);">₹39</strong></div>
             </div>
-            <button type="button" id="upsellStickerBtn" class="swp-btn swp-btn-dark" style="padding:7px 13px;font-size:0.75rem;">+ Add</button>
+            <button type="button" id="upsellStickerBtn" class="swp-btn swp-btn-dark" style="padding:7px 12px;font-size:0.74rem;">Add</button>
           </div>
         ` : '');
 
-        itemsWrap.querySelectorAll('[data-cart-delta]').forEach((btn) => {
-          btn.addEventListener('click', () => Store.updateQty(btn.dataset.cartKey, Number(btn.dataset.cartDelta)));
-        });
-        itemsWrap.querySelectorAll('[data-cart-remove]').forEach((btn) => {
-          btn.addEventListener('click', () => Store.removeItem(btn.dataset.cartRemove));
-        });
+        itemsWrap.querySelectorAll('[data-cart-delta]').forEach((b) => b.addEventListener('click', () => Store.updateQty(b.dataset.cartKey, Number(b.dataset.cartDelta))));
+        itemsWrap.querySelectorAll('[data-cart-remove]').forEach((b) => b.addEventListener('click', () => Store.removeItem(b.dataset.cartRemove)));
         itemsWrap.querySelector('#upsellStickerBtn')?.addEventListener('click', () => {
           Store.addItem('stickers', 0, 1);
-          showToast('Bengaluru Sticker Sheet added!');
+          showToast('Bengaluru Sticker Sheet added');
         });
       }
     }
@@ -484,13 +483,12 @@
     if (promoMsg) {
       if (totals.promoCode) {
         promoMsg.style.display = 'block';
-        promoMsg.textContent = `Applied: ${totals.promoCode} (-${Store.formatINR(totals.discount)})`;
+        promoMsg.textContent = `Applied ${totals.promoCode} (-${Store.formatINR(totals.discount)})`;
       } else {
         promoMsg.style.display = 'none';
       }
     }
 
-    // Re-sync product card stepper buttons
     renderBestSellers();
     renderCatalog();
   }
@@ -499,25 +497,25 @@
     const body = document.getElementById('ordersDrawerBody');
     if (!body) return;
     const orders = Store.getOrders();
-    const stages = ['Batch Queued', 'Small-Batch Fried', 'Dispatched', 'Delivered'];
+    const stages = ['Confirmed', 'Fried Fresh', 'Dispatched', 'Delivered'];
     body.innerHTML = orders.map((o) => `
-      <div style="background:var(--cream);border:1px solid var(--border-light);border-radius:16px;padding:16px;">
+      <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:15px;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong class="font-mono" style="color:var(--crimson);font-size:0.88rem;">${o.id}</strong>
+          <strong class="font-mono" style="color:var(--vermilion);font-size:0.86rem;">${o.id}</strong>
           <span style="font-size:0.72rem;color:var(--ink-muted);">${o.date}</span>
         </div>
-        <div style="font-size:0.82rem;margin-top:6px;"><strong>${o.customer}</strong> · ${o.city} ${o.pin || ''}</div>
-        <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:2px;">${o.paymentMethod}</div>
-        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-light);display:flex;flex-direction:column;gap:4px;font-size:0.78rem;">
+        <div style="font-size:0.82rem;margin-top:5px;"><strong>${o.customer}</strong> · ${o.city} ${o.pin || ''}</div>
+        <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:2px;">${o.paymentMethod}</div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:4px;font-size:0.78rem;">
           ${o.items.map((it) => `<div style="display:flex;justify-content:space-between;"><span>${it.qty}× ${it.name}</span><span class="font-mono">${Store.formatINR(it.price * it.qty)}</span></div>`).join('')}
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800;font-size:0.88rem;">
           <span>Total Paid</span>
           <span class="font-mono">${Store.formatINR(o.total)}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:11px;">
           ${stages.map((st, idx) => `
-            <div style="text-align:center;font-size:0.64rem;font-weight:700;padding:5px 2px;border-radius:6px;background:${idx <= o.stage ? 'var(--emerald)' : 'rgba(22,28,36,0.08)'};color:${idx <= o.stage ? '#fff' : 'var(--ink-muted)'};">${st}</div>
+            <div style="text-align:center;font-size:0.64rem;font-weight:700;padding:5px 2px;border-radius:5px;background:${idx <= o.stage ? 'var(--forest)' : 'rgba(23,26,31,0.08)'};color:${idx <= o.stage ? '#fff' : 'var(--ink-muted)'};">${st}</div>
           `).join('')}
         </div>
       </div>
@@ -554,56 +552,51 @@
 
           <div style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span class="swp-pouch-badge" style="position:static;">${p.badge}</span>
-                <span style="font-size:0.78rem;color:var(--emerald);font-weight:700;">● 100% Vegetarian · No Palm Oil</span>
+              <div style="font-size:0.74rem;color:var(--forest);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;">
+                100% Vegetarian · Zero Palm Oil
               </div>
-              <h3 style="font-family:var(--font-display);font-size:1.85rem;line-height:1.1;margin:0;">${p.name} <span style="font-size:1rem;color:var(--ink-muted);font-weight:500;">${p.kannada}</span></h3>
-              <p style="font-style:italic;font-family:var(--font-display);color:var(--crimson);margin:6px 0 10px;font-size:1rem;">“${p.tagline}”</p>
+              <h3 style="font-family:var(--font-display);font-size:1.8rem;line-height:1.1;margin:0;">${p.name} <span style="font-size:0.95rem;color:var(--ink-muted);font-weight:500;">${p.kannada}</span></h3>
+              <p style="font-style:italic;font-family:var(--font-display);color:var(--vermilion);margin:6px 0 10px;font-size:0.98rem;">“${p.tagline}”</p>
 
               <div style="display:flex;align-items:baseline;gap:10px;margin:10px 0;">
-                <span class="font-mono" style="font-size:1.6rem;font-weight:800;color:var(--ink);">${Store.formatINR(v.price)}</span>
-                ${v.mrp > v.price ? `<span class="font-mono" style="font-size:0.95rem;text-decoration:line-through;color:var(--ink-muted);">${Store.formatINR(v.mrp)}</span>` : ''}
-                <span style="font-size:0.78rem;color:#EA9E00;font-weight:700;">★★★★★ ${p.rating} (${p.reviews})</span>
+                <span class="font-mono" style="font-size:1.5rem;font-weight:800;color:var(--ink);">${Store.formatINR(v.price)}</span>
+                ${v.mrp > v.price ? `<span class="font-mono" style="font-size:0.92rem;text-decoration:line-through;color:var(--ink-muted);">${Store.formatINR(v.mrp)}</span>` : ''}
+                <span style="font-size:0.78rem;color:var(--gold);font-weight:700;">★★★★★ <span style="color:var(--ink-muted);">${p.rating} (${p.reviews})</span></span>
               </div>
 
-              <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.65;margin:10px 0 14px;">${p.description}</p>
+              <p style="font-size:0.87rem;color:var(--ink-secondary);line-height:1.65;margin:10px 0 14px;">${p.description}</p>
 
-              <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-muted);margin-bottom:8px;">Choose Pack Size</div>
+              <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-muted);margin-bottom:8px;">Select Pack Size</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
                 ${p.variants.map((vr, i) => `
-                  <button type="button" class="swp-filter-tab ${i === chosenVar ? 'is-active' : ''}" data-pdp-var="${i}" style="padding:8px 14px;font-size:0.78rem;">
+                  <button type="button" class="swp-filter-tab ${i === chosenVar ? 'is-active' : ''}" data-pdp-var="${i}" style="padding:7px 13px;font-size:0.78rem;">
                     ${vr.label} · ${Store.formatINR(vr.price)}
                   </button>
                 `).join('')}
               </div>
 
-              <div style="background:var(--cream);border-radius:12px;padding:12px 14px;font-size:0.78rem;color:var(--ink-secondary);">
-                <strong>Key Ingredients:</strong> ${p.ingredients.join(' · ')}<br />
+              <div style="background:var(--cream);border-radius:10px;padding:12px 14px;font-size:0.78rem;color:var(--ink-secondary);line-height:1.6;">
+                <strong>Ingredients:</strong> ${p.ingredients.join(' · ')}<br />
                 <strong>Freshness:</strong> ${p.shelfLife} · Karnataka delivery in 2–4 days
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
               <button type="button" id="pdpAddBtn" class="swp-btn swp-btn-outline-dark">Add to Cart</button>
-              <button type="button" id="pdpBuyNowBtn" class="swp-btn swp-btn-crimson">Buy Now → Checkout</button>
+              <button type="button" id="pdpBuyNowBtn" class="swp-btn swp-btn-vermilion">Buy Now</button>
             </div>
           </div>
         </div>
       `;
 
-      content.querySelectorAll('[data-pdp-thumb]').forEach((b) => {
-        b.addEventListener('click', () => { activeImgIdx = Number(b.dataset.pdpThumb); paint(); });
-      });
-      content.querySelectorAll('[data-pdp-var]').forEach((b) => {
-        b.addEventListener('click', () => { chosenVar = Number(b.dataset.pdpVar); selectedVariants[p.id] = chosenVar; paint(); });
-      });
+      content.querySelectorAll('[data-pdp-thumb]').forEach((b) => b.addEventListener('click', () => { activeImgIdx = Number(b.dataset.pdpThumb); paint(); }));
+      content.querySelectorAll('[data-pdp-var]').forEach((b) => b.addEventListener('click', () => { chosenVar = Number(b.dataset.pdpVar); selectedVariants[p.id] = chosenVar; paint(); }));
       content.querySelector('#pdpAddBtn')?.addEventListener('click', () => {
         const imgEl = content.querySelector('#pdpMainImg');
         Store.addItem(p.id, chosenVar, 1);
         closeAllOverlays();
-        flyToCart(imgEl, p.img, p.accent);
-        showToast(`${p.name} added to your cart!`);
+        flyToCart(imgEl, p.img);
+        showToast(`${p.name} added to cart`);
       });
       content.querySelector('#pdpBuyNowBtn')?.addEventListener('click', () => {
         Store.addItem(p.id, chosenVar, 1);
@@ -615,32 +608,23 @@
     openOverlay('pdpModal');
   }
 
-  /* ==========================================================================
-     OVERLAY HELPERS
-     ========================================================================== */
   function openOverlay(id) {
     closeAllOverlays();
     document.getElementById('swpBackdrop')?.classList.add('is-open');
     const el = document.getElementById(id);
-    if (el) {
-      el.classList.add('is-open');
-      el.setAttribute('aria-hidden', 'false');
-    }
+    if (el) { el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); }
   }
 
   function closeAllOverlays() {
     document.getElementById('swpBackdrop')?.classList.remove('is-open');
     ['cartDrawer', 'ordersDrawer', 'mobileNavDrawer', 'pdpModal'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove('is-open');
-        el.setAttribute('aria-hidden', 'true');
-      }
+      if (el) { el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); }
     });
   }
 
   /* ==========================================================================
-     3D CARD TILT + DYNAMIC SPECULAR GLARE & MAGNETIC PULL (LENIS SKILL)
+     3D CARD PERSPECTIVE TILT & MAGNETIC PULL
      ========================================================================== */
   function attach3DTilt(nodes) {
     if (window.matchMedia('(pointer: coarse)').matches) return;
@@ -653,11 +637,11 @@
         const rect = card.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const rx = ((y - rect.height / 2) / (rect.height / 2)) * -7.5;
-        const ry = ((x - rect.width / 2) / (rect.width / 2)) * 7.5;
-        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        const rx = ((y - rect.height / 2) / (rect.height / 2)) * -5.5;
+        const ry = ((x - rect.width / 2) / (rect.width / 2)) * 5.5;
+        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
         if (glare) {
-          glare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.28) 0%, transparent 65%)`;
+          glare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.22) 0%, transparent 60%)`;
           glare.style.opacity = '1';
         }
       });
@@ -673,22 +657,16 @@
     if (window.matchMedia('(pointer: coarse)').matches) return;
     document.querySelectorAll('.magnetic-btn').forEach((btn) => {
       btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width / 2) * 0.25;
-        const y = (e.clientY - rect.top - rect.height / 2) * 0.25;
+        const r = btn.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.2;
+        const y = (e.clientY - r.top - r.height / 2) * 0.2;
         btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = 'translate3d(0, 0, 0)';
-      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate3d(0, 0, 0)'; });
     });
   }
 
-  /* ==========================================================================
-     GLOBAL EVENT DELEGATION & 3D ORBIT SYNC
-     ========================================================================== */
   function initInteractions() {
-    // Delegated clicks for Product Cards (variant chips, fly add, steppers, quick view)
     document.addEventListener('click', (e) => {
       const pickVar = e.target.closest('[data-pick-var]');
       if (pickVar) {
@@ -705,10 +683,9 @@
         const p = Store.getProduct(prodId);
         if (!p) return;
         const card = flyBtn.closest('.swp-pouch-card');
-        const imgEl = card?.querySelector('.swp-pouch-img') || flyBtn;
-        flyToCart(imgEl, p.img, p.accent);
+        flyToCart(card?.querySelector('.swp-pouch-img') || flyBtn, p.img);
         Store.addItem(prodId, vIdx, 1);
-        showToast(`${p.name} flew into your cart!`);
+        showToast(`${SHORT_NAMES[p.id] || p.name} added to cart`);
         return;
       }
 
@@ -720,96 +697,53 @@
         const p = Store.getProduct(prodId);
         if (delta > 0 && p) {
           const card = qtyBtn.closest('.swp-pouch-card');
-          flyToCart(card?.querySelector('.swp-pouch-img') || qtyBtn, p.img, p.accent);
+          flyToCart(card?.querySelector('.swp-pouch-img') || qtyBtn, p.img);
         }
         Store.updateQty(`${prodId}__${vIdx}`, delta);
         return;
       }
 
       const openPdp = e.target.closest('[data-open-pdp]');
-      if (openPdp) {
-        openPdpModal(openPdp.dataset.openPdp);
-        return;
-      }
+      if (openPdp) { openPdpModal(openPdp.dataset.openPdp); return; }
 
       const mixRemove = e.target.closest('[data-mix-remove]');
-      if (mixRemove) {
-        mixSelections.splice(Number(mixRemove.dataset.mixRemove), 1);
-        renderMixBuilder();
-        return;
-      }
+      if (mixRemove) { mixSelections.splice(Number(mixRemove.dataset.mixRemove), 1); renderMixBuilder(); return; }
 
       const jumpCat = e.target.closest('[data-jump-cat]');
       if (jumpCat) {
         activeCat = jumpCat.dataset.jumpCat;
-        document.querySelectorAll('#catalogFilterTabs .swp-filter-tab').forEach((t) => {
-          t.classList.toggle('is-active', t.dataset.cat === activeCat);
-        });
+        document.querySelectorAll('#catalogFilterTabs .swp-filter-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.cat === activeCat));
         renderCatalog();
       }
     });
 
-    // Hero 3D Flavor Switcher Pills
+    // Hero 3D Flavor Switcher
     document.querySelectorAll('[data-hero-flavor]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.heroFlavor;
         document.querySelectorAll('[data-hero-flavor]').forEach((b) => b.classList.toggle('is-active', b === btn));
         if (typeof window.setHero3DFlavor === 'function') window.setHero3DFlavor(key);
         const p = Store.getProduct(key);
-        const qBtn = document.getElementById('heroQuickAddBtn');
-        if (p && qBtn) qBtn.innerHTML = `<span>+ Add ${Store.formatINR(p.price)}</span>`;
+        const lbl = document.getElementById('heroQuickPrice');
+        if (p && lbl) lbl.textContent = `Add ${Store.formatINR(p.price)}`;
       });
     });
 
-    // Hero 3D Quick-Add Fly to Cart
     document.getElementById('heroQuickAddBtn')?.addEventListener('click', (e) => {
       const key = (typeof window.getHero3DFlavor === 'function' ? window.getHero3DFlavor() : 'chakli');
       const p = Store.getProduct(key) || PRODUCTS[0];
-      const canvasWrap = document.getElementById('hero3dWrap') || e.currentTarget;
-      flyToCart(canvasWrap, p.img, p.accent);
+      flyToCart(document.getElementById('hero3dWrap') || e.currentTarget, p.img);
       Store.addItem(p.id, 0, 1);
-      showToast(`${p.name} added from 3D stage!`);
+      showToast(`${p.name} added to cart`);
     });
-
-    // 3D Orbit Carousel HUD sync callback from scene3d.js
-    window.onOrbitFlavorChange = function (flavorKey, idx, total) {
-      activeOrbitFlavorKey = flavorKey;
-      const p = Store.getProduct(flavorKey) || PRODUCTS[0];
-      const counter = document.getElementById('orbitCounter');
-      if (counter) counter.textContent = `0${idx + 1} / 0${total}`;
-      document.getElementById('orbitKannada').textContent = p.kannada;
-      document.getElementById('orbitTitle').textContent = p.name;
-      document.getElementById('orbitTagline').textContent = `“${p.tagline}”`;
-      document.getElementById('orbitDesc').textContent = p.description;
-      document.getElementById('orbitHeatLabel').textContent = `${p.heatLevel} / 5`;
-      document.getElementById('orbitHeatFill').style.width = `${p.heatLevel * 20}%`;
-      document.getElementById('orbitCrunchLabel').textContent = `${p.crunchIndex}%`;
-      document.getElementById('orbitCrunchFill').style.width = `${p.crunchIndex}%`;
-      document.getElementById('orbitPrice').textContent = Store.formatINR(p.price);
-      document.getElementById('orbitIngredients').innerHTML = p.ingredients.map((ing) => `<span class="swp-ingredient-pill">${ing}</span>`).join('');
-    };
-
-    document.getElementById('orbitPrevBtn')?.addEventListener('click', () => window.stepOrbit3D?.(-1));
-    document.getElementById('orbitNextBtn')?.addEventListener('click', () => window.stepOrbit3D?.(1));
-    document.getElementById('orbitAddBtn')?.addEventListener('click', () => {
-      const p = Store.getProduct(activeOrbitFlavorKey) || PRODUCTS[0];
-      flyToCart(document.getElementById('orbit3dCanvas'), p.img, p.accent);
-      Store.addItem(p.id, 0, 1);
-      showToast(`${p.name} flew from 3D Tasting Room into your cart!`);
-    });
-    document.getElementById('orbitInspectBtn')?.addEventListener('click', () => openPdpModal(activeOrbitFlavorKey));
 
     // Mix Box buttons
-    document.getElementById('mixResetBtn')?.addEventListener('click', () => {
-      mixSelections = [];
-      renderMixBuilder();
-    });
+    document.getElementById('mixResetBtn')?.addEventListener('click', () => { mixSelections = []; renderMixBuilder(); });
     document.getElementById('mixAddCartBtn')?.addEventListener('click', () => {
       if (mixSelections.length !== 3) return;
       const names = mixSelections.map((p) => p.name.replace('Swalpa ', '')).join(' + ');
-      const key = `custom-mix__${mixSelections.map((p) => p.id).sort().join('-')}`;
       Store.addItem(null, 0, 1, {
-        key,
+        key: `custom-mix__${mixSelections.map((p) => p.id).sort().join('-')}`,
         id: 'custom-mix',
         name: 'Custom 3-Pack Mix Box',
         variant: names,
@@ -817,13 +751,13 @@
         mrp: 397,
         img: `${ASSET_BASE}/products/combo-all5.jpg`
       });
-      flyToCart(document.getElementById('mixCrateBox'), `${ASSET_BASE}/products/combo-all5.jpg`, '#D92027');
-      showToast('Custom 3-Pack Mix Box added! Free delivery unlocked.');
+      flyToCart(document.getElementById('mixCrateBox'), `${ASSET_BASE}/products/combo-all5.jpg`);
+      showToast('Custom 3-Pack Mix Box added with free delivery');
       mixSelections = [];
       renderMixBuilder();
     });
 
-    // Catalog filters & sorting
+    // Catalog Filters & Sorting
     document.querySelectorAll('#catalogFilterTabs .swp-filter-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.cat;
@@ -831,12 +765,9 @@
         renderCatalog();
       });
     });
-    document.getElementById('catalogSortSelect')?.addEventListener('change', (e) => {
-      activeSort = e.target.value;
-      renderCatalog();
-    });
+    document.getElementById('catalogSortSelect')?.addEventListener('change', (e) => { activeSort = e.target.value; renderCatalog(); });
 
-    // Overlay Triggers
+    // Overlays
     document.getElementById('headerCartBtn')?.addEventListener('click', () => openOverlay('cartDrawer'));
     document.getElementById('footerCartBtn')?.addEventListener('click', () => openOverlay('cartDrawer'));
     document.getElementById('headerOrdersBtn')?.addEventListener('click', () => { renderOrdersDrawer(); openOverlay('ordersDrawer'); });
@@ -845,7 +776,6 @@
     document.getElementById('swpBackdrop')?.addEventListener('click', closeAllOverlays);
     document.querySelectorAll('[data-close-overlays]').forEach((b) => b.addEventListener('click', closeAllOverlays));
 
-    // Drawer promo form
     document.getElementById('drawerPromoForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('drawerPromoInput');
@@ -854,7 +784,7 @@
       if (res.ok && inp) inp.value = '';
     });
 
-    // Live Search Popover
+    // Live Search
     const searchBtn = document.getElementById('headerSearchBtn');
     const searchPop = document.getElementById('searchPopover');
     const searchInput = document.getElementById('liveSearchInput');
@@ -863,164 +793,207 @@
     function paintSearch(q) {
       const clean = q.trim().toLowerCase();
       const hits = clean
-        ? PRODUCTS.filter((p) =>
-            p.name.toLowerCase().includes(clean) ||
-            p.shortDesc.toLowerCase().includes(clean) ||
-            p.category.includes(clean) ||
-            p.tagline.toLowerCase().includes(clean))
+        ? PRODUCTS.filter((p) => p.name.toLowerCase().includes(clean) || p.shortDesc.toLowerCase().includes(clean) || p.category.includes(clean))
         : PRODUCTS.slice(0, 5);
 
-      if (!hits.length) {
-        searchResults.innerHTML = `<div style="padding:14px;font-size:0.84rem;color:var(--ink-muted);">No snacks found matching "${q}"</div>`;
-        return;
-      }
-      searchResults.innerHTML = hits.map((p) => `
+      searchResults.innerHTML = hits.length ? hits.map((p) => `
         <button type="button" class="swp-search-hit" data-search-pdp="${p.id}">
           <img src="${p.img}" alt="${p.name}" />
           <div style="flex:1;min-width:0;">
-            <div style="font-size:0.86rem;font-weight:700;color:var(--ink);">${p.name}</div>
-            <div style="font-size:0.74rem;color:var(--ink-muted);">${p.tagline}</div>
+            <div style="font-size:0.85rem;font-weight:700;color:var(--ink);">${p.name}</div>
+            <div style="font-size:0.73rem;color:var(--ink-muted);">${p.tagline}</div>
           </div>
-          <strong class="font-mono" style="font-size:0.86rem;color:var(--crimson);">${Store.formatINR(p.price)}</strong>
+          <strong class="font-mono" style="font-size:0.84rem;color:var(--vermilion);">${Store.formatINR(p.price)}</strong>
         </button>
-      `).join('');
+      `).join('') : `<div style="padding:12px;font-size:0.84rem;color:var(--ink-muted);">No snacks found matching "${q}"</div>`;
 
-      searchResults.querySelectorAll('[data-search-pdp]').forEach((b) => {
-        b.addEventListener('click', () => {
-          searchPop.classList.remove('is-open');
-          openPdpModal(b.dataset.searchPdp);
-        });
-      });
+      searchResults.querySelectorAll('[data-search-pdp]').forEach((b) => b.addEventListener('click', () => {
+        searchPop.classList.remove('is-open');
+        openPdpModal(b.dataset.searchPdp);
+      }));
     }
 
     searchBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       const willOpen = !searchPop.classList.contains('is-open');
       searchPop.classList.toggle('is-open', willOpen);
-      if (willOpen) {
-        paintSearch(searchInput.value);
-        setTimeout(() => searchInput.focus(), 60);
-      }
+      if (willOpen) { paintSearch(searchInput.value); setTimeout(() => searchInput.focus(), 50); }
     });
     searchInput?.addEventListener('input', () => paintSearch(searchInput.value));
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#searchPopover') && !e.target.closest('#headerSearchBtn')) {
-        searchPop?.classList.remove('is-open');
-      }
+      if (!e.target.closest('#searchPopover') && !e.target.closest('#headerSearchBtn')) searchPop?.classList.remove('is-open');
     });
 
-    // Newsletter Forms -> Unlock SWALPA10 immediately
-    function handleSubscribe(e, inputId) {
+    function handleSubscribe(e, id) {
       e.preventDefault();
-      const inp = document.getElementById(inputId);
+      const inp = document.getElementById(id);
       if (!inp || !inp.value.trim()) return;
       inp.value = '';
-      const res = Store.setPromo('SWALPA10');
-      showToast(res.ok ? 'Welcome to Swalpa Club! Code SWALPA10 (10% OFF) unlocked in cart.' : 'Subscribed! Use code SWALPA10 at checkout for 10% OFF.');
+      Store.setPromo('SWALPA10');
+      showToast('Subscribed — promo code SWALPA10 unlocked for 10% off');
     }
     document.getElementById('newsletterForm')?.addEventListener('submit', (e) => handleSubscribe(e, 'newsletterEmail'));
     document.getElementById('footerMiniForm')?.addEventListener('submit', (e) => handleSubscribe(e, 'footerMiniEmail'));
 
-    // Sync on cart updates
     window.addEventListener('swalpa:cart-updated', syncHeaderAndDrawers);
   }
 
   /* ==========================================================================
-     LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER 3D CHOREOGRAPHY
+     COOLER EDITORIAL SCROLL CHOREOGRAPHY (GSAP SCROLLTRIGGER + LENIS)
      ========================================================================== */
-  function initScrollChoreography() {
+  function initEditorialScrollMotion() {
     const header = document.getElementById('swpHeader');
-    const onScrollHeader = () => {
-      if (!header) return;
-      header.classList.toggle('is-scrolled', window.scrollY > 36);
-    };
-    window.addEventListener('scroll', onScrollHeader, { passive: true });
-    onScrollHeader();
+    const progBar = document.getElementById('swpScrollProgress');
 
-    let lenisVelocity = 0;
+    const onScrollUI = () => {
+      const y = window.scrollY;
+      header?.classList.toggle('is-scrolled', y > 32);
+      if (progBar) {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progBar.style.width = `${Math.min(100, (y / docH) * 100).toFixed(2)}%`;
+      }
+    };
+    window.addEventListener('scroll', onScrollUI, { passive: true });
+    onScrollUI();
 
     if (window.Lenis) {
       const lenis = new window.Lenis({
-        duration: 1.12,
+        duration: 1.08,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true
       });
-      lenis.on('scroll', (e) => {
-        lenisVelocity = e.velocity || 0;
+      lenis.on('scroll', () => {
+        onScrollUI();
         if (window.ScrollTrigger) window.ScrollTrigger.update();
       });
-
       if (window.gsap) {
-        window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+        window.gsap.ticker.add((t) => lenis.raf(t * 1000));
         window.gsap.ticker.lagSmoothing(0);
       } else {
-        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
         requestAnimationFrame(raf);
       }
     }
 
-    if (window.gsap && window.ScrollTrigger) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
+    if (!window.gsap || !window.ScrollTrigger) return;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
 
-      // Scroll-Scrubbed 3D Hero Camera & Floating Snacks Parallax
-      window.ScrollTrigger.create({
-        trigger: '#heroSection',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          if (typeof window.setHero3DScroll === 'function') {
-            window.setHero3DScroll(self.progress, lenisVelocity);
-          }
-        }
+    // 1. Masked Split-Line Hero Editorial Reveal
+    gsap.from('.swp-line-inner', {
+      yPercent: 108,
+      duration: 0.9,
+      stagger: 0.12,
+      ease: 'power4.out',
+      clearProps: 'transform'
+    });
+    gsap.from('.swp-hero-desc, .swp-hero-actions, .swp-hero-trust', {
+      y: 20,
+      opacity: 0,
+      duration: 0.72,
+      stagger: 0.1,
+      delay: 0.18,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity'
+    });
+
+    // 2. Hero 3D Pouch Scroll-Scrub Choreography
+    ScrollTrigger.create({
+      trigger: '#heroSection',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: true,
+      onUpdate: (self) => { if (typeof window.setHero3DScroll === 'function') window.setHero3DScroll(self.progress); }
+    });
+
+    // 3. Clip-Path Curtain Wipe across all 6 Collection Dark Cards
+    gsap.from('#collectionsGrid .swp-col-card', {
+      clipPath: 'inset(18% 0% 0% 0% round 14px)',
+      y: 34,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.07,
+      ease: 'power3.out',
+      clearProps: 'clipPath,transform,opacity',
+      scrollTrigger: { trigger: '#collections', start: 'top 86%', once: true }
+    });
+
+    // 4. Staggered Elevation Cascade on Best Sellers Stand-Up Pouches
+    gsap.from('#bestSellersGrid .swp-pouch-card', {
+      y: 44,
+      opacity: 0,
+      duration: 0.78,
+      stagger: 0.09,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '#bestsellers', start: 'top 84%', once: true }
+    });
+
+    // 5. Multi-Plane 3D Tasting Room Scroll Scrub (Cycles Flavors + Parallax Sprites)
+    ScrollTrigger.create({
+      trigger: '#showcase3d',
+      start: 'top 75%',
+      end: 'bottom 25%',
+      scrub: 0.5,
+      onUpdate: (self) => {
+        const idx = Math.min(TASTE_KEYS.length - 1, Math.floor(self.progress * TASTE_KEYS.length));
+        const key = TASTE_KEYS[idx];
+        if (key && key !== activeTasteKey) setTastingFlavor(key, true);
+        const tl = document.getElementById('tastingSpriteTL');
+        const br = document.getElementById('tastingSpriteBR');
+        const tr = document.getElementById('tastingSpriteTR');
+        if (tl) tl.style.transform = `translate3d(0, ${(self.progress - 0.5) * -36}px, 85px) rotate(${-14 + self.progress * 26}deg)`;
+        if (br) br.style.transform = `translate3d(0, ${(self.progress - 0.5) * 34}px, 72px) rotate(${12 - self.progress * 24}deg)`;
+        if (tr) tr.style.transform = `translate3d(0, ${(self.progress - 0.5) * -22}px, -20px) rotate(${18 + self.progress * 18}deg)`;
+      }
+    });
+
+    // 6. Our Story Photo Curtain Reveal + Parallax Zoom
+    const storyMedia = document.getElementById('storyMediaWrap');
+    if (storyMedia) {
+      gsap.from(storyMedia, {
+        clipPath: 'inset(0% 16% 0% 0%)',
+        opacity: 0.4,
+        duration: 0.9,
+        ease: 'power3.out',
+        clearProps: 'clipPath,opacity',
+        scrollTrigger: { trigger: '#story', start: 'top 84%', once: true }
       });
-
-      // Scroll-Scrubbed 5-Flavor 3D Orbit Carousel
-      window.ScrollTrigger.create({
-        trigger: '#showcase3d',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 0.7,
-        onUpdate: (self) => {
-          if (typeof window.setOrbit3DScroll === 'function') {
-            window.setOrbit3DScroll(self.progress);
-          }
-        }
-      });
-
-      // Staggered editorial entrance animations
-      document.querySelectorAll('.swp-section-cream, .swp-bestsellers-section, .swp-mix-band, .swp-catalog-section, .swp-story-section, .swp-reviews-section').forEach((sec) => {
-        window.gsap.fromTo(sec,
-          { y: 22, opacity: 0.01 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: sec, start: 'top 95%', once: true }
-          }
-        );
-      });
-
-      // Subtle parallax zoom on Our Story kitchen craft photo
-      const storyImg = document.querySelector('.swp-story-media img');
+      const storyImg = storyMedia.querySelector('img');
       if (storyImg) {
-        window.gsap.to(storyImg, {
-          yPercent: 9,
-          scale: 1.1,
+        gsap.fromTo(storyImg, { scale: 1.08, yPercent: -4 }, {
+          scale: 1.0,
+          yPercent: 5,
           ease: 'none',
           scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: true }
         });
       }
     }
-  }
 
-  function finishPreloader() {
-    const fill = document.getElementById('swpPreloaderFill');
-    const pre = document.getElementById('swpPreloader');
-    if (fill) fill.style.width = '100%';
-    setTimeout(() => pre?.classList.add('is-hidden'), 320);
+    // 7. Testimonials Staggered Lift + Animated Crimson Brushstroke Draw
+    gsap.from('#reviewsGrid .swp-review-card', {
+      y: 36,
+      opacity: 0,
+      duration: 0.72,
+      stagger: 0.11,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '#reviews', start: 'top 86%', once: true }
+    });
+
+    const brush = document.getElementById('reviewBrushPath');
+    if (brush && typeof brush.getTotalLength === 'function') {
+      const len = brush.getTotalLength();
+      brush.style.strokeDasharray = `${len}`;
+      brush.style.strokeDashoffset = `${len}`;
+      gsap.to(brush, {
+        strokeDashoffset: 0,
+        duration: 0.95,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '#reviews', start: 'top 82%', once: true }
+      });
+    }
   }
 
   function boot() {
@@ -1029,14 +1002,13 @@
     renderCatalog();
     renderMixBuilder();
     renderReviews();
+    initTastingDepthPhysics();
     syncHeaderAndDrawers();
     renderOrdersDrawer();
     initInteractions();
     initMagneticButtons();
-    initScrollChoreography();
-    finishPreloader();
+    initEditorialScrollMotion();
 
-    // Open orders drawer automatically if redirected with ?orders=1
     if (new URLSearchParams(window.location.search).get('orders') === '1') {
       renderOrdersDrawer();
       openOverlay('ordersDrawer');
