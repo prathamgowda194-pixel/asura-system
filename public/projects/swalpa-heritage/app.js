@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SWALPA SNACKS — HERITAGE 12-ACT INTERACTIVE STOREFRONT CONTROLLER
+ * SWALPA SNACKS — HERITAGE 12-ACT INTERACTIVE STOREFRONT CONTROLLER (v2)
  * ============================================================================
  */
 (function () {
@@ -18,17 +18,47 @@
   const TRY_ITEMS = PRODUCTS.filter((p) => p.inTryLook);
   const WEAVE_ITEMS = PRODUCTS.filter((p) => p.inWeave);
 
+  let tryFocusedMode = false;
   let selectedTryId = 'chakli';
   let pairSelectedIds = new Set(['nippattu']);
+
   let activeRailCat = 'all';
-  let focusedRailId = 'chakli';
+  let focusedRailId = null; // null = full sliding rail view; productId = pulled-forward rack-focus view!
   let railVarIdx = 0;
+
   let activeReelIdx = 0;
   let activeFestiveIdx = 0;
   let weaveSlots = [null, null, null];
   let qvProduct = null;
   let qvVariantIdx = 0;
   let toastTimer = null;
+
+  // Articulated Rosewood & Antique-Brass Boutique Clip Hanger SVG (Hook loops OVER the brass rod!)
+  const HANGER_SVG = `
+    <svg class="hl-hanger-svg" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F5DC93"/>
+          <stop offset="55%" stop-color="#C69536"/>
+          <stop offset="100%" stop-color="#6B4A12"/>
+        </linearGradient>
+        <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5B3120"/>
+          <stop offset="55%" stop-color="#3B1D12"/>
+          <stop offset="100%" stop-color="#220F08"/>
+        </linearGradient>
+      </defs>
+      <!-- Brass Hook curling over the rail bar -->
+      <path d="M54 9 C54 3, 66 3, 66 9 C66 14, 60 15, 60 22" stroke="url(#brassGrad)" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Brass Collar -->
+      <rect x="56" y="21" width="8" height="6" rx="2" fill="url(#brassGrad)"/>
+      <!-- Carved Rosewood Boutique Hanger Bar -->
+      <path d="M12 43 Q60 21 108 43 L105 48 Q60 29 15 48 Z" fill="url(#woodGrad)" stroke="#C89B3C" stroke-width="0.9"/>
+      <!-- Twin Antique Brass Pouch Clips -->
+      <rect x="20" y="42" width="11" height="12" rx="2.5" fill="url(#brassGrad)" stroke="#47300B" stroke-width="0.8"/>
+      <rect x="89" y="42" width="11" height="12" rx="2.5" fill="url(#brassGrad)" stroke="#47300B" stroke-width="0.8"/>
+    </svg>
+  `;
 
   function showToast(msg) {
     const el = document.getElementById('hlToast');
@@ -96,7 +126,7 @@
     grid.innerHTML = MOODS.map((p) => `
       <button type="button" class="hl-arch-card" data-mood-id="${p.id}">
         <div class="hl-arch-frame">
-          <img src="${p.moodImg}" alt="${p.moodTitle}" loading="lazy" />
+          <img src="${p.moodImg}" alt="${p.moodTitle}" />
         </div>
         <div class="hl-arch-label">${p.moodTitle}</div>
         <div class="hl-arch-sub">${p.moodSub}</div>
@@ -106,29 +136,41 @@
     grid.addEventListener('click', (e) => {
       const card = e.target.closest('[data-mood-id]');
       if (!card) return;
-      selectTryProduct(card.dataset.moodId);
+      openTryPairingStudio(card.dataset.moodId);
       document.getElementById('try')?.scrollIntoView({ behavior: 'smooth' });
     });
   }
 
   /* --------------------------------------------------------------------------
-     ACT 3: TRY THE CRUNCH INTERACTIVE PAIRING STUDIO
+     ACT 3: "TRY THE CRUNCH." 2-STATE MORPHING STUDIO (VIDEO 00:12 - 00:20)
      -------------------------------------------------------------------------- */
-  function selectTryProduct(id) {
+  function openTryPairingStudio(id) {
     const prod = Store.getProduct(id) || TRY_ITEMS[0];
     selectedTryId = prod.id;
     pairSelectedIds = new Set(prod.pairings?.[0] ? [prod.pairings[0].id] : []);
+    tryFocusedMode = true;
+    renderTryStudio();
+  }
+
+  function closeTryPairingStudio() {
+    tryFocusedMode = false;
     renderTryStudio();
   }
 
   function renderTryStudio() {
+    const vp = document.getElementById('tryViewport');
+    const backBtn = document.getElementById('tryBackBtn');
     const lineup = document.getElementById('tryLineupGrid');
-    if (lineup) {
+
+    if (vp) vp.classList.toggle('is-focused', tryFocusedMode);
+    if (backBtn) backBtn.style.display = tryFocusedMode ? 'inline-flex' : 'none';
+
+    if (lineup && !lineup.children.length) {
       lineup.innerHTML = TRY_ITEMS.map((p) => `
-        <button type="button" class="hl-try-figure ${p.id === selectedTryId ? 'is-selected' : ''}" data-try-id="${p.id}">
+        <button type="button" class="hl-try-figure" data-try-id="${p.id}">
           <img src="${p.cutout}" alt="${p.fullName}" />
           <div class="hl-try-fig-name">${p.name}</div>
-          <div class="hl-try-fig-price">${Store.formatINR(p.price)}</div>
+          <div class="hl-try-fig-cta">${Store.formatINR(p.price)} &middot; PAIR IT</div>
         </button>
       `).join('');
     }
@@ -140,14 +182,12 @@
     document.getElementById('pairTitle').textContent = p.fullName;
     document.getElementById('pairDesc').textContent = p.description;
 
-    const anglesRow = document.getElementById('pairAnglesRow');
-    anglesRow.innerHTML = (p.gallery || []).map((g, idx) => `
+    document.getElementById('pairAnglesRow').innerHTML = (p.gallery || []).map((g, idx) => `
       <button type="button" class="hl-angle-pill ${idx === 0 ? 'is-active' : ''}" data-pair-angle="${g.src}">${g.label}</button>
     `).join('');
 
-    const checkList = document.getElementById('pairChecklist');
     const pairings = p.pairings || [];
-    checkList.innerHTML = `
+    document.getElementById('pairChecklist').innerHTML = `
       <div class="hl-pair-row is-checked" style="cursor:default;">
         <img src="${p.cutout}" alt="${p.name}" />
         <div class="hl-pair-row-info">
@@ -179,20 +219,21 @@
   }
 
   /* --------------------------------------------------------------------------
-     ACT 4: "PICK A BAG" COLOR-BLOCK POSTER CAROUSEL
+     ACT 4: "PICK A BAG" 3D TILTED COLOR-BLOCK POSTER DECK (VIDEO 00:21 - 00:27)
      -------------------------------------------------------------------------- */
   function renderPosters() {
     const track = document.getElementById('posterTrack');
     if (!track) return;
 
-    track.innerHTML = PRODUCTS.map((p) => {
+    track.innerHTML = PRODUCTS.map((p, idx) => {
       const isLight = p.posterInk !== '#FFF9F2';
       const qty = Store.getProductQty(p.id, 0);
+      const baseTilt = idx % 2 === 0 ? -2.2 : 2.2;
       return `
-        <article class="hl-poster-card ${isLight ? 'is-light' : ''}" style="background:${p.posterBg};color:${p.posterInk};">
+        <article class="hl-poster-card ${isLight ? 'is-light' : ''}" data-base-tilt="${baseTilt}" style="background:${p.posterBg};color:${p.posterInk};transform:rotateZ(${baseTilt}deg);">
           <h3 class="hl-poster-title">${p.posterTitle}</h3>
           <div class="hl-poster-img-wrap" data-qv-id="${p.id}">
-            <img src="${p.cutout}" alt="${p.fullName}" class="${p.isFlatCardImg ? 'is-flat' : ''}" loading="lazy" />
+            <img src="${p.cutout}" alt="${p.fullName}" class="${p.isFlatCardImg ? 'is-flat' : ''}" />
           </div>
           <div class="hl-poster-foot">
             <span class="hl-poster-price">${Store.formatINR(p.price)}</span>
@@ -203,64 +244,129 @@
         </article>
       `;
     }).join('');
+
+    updatePoster3DTilt();
+  }
+
+  function updatePoster3DTilt() {
+    const vp = document.getElementById('posterViewport');
+    if (!vp) return;
+    const center = vp.getBoundingClientRect().left + vp.clientWidth * 0.5;
+    vp.querySelectorAll('.hl-poster-card').forEach((card) => {
+      const r = card.getBoundingClientRect();
+      const dx = (r.left + r.width * 0.5 - center) / Math.max(360, vp.clientWidth * 0.6);
+      const clamped = Math.max(-1.2, Math.min(1.2, dx));
+      const baseTilt = Number(card.dataset.baseTilt || 0);
+      const rotY = clamped * -14;
+      const rotZ = baseTilt + clamped * 2.5;
+      const lift = (1 - Math.min(1, Math.abs(clamped))) * 10;
+      card.style.transform = `translateY(${-lift.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg)`;
+    });
   }
 
   /* --------------------------------------------------------------------------
-     ACT 5: "EVERY BATCH, ON THE SHELF." HANGING BOUTIQUE RAIL
+     ACT 5: "EVERY BATCH, ON THE SHELF." 3D SWINGING BOUTIQUE RAIL (00:28-00:43)
      -------------------------------------------------------------------------- */
-  function renderRail() {
-    const row = document.getElementById('railItemsRow');
-    const stage = document.getElementById('railStage');
-    if (!row || !stage) return;
-
-    const list = activeRailCat === 'all'
+  function getRailList() {
+    return activeRailCat === 'all'
       ? PRODUCTS
       : PRODUCTS.filter((p) => p.category === activeRailCat);
+  }
 
-    if (!list.some((p) => p.id === focusedRailId) && list[0]) {
-      focusedRailId = list[0].id;
-      railVarIdx = 0;
+  function renderRail() {
+    const row = document.getElementById('railItemsRow');
+    const outer = document.getElementById('railOuter');
+    if (!row || !outer) return;
+
+    const list = getRailList();
+    if (focusedRailId && !list.some((p) => p.id === focusedRailId)) {
+      focusedRailId = null;
     }
 
-    stage.classList.add('has-focus');
-
-    row.innerHTML = list.map((p) => `
-      <button type="button" class="hl-rail-hanger ${p.id === focusedRailId ? 'is-focused' : ''}" data-rail-id="${p.id}">
-        <span class="hl-hanger-hook" aria-hidden="true">
-          <svg width="22" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M12 2a3 3 0 0 1 3 3c0 1.8-3 2.4-3 5v6"></path>
-            <rect x="6" y="16" width="12" height="7" rx="2" fill="currentColor"></rect>
-          </svg>
+    row.innerHTML = list.map((p, idx) => `
+      <button type="button" class="hl-rail-hanger ${p.id === focusedRailId ? 'is-focused' : ''}" data-rail-id="${p.id}" data-rail-idx="${idx}">
+        <span class="hl-hanger-assembly">
+          ${HANGER_SVG}
+          <img src="${p.cutout}" alt="${p.fullName}" class="${p.isFlatCardImg ? 'is-flat-rail' : ''}" />
         </span>
-        <img src="${p.cutout}" alt="${p.fullName}" style="${p.isFlatCardImg ? 'height:120px;border-radius:10px;' : ''}" />
+        <span class="hl-hanger-tag">${p.name}</span>
+        <span class="hl-hanger-price">${Store.formatINR(p.price)}</span>
       </button>
     `).join('');
 
-    const cur = Store.getProduct(focusedRailId) || list[0];
-    if (!cur) return;
-    const v = cur.variants[railVarIdx] || cur.variants[0];
+    const hangers = row.querySelectorAll('.hl-rail-hanger');
+    if (window.SWALPA_MOTION) {
+      window.SWALPA_MOTION.registerRailHangers(hangers);
+    }
 
+    hangers.forEach((h, idx) => {
+      h.addEventListener('pointerenter', () => {
+        if (!focusedRailId && window.SWALPA_MOTION) {
+          window.SWALPA_MOTION.nudgeHanger(idx, (idx % 2 === 0 ? 1 : -1) * 3.8);
+        }
+      });
+    });
+
+    syncRailFocusUI();
+  }
+
+  function syncRailFocusUI() {
+    const outer = document.getElementById('railOuter');
+    const vp = document.getElementById('railViewport');
+    const row = document.getElementById('railItemsRow');
+    if (!outer || !row) return;
+
+    const list = getRailList();
+    const focusedIdx = focusedRailId ? list.findIndex((p) => p.id === focusedRailId) : -1;
+    const isInspecting = focusedIdx !== -1;
+
+    outer.classList.toggle('is-inspecting', isInspecting);
+    row.querySelectorAll('.hl-rail-hanger').forEach((el, i) => {
+      el.classList.toggle('is-focused', i === focusedIdx);
+    });
+
+    if (window.SWALPA_MOTION) {
+      window.SWALPA_MOTION.setHangerFocus(focusedIdx);
+    }
+
+    if (!isInspecting) return;
+
+    // Smoothly center the focused hanging pouch on the rail!
+    const targetEl = row.querySelectorAll('.hl-rail-hanger')[focusedIdx];
+    if (targetEl && vp) {
+      const targetLeft = targetEl.offsetLeft - vp.clientWidth * 0.5 + targetEl.clientWidth * 0.5;
+      vp.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+
+    const cur = list[focusedIdx];
+    const v = cur.variants[railVarIdx] || cur.variants[0];
     document.getElementById('railInspKannada').textContent = `${cur.kannada} · ${cur.badge.toUpperCase()}`;
     document.getElementById('railInspName').textContent = cur.fullName;
+    document.getElementById('railInspDesc').textContent = cur.shortDesc;
     document.getElementById('railInspPrice').textContent = Store.formatINR(v.price);
 
-    const vWrap = document.getElementById('railInspVariants');
-    vWrap.innerHTML = cur.variants.map((item, idx) => `
+    const addBtn = document.getElementById('railInspAddBtn');
+    const inBagQty = Store.getProductQty(cur.id, railVarIdx);
+    if (addBtn) {
+      addBtn.textContent = inBagQty > 0 ? `Added to bag (${inBagQty})` : 'Add to bag';
+    }
+
+    document.getElementById('railInspVariants').innerHTML = cur.variants.map((item, idx) => `
       <button type="button" class="hl-angle-pill ${idx === railVarIdx ? 'is-active' : ''}" data-rail-var="${idx}">${item.shortLabel}</button>
     `).join('');
   }
 
   /* --------------------------------------------------------------------------
-     ACT 6: EDITORIAL LOOKBOOK GRID
+     ACT 6: CONTINUOUS HORIZONTAL LOOKBOOK TRACK
      -------------------------------------------------------------------------- */
   function renderLookbook() {
-    const grid = document.getElementById('lookbookGrid');
-    if (!grid) return;
+    const track = document.getElementById('lookbookTrack');
+    if (!track) return;
 
     const picks = PRODUCTS.slice(0, 6);
-    grid.innerHTML = picks.map((p) => `
+    const cardsMarkup = picks.map((p) => `
       <article class="hl-look-card" data-qv-id="${p.id}">
-        <img src="${p.lookbookImg}" alt="${p.fullName}" loading="lazy" />
+        <img src="${p.lookbookImg}" alt="${p.fullName}" />
         <div class="hl-look-overlay">
           <div class="hl-look-foot">
             <div>
@@ -272,10 +378,13 @@
         </div>
       </article>
     `).join('');
+
+    // Duplicate track cleanly for seamless infinite marquee glide
+    track.innerHTML = cardsMarkup + cardsMarkup;
   }
 
   /* --------------------------------------------------------------------------
-     ACT 8: "CRUNCH, IN MOTION." 3D COVERFLOW REELS + FULLSCREEN STORY MODAL
+     ACT 8: "CRUNCH, IN MOTION." 3D COVERFLOW REELS + STORY MODAL
      -------------------------------------------------------------------------- */
   function renderReels() {
     const stage = document.getElementById('reelsStage');
@@ -284,7 +393,7 @@
     if (!stage.children.length) {
       stage.innerHTML = MOTION_REELS.map((r, i) => `
         <button type="button" class="hl-reel-card" data-reel-idx="${i}">
-          <img src="${r.img}" alt="${r.title}" loading="lazy" />
+          <img src="${r.img}" alt="${r.title}" />
           <div class="hl-reel-overlay">
             <div class="font-mono" style="font-size:0.65rem;letter-spacing:0.14em;opacity:0.84;">REEL 0${i + 1} &middot; ${r.duration}</div>
             <span class="hl-reel-play" aria-hidden="true">
@@ -301,7 +410,7 @@
 
     const len = MOTION_REELS.length;
     const isMobile = window.innerWidth <= 760;
-    const xStep = isMobile ? 165 : 230;
+    const xStep = isMobile ? 165 : 234;
 
     stage.querySelectorAll('.hl-reel-card').forEach((el) => {
       const idx = Number(el.dataset.reelIdx);
@@ -311,9 +420,9 @@
       const abs = Math.abs(diff);
 
       el.style.zIndex = String(15 - abs);
-      el.style.opacity = isMobile && abs > 1 ? '0' : String(Math.max(0.45, 1 - abs * 0.22));
+      el.style.opacity = isMobile && abs > 1 ? '0' : String(Math.max(0.46, 1 - abs * 0.22));
       el.style.pointerEvents = isMobile && abs > 1 ? 'none' : 'auto';
-      el.style.transform = `translate(-50%, -50%) translate3d(${diff * xStep}px, ${abs * 10}px, ${-abs * 130}px) rotateY(${diff * -24}deg) scale(${diff === 0 ? 1.06 : Math.max(0.76, 0.94 - abs * 0.08)})`;
+      el.style.transform = `translate(-50%, -50%) translate3d(${diff * xStep}px, ${abs * 12}px, ${-abs * 145}px) rotateY(${diff * -28}deg) scale(${diff === 0 ? 1.07 : Math.max(0.74, 0.94 - abs * 0.08)})`;
     });
   }
 
@@ -326,8 +435,7 @@
     document.getElementById('storyModalCaption').textContent = r.caption;
     document.getElementById('storyModalPrice').textContent = Store.formatINR(r.price);
 
-    const bars = document.getElementById('storyProgBars');
-    bars.innerHTML = MOTION_REELS.map((_, i) => `
+    document.getElementById('storyProgBars').innerHTML = MOTION_REELS.map((_, i) => `
       <span style="flex:1;height:3px;border-radius:999px;background:${i <= activeReelIdx ? '#E5BE62' : 'rgba(255,255,255,0.28)'};"></span>
     `).join('');
 
@@ -336,7 +444,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     ACT 9: "THE FESTIVE COLLECTION" ARCHED FAN SHOWCASE
+     ACT 9: "THE FESTIVE COLLECTION" SEMICIRCULAR ARCHED FAN
      -------------------------------------------------------------------------- */
   function renderFestiveFan() {
     const stage = document.getElementById('festiveFanStage');
@@ -345,14 +453,14 @@
     if (!stage.children.length) {
       stage.innerHTML = FESTIVE_ARC.map((item, i) => `
         <button type="button" class="hl-festive-arch" data-fest-idx="${i}">
-          <img src="${item.img}" alt="${item.title}" loading="lazy" />
+          <img src="${item.img}" alt="${item.title}" />
         </button>
       `).join('');
     }
 
     const len = FESTIVE_ARC.length;
     const isMobile = window.innerWidth <= 760;
-    const xStep = isMobile ? 128 : 206;
+    const xStep = isMobile ? 128 : 210;
 
     stage.querySelectorAll('.hl-festive-arch').forEach((el) => {
       const idx = Number(el.dataset.festIdx);
@@ -362,9 +470,9 @@
       const abs = Math.abs(diff);
 
       el.style.zIndex = String(15 - abs);
-      el.style.opacity = isMobile && abs > 1 ? '0' : String(Math.max(0.55, 1 - abs * 0.18));
+      el.style.opacity = isMobile && abs > 1 ? '0' : String(Math.max(0.58, 1 - abs * 0.16));
       el.style.pointerEvents = isMobile && abs > 1 ? 'none' : 'auto';
-      el.style.transform = `translate(-50%, -50%) translate3d(${diff * xStep}px, ${abs * abs * 14}px, 0) rotate(${diff * 7}deg) scale(${diff === 0 ? 1.08 : Math.max(0.76, 0.94 - abs * 0.09)})`;
+      el.style.transform = `translate(-50%, -50%) translate3d(${diff * xStep}px, ${abs * abs * 18 - (diff === 0 ? 12 : 0)}px, ${-abs * 45}px) rotate(${diff * 9.5}deg) scale(${diff === 0 ? 1.09 : Math.max(0.76, 0.94 - abs * 0.08)})`;
     });
 
     const cur = FESTIVE_ARC[activeFestiveIdx];
@@ -374,21 +482,23 @@
   }
 
   /* --------------------------------------------------------------------------
-     ACT 10: "THREE FLAVORS, ONE BOX." KINETIC RIBBON WEAVE BUILDER
+     ACT 10: "THREE FLAVORS, ONE BOX." BRAIDED SILK-GOLD WEAVE BUILDER
      -------------------------------------------------------------------------- */
   function renderWeaveBuilder() {
     const swatches = document.getElementById('weaveSwatches');
     const slotsRow = document.getElementById('weaveSlotsRow');
     if (!swatches || !slotsRow) return;
 
-    swatches.innerHTML = WEAVE_ITEMS.map((p) => `
-      <button type="button" class="hl-swatch-btn" data-weave-pick="${p.id}">
-        <span class="hl-swatch-ring" style="background:${p.posterBg};">
-          <img src="${p.cutout}" alt="${p.name}" />
-        </span>
-        <span class="hl-swatch-name">${p.name}</span>
-      </button>
-    `).join('');
+    if (!swatches.children.length) {
+      swatches.innerHTML = WEAVE_ITEMS.map((p) => `
+        <button type="button" class="hl-swatch-btn" data-weave-pick="${p.id}">
+          <span class="hl-swatch-ring" style="background:${p.posterBg};">
+            <img src="${p.cutout}" alt="${p.name}" />
+          </span>
+          <span class="hl-swatch-name">${p.name}</span>
+        </button>
+      `).join('');
+    }
 
     const slotProds = weaveSlots.map((id) => (id ? Store.getProduct(id) : null));
     slotsRow.querySelectorAll('.hl-weave-slot').forEach((el, idx) => {
@@ -609,7 +719,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     SCROLL CHOREOGRAPHY & EVENT BINDING
+     SCROLL CHOREOGRAPHY, GSAP REVEALS & INTERACTIVE BINDINGS
      -------------------------------------------------------------------------- */
   function initScrollAndEvents() {
     const heroSec = document.getElementById('hero');
@@ -633,7 +743,7 @@
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => { renderReels(); renderFestiveFan(); });
+    window.addEventListener('resize', () => { renderReels(); renderFestiveFan(); updatePoster3DTilt(); });
     onScroll();
 
     if (typeof Lenis !== 'undefined') {
@@ -642,11 +752,46 @@
       requestAnimationFrame(raf);
     }
 
-    // Try Studio events
+    // GSAP ScrollTrigger Staggered 3D Entrances & Film Triptych Parallax
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.from('.hl-arch-card', {
+        y: 36, opacity: 0, stagger: 0.08, duration: 0.72, ease: 'power3.out',
+        scrollTrigger: { trigger: '#moodsArchGrid', start: 'top 92%', once: true }
+      });
+
+      gsap.to('#filmSideLeft', {
+        y: -26, ease: 'none',
+        scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+
+      gsap.to('#filmSideRight', {
+        y: 26, ease: 'none',
+        scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    }
+
+    // Act 3: 2-State Try the Crunch Studio + Live 3D Pointer Tilt on Centerpiece Pouch
     document.getElementById('tryLineupGrid')?.addEventListener('click', (e) => {
       const fig = e.target.closest('[data-try-id]');
-      if (fig) selectTryProduct(fig.dataset.tryId);
+      if (fig) openTryPairingStudio(fig.dataset.tryId);
     });
+    document.getElementById('tryBackBtn')?.addEventListener('click', closeTryPairingStudio);
+
+    const pairStage = document.getElementById('pairVisualStage');
+    const pairImg = document.getElementById('pairMainImg');
+    if (pairStage && pairImg) {
+      pairStage.addEventListener('pointermove', (e) => {
+        const r = pairStage.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        pairImg.style.transform = `rotateY(${(nx * 18).toFixed(1)}deg) rotateX(${(-ny * 14).toFixed(1)}deg) scale(1.03)`;
+      });
+      pairStage.addEventListener('pointerleave', () => {
+        pairImg.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+      });
+    }
 
     document.getElementById('pairAnglesRow')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pair-angle]');
@@ -673,10 +818,16 @@
       showToast(`Tasting box (${1 + pairSelectedIds.size} items) added to bag`);
     });
 
-    // Poster Carousel events
+    // Act 4: Pick a Bag 3D Poster Deck Drag + Live Tilt
     const pVp = document.getElementById('posterViewport');
     document.getElementById('posterPrevBtn')?.addEventListener('click', () => pVp?.scrollBy({ left: -320, behavior: 'smooth' }));
     document.getElementById('posterNextBtn')?.addEventListener('click', () => pVp?.scrollBy({ left: 320, behavior: 'smooth' }));
+    pVp?.addEventListener('scroll', updatePoster3DTilt, { passive: true });
+
+    let pDrag = false, pStartX = 0, pStartL = 0;
+    pVp?.addEventListener('mousedown', (e) => { pDrag = true; pStartX = e.pageX; pStartL = pVp.scrollLeft; });
+    window.addEventListener('mousemove', (e) => { if (pDrag && pVp) pVp.scrollLeft = pStartL - (e.pageX - pStartX) * 1.2; });
+    window.addEventListener('mouseup', () => { pDrag = false; });
 
     document.getElementById('posterTrack')?.addEventListener('click', (e) => {
       const add = e.target.closest('[data-poster-add]');
@@ -691,43 +842,96 @@
       if (qv) openQuickView(qv.dataset.qvId);
     });
 
-    // Rail events
+    // Act 5: 3D Swinging Hanging Boutique Rail Drag/Scroll Physics + Focus Pull-Out
+    const rVp = document.getElementById('railViewport');
+    let lastRailScroll = 0;
+    rVp?.addEventListener('scroll', () => {
+      const dx = rVp.scrollLeft - lastRailScroll;
+      lastRailScroll = rVp.scrollLeft;
+      if (window.SWALPA_MOTION) window.SWALPA_MOTION.impulseRail(-dx * 0.22);
+    }, { passive: true });
+
+    let rDrag = false, rStartX = 0, rStartL = 0, rDragged = false;
+    rVp?.addEventListener('mousedown', (e) => { rDrag = true; rDragged = false; rStartX = e.pageX; rStartL = rVp.scrollLeft; });
+    window.addEventListener('mousemove', (e) => {
+      if (!rDrag || !rVp) return;
+      const delta = e.pageX - rStartX;
+      if (Math.abs(delta) > 8) rDragged = true;
+      rVp.scrollLeft = rStartL - delta * 1.15;
+    });
+    window.addEventListener('mouseup', () => { rDrag = false; });
+
     document.getElementById('railTabs')?.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-rail-cat]');
       if (!tab) return;
       activeRailCat = tab.dataset.railCat;
+      focusedRailId = null;
+      railVarIdx = 0;
       document.querySelectorAll('#railTabs .hl-rail-tab').forEach((b) => b.classList.toggle('is-active', b === tab));
       renderRail();
     });
 
     document.getElementById('railItemsRow')?.addEventListener('click', (e) => {
+      if (rDragged) return;
       const h = e.target.closest('[data-rail-id]');
       if (!h) return;
-      focusedRailId = h.dataset.railId;
+      const pid = h.dataset.railId;
+      if (focusedRailId === pid) {
+        focusedRailId = null;
+      } else {
+        focusedRailId = pid;
+        railVarIdx = 0;
+      }
+      syncRailFocusUI();
+    });
+
+    document.getElementById('railCloseFocusBtn')?.addEventListener('click', () => {
+      focusedRailId = null;
+      syncRailFocusUI();
+    });
+
+    document.getElementById('railFocusPrev')?.addEventListener('click', () => {
+      const list = getRailList();
+      const idx = list.findIndex((p) => p.id === focusedRailId);
+      if (idx === -1) return;
+      focusedRailId = list[(idx - 1 + list.length) % list.length].id;
       railVarIdx = 0;
-      renderRail();
+      syncRailFocusUI();
+    });
+
+    document.getElementById('railFocusNext')?.addEventListener('click', () => {
+      const list = getRailList();
+      const idx = list.findIndex((p) => p.id === focusedRailId);
+      if (idx === -1) return;
+      focusedRailId = list[(idx + 1) % list.length].id;
+      railVarIdx = 0;
+      syncRailFocusUI();
     });
 
     document.getElementById('railInspVariants')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-rail-var]');
       if (!b) return;
       railVarIdx = Number(b.dataset.railVar);
-      renderRail();
+      syncRailFocusUI();
     });
 
     document.getElementById('railInspAddBtn')?.addEventListener('click', (e) => {
+      if (!focusedRailId) return;
       const p = Store.getProduct(focusedRailId);
       if (!p) return;
       Store.addItem(p.id, railVarIdx, 1);
       flyToBag(p.cutout, e.currentTarget);
       showToast(`${p.name} added to bag`);
+      syncRailFocusUI();
     });
 
-    document.getElementById('railInspQvBtn')?.addEventListener('click', () => openQuickView(focusedRailId));
+    document.getElementById('railInspQvBtn')?.addEventListener('click', () => {
+      if (focusedRailId) openQuickView(focusedRailId);
+    });
 
-    // Lookbook & Film events
+    // Act 6 & 7: Lookbook & Film Triptych Swaps
     document.getElementById('lookbookBagBtn')?.addEventListener('click', openBagDrawer);
-    document.getElementById('lookbookGrid')?.addEventListener('click', (e) => {
+    document.getElementById('lookbookTrack')?.addEventListener('click', (e) => {
       const add = e.target.closest('[data-look-add]');
       if (add) {
         e.stopPropagation();
@@ -741,6 +945,10 @@
       if (card) openQuickView(card.dataset.qvId);
     });
 
+    document.querySelectorAll('[data-film-swap]').forEach((btn) => {
+      btn.addEventListener('click', () => openQuickView(btn.dataset.filmSwap));
+    });
+
     document.getElementById('filmBuyCollectionBtn')?.addEventListener('click', (e) => {
       const p = Store.getProduct('combo-all5');
       Store.addItem('combo-all5', 0, 1);
@@ -748,7 +956,21 @@
       showToast('All 5 Full House Collection added to bag');
     });
 
-    // Reels & Story Modal events
+    // Act 8: 3D Coverflow Reels Drag + Click + Story Modal
+    const reelsStage = document.getElementById('reelsStage');
+    let reelDown = false, reelStartX = 0;
+    reelsStage?.addEventListener('pointerdown', (e) => { reelDown = true; reelStartX = e.clientX; });
+    window.addEventListener('pointermove', (e) => {
+      if (!reelDown) return;
+      const dx = e.clientX - reelStartX;
+      if (Math.abs(dx) > 46) {
+        reelDown = false;
+        activeReelIdx = (activeReelIdx + (dx < 0 ? 1 : -1) + MOTION_REELS.length) % MOTION_REELS.length;
+        renderReels();
+      }
+    });
+    window.addEventListener('pointerup', () => { reelDown = false; });
+
     document.getElementById('reelPrevBtn')?.addEventListener('click', () => {
       activeReelIdx = (activeReelIdx - 1 + MOTION_REELS.length) % MOTION_REELS.length;
       renderReels();
@@ -758,7 +980,7 @@
       renderReels();
     });
 
-    document.getElementById('reelsStage')?.addEventListener('click', (e) => {
+    reelsStage?.addEventListener('click', (e) => {
       const card = e.target.closest('[data-reel-idx]');
       if (!card) return;
       const idx = Number(card.dataset.reelIdx);
@@ -778,7 +1000,7 @@
       closeOverlays();
     });
 
-    // Festive Fan events
+    // Act 9: Festive Semicircular Arched Fan
     document.getElementById('festivePrevBtn')?.addEventListener('click', () => {
       activeFestiveIdx = (activeFestiveIdx - 1 + FESTIVE_ARC.length) % FESTIVE_ARC.length;
       renderFestiveFan();
@@ -801,7 +1023,7 @@
       showToast(`${item.title} added to bag`);
     });
 
-    // Kinetic Weave Builder events
+    // Act 10: Braided Weave Builder
     document.getElementById('weaveSwatches')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-weave-pick]');
       if (!btn) return;
@@ -838,7 +1060,7 @@
       renderWeaveBuilder();
     });
 
-    // Global Overlays, Bag, Orders, Quick View & Footer events
+    // Global Overlays, Bag, Orders, Quick View & Footer
     document.getElementById('openBagBtn')?.addEventListener('click', openBagDrawer);
     document.getElementById('closeBagBtn')?.addEventListener('click', closeOverlays);
     document.getElementById('openOrdersBtn')?.addEventListener('click', openOrdersDrawer);
@@ -899,10 +1121,17 @@
       showToast('Code SWALPA10 unlocked');
     });
 
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlays(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeOverlays();
+        if (focusedRailId) { focusedRailId = null; syncRailFocusUI(); }
+      }
+    });
+
     window.addEventListener('swalpa:cart-updated', () => {
       renderPosters();
       renderBagDrawer();
+      if (focusedRailId) syncRailFocusUI();
     });
   }
 

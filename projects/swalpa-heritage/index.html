@@ -10,15 +10,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/projects/swalpa-heritage/styles.css" />
+  <script>
+    if (location.search.indexOf('skipIntro=1') !== -1) {
+      document.documentElement.classList.add('skip-intro');
+    }
+  </script>
+  <style>.skip-intro #curtainStage { display: none !important; }</style>
 </head>
 <body>
 
   <!-- ========================================================================
-       ACT 0: ROYAL CRIMSON SILK CURTAIN OPENING REVEAL (VIDEO 00:00 - 00:01)
+       ACT 0: 3D BILLOWING CRIMSON & ZARI GOLD SILK CURTAIN (VIDEO 00:00-00:01)
        ======================================================================== -->
   <div id="curtainStage" class="hl-curtain-stage" aria-label="Swalpa Heritage Curtain Reveal">
-    <div class="hl-curtain-half hl-curtain-left"></div>
-    <div class="hl-curtain-half hl-curtain-right"></div>
+    <canvas id="curtainCanvas" aria-hidden="true"></canvas>
     <div class="hl-curtain-center">
       <div class="hl-curtain-brand">SWALPA</div>
       <div class="hl-curtain-sub">HERITAGE KARNATAKA CRUNCH &middot; BENGALURU</div>
@@ -60,22 +65,20 @@
 
   <main>
     <!-- ======================================================================
-         ACT 1: SCROLL-SCRUBBED CINEMA WALKTHROUGH HERO (VIDEO 00:01 - 00:07)
-         1080p Google Flow MP4 Ready + Seamless Start-to-End 3D Dolly Push
+         ACT 1: SCROLL-SCRUBBED 1080P GOOGLE FLOW WALKTHROUGH HERO (00:01-00:07)
          ====================================================================== -->
     <section id="hero" class="hl-hero-section" aria-label="Swalpa Heritage Boutique Walkthrough">
       <div class="hl-hero-sticky">
         <div class="hl-hero-media-stack">
           <img id="heroStartFrame" class="hl-hero-frame" src="/projects/swalpa-heritage/assets/flow/hero-start-frame.jpg" alt="Swalpa Snacks Heritage Bengaluru Boutique Hall" />
-          <img id="heroEndFrame" class="hl-hero-frame" src="/projects/swalpa-heritage/assets/flow/hero-end-frame.jpg" alt="Swalpa Snacks Heritage Tasting Table with Brass Bowls and Pouches" />
-          <video id="heroFlowVideo" muted playsinline preload="auto" aria-hidden="true"></video>
+          <video id="heroFlowVideo" muted playsinline preload="auto" poster="/projects/swalpa-heritage/assets/flow/hero-start-frame.jpg" aria-hidden="true"></video>
         </div>
 
         <div class="hl-hero-vignette" aria-hidden="true"></div>
         <canvas id="heroMotesCanvas" aria-hidden="true"></canvas>
 
         <div id="heroCaptionOverlay" class="hl-hero-overlay">
-          <div class="hl-hero-caption-box">
+          <div id="heroCaptionBox" class="hl-hero-caption-box">
             <h1 id="heroCaptionTitle" class="hl-hero-title">Crafted for the&#10;Craving.</h1>
             <p id="heroCaptionCopy" class="hl-hero-copy">Across Bengaluru’s heritage kitchens — small-batch Chakli, Kodubale, and Nippattu spun by hand and fried in cold-pressed sunflower oil.</p>
             <div id="heroCaptionCtas" class="hl-hero-ctas">
@@ -83,6 +86,14 @@
               <a href="#rail" class="hl-btn-ghost-ivory">Browse the Shelf</a>
             </div>
           </div>
+        </div>
+
+        <div class="hl-hero-scrub-hud">
+          <button type="button" id="heroGlideBtn" class="hl-glide-btn" aria-label="Play Auto-Glide" title="Auto-Glide 1080p Walkthrough">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          </button>
+          <span id="heroScrubLabel">SCROLL 1080P</span>
+          <div class="hl-scrub-track"><div id="heroScrubFill" class="hl-scrub-fill"></div></div>
         </div>
 
         <div class="hl-ticker" aria-hidden="true">
@@ -112,42 +123,54 @@
     </section>
 
     <!-- ======================================================================
-         ACT 3: "TRY THE CRUNCH." INTERACTIVE PAIRING STUDIO (VIDEO 00:12-00:20)
+         ACT 3: "TRY THE CRUNCH." 2-STATE MORPHING STUDIO (VIDEO 00:12 - 00:20)
          ====================================================================== -->
     <section id="try" class="hl-try-section">
       <div class="hl-container">
-        <div class="hl-eyebrow">CURATED COFFEE-BREAK PAIRINGS</div>
-        <h2 class="hl-heading">Try the <em>Crunch.</em></h2>
-        <p style="margin:10px 0 0;color:var(--ink-secondary);font-size:0.92rem;max-width:520px;">Five signature pouches, plated fresh. Tap any flavor to inspect angles and compose your complete snack tasting box.</p>
-
-        <div id="tryLineupGrid" class="hl-try-lineup"></div>
-
-        <div id="pairingStudioPanel" class="hl-pairing-panel">
-          <div class="hl-pair-visual">
-            <img id="pairMainImg" src="/projects/swalpa-heritage/assets/cutouts/pouch-chakli.png" alt="Selected Snack" class="hl-pair-main-img" />
-            <div id="pairAnglesRow" class="hl-pair-angles"></div>
+        <div class="hl-section-row-head" style="margin-bottom:0;">
+          <div>
+            <div class="hl-eyebrow">CURATED COFFEE-BREAK PAIRINGS</div>
+            <h2 class="hl-heading">Try the <em>Crunch.</em></h2>
+            <p style="margin:10px 0 0;color:var(--ink-secondary);font-size:0.92rem;max-width:520px;">Five signature pouches, plated fresh. Tap any pouch to open its full pairing studio and compose your box.</p>
           </div>
+          <button type="button" id="tryBackBtn" class="hl-btn-outline" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <span>All 5 Flavors</span>
+          </button>
+        </div>
 
-          <div class="hl-pair-sidebar">
-            <div>
-              <div id="pairBadge" class="hl-eyebrow" style="margin-bottom:4px;">SIGNATURE SELECTION</div>
-              <h3 id="pairTitle" class="font-serif" style="margin:0;font-size:2rem;font-weight:700;line-height:1.05;">Swalpa Classic Chakli</h3>
-              <p id="pairDesc" style="margin:8px 0 0;font-size:0.86rem;color:var(--ink-secondary);line-height:1.6;"></p>
+        <div id="tryViewport" class="hl-try-viewport">
+          <!-- State A: Clean Unboxed Runway Lineup -->
+          <div id="tryLineupGrid" class="hl-try-runway"></div>
+
+          <!-- State B: Focused Split Pairing Studio -->
+          <div id="pairingStudioPanel" class="hl-pairing-panel">
+            <div class="hl-pair-visual" id="pairVisualStage">
+              <img id="pairMainImg" src="/projects/swalpa-heritage/assets/cutouts/pouch-chakli.png" alt="Selected Snack" class="hl-pair-main-img" />
+              <div id="pairAnglesRow" class="hl-pair-angles"></div>
             </div>
 
-            <div>
-              <div class="font-mono" style="font-size:0.66rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px;">COMPLETE THE TASTING BOX</div>
-              <div id="pairChecklist" class="hl-pair-list"></div>
-            </div>
-
-            <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div class="hl-pair-sidebar">
               <div>
-                <div class="font-mono" style="font-size:0.66rem;text-transform:uppercase;color:var(--ink-muted);">BOX TOTAL</div>
-                <div id="pairTotalPrice" class="font-serif" style="font-size:1.85rem;font-weight:700;color:var(--maroon);line-height:1;">₹129</div>
+                <div id="pairBadge" class="hl-eyebrow" style="margin-bottom:4px;">SIGNATURE SELECTION</div>
+                <h3 id="pairTitle" class="font-serif" style="margin:0;font-size:2rem;font-weight:700;line-height:1.05;">Swalpa Classic Chakli</h3>
+                <p id="pairDesc" style="margin:8px 0 0;font-size:0.86rem;color:var(--ink-secondary);line-height:1.6;"></p>
               </div>
-              <button type="button" id="pairAddBoxBtn" class="hl-btn-maroon" style="padding:13px 26px;">
-                <span>Add full box to bag</span>
-              </button>
+
+              <div>
+                <div class="font-mono" style="font-size:0.66rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px;">COMPLETE THE TASTING BOX</div>
+                <div id="pairChecklist" class="hl-pair-list"></div>
+              </div>
+
+              <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <div class="font-mono" style="font-size:0.66rem;text-transform:uppercase;color:var(--ink-muted);">BOX TOTAL</div>
+                  <div id="pairTotalPrice" class="font-serif" style="font-size:1.85rem;font-weight:700;color:var(--maroon);line-height:1;">₹129</div>
+                </div>
+                <button type="button" id="pairAddBoxBtn" class="hl-btn-maroon" style="padding:13px 26px;">
+                  <span>Add full box to bag</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -155,7 +178,7 @@
     </section>
 
     <!-- ======================================================================
-         ACT 4: "PICK A BAG" VIBRANT COLOR-BLOCK POSTER CAROUSEL (00:21 - 00:27)
+         ACT 4: "PICK A BAG" 3D TILTED POSTER CAROUSEL (VIDEO 00:21 - 00:27)
          ====================================================================== -->
     <section id="posters" class="hl-posters-section">
       <div class="hl-container hl-section-row-head">
@@ -181,7 +204,7 @@
     </section>
 
     <!-- ======================================================================
-         ACT 5: "EVERY BATCH, ON THE SHELF." BOUTIQUE RAIL (VIDEO 00:28 - 00:43)
+         ACT 5: "EVERY BATCH, ON THE SHELF." 3D SWINGING BOUTIQUE RAIL (00:28-00:43)
          ====================================================================== -->
     <section id="rail" class="hl-rail-section">
       <div class="hl-container">
@@ -196,25 +219,43 @@
         </div>
       </div>
 
-      <div id="railStage" class="hl-rail-stage">
-        <div class="hl-rail-bar" aria-hidden="true"></div>
-        <div id="railItemsRow" class="hl-rail-items"></div>
-      </div>
+      <div id="railOuter" class="hl-rail-outer">
+        <div class="hl-rail-rod" aria-hidden="true"></div>
 
-      <div id="railInspector" class="hl-rail-inspector">
-        <div id="railInspKannada" class="hl-eyebrow" style="margin:0;">ಚಕ್ಕುಲಿ &middot; SMALL-BATCH FRESH</div>
-        <h3 id="railInspName" class="font-serif" style="margin:0;font-size:1.7rem;font-weight:700;">Swalpa Classic Chakli</h3>
-        <div id="railInspVariants" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;"></div>
-        <div style="display:flex;align-items:center;gap:14px;margin-top:4px;">
-          <strong id="railInspPrice" class="font-mono" style="font-size:1.08rem;color:var(--maroon);">₹129</strong>
-          <button type="button" id="railInspAddBtn" class="hl-btn-maroon">Add to bag</button>
-          <button type="button" id="railInspQvBtn" class="hl-btn-outline">Details</button>
+        <div id="railViewport" class="hl-rail-viewport">
+          <div id="railItemsRow" class="hl-rail-track"></div>
+        </div>
+
+        <div class="hl-rail-hint">DRAG OR SWIPE THE RAIL TO SWING HANGERS &middot; TAP ANY POUCH TO PULL IT FORWARD</div>
+
+        <!-- Pull-Forward Rack-Focus Popover Card (Video 00:35 - 00:42) -->
+        <div id="railPopover" class="hl-rail-popover" aria-live="polite">
+          <div style="width:100%;display:flex;align-items:center;justify-content:space-between;">
+            <span id="railInspKannada" class="hl-eyebrow" style="margin:0;">ಚಕ್ಕುಲಿ &middot; BEST SELLER</span>
+            <button type="button" id="railCloseFocusBtn" class="hl-close-btn" style="width:30px;height:30px;" aria-label="Return pouch to rail">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+          <h3 id="railInspName" class="font-serif" style="margin:0;font-size:1.75rem;font-weight:700;">Swalpa Classic Chakli</h3>
+          <p id="railInspDesc" style="margin:0;font-size:0.82rem;color:var(--ink-secondary);max-width:420px;"></p>
+          <div id="railInspVariants" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;"></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" id="railFocusPrev" class="hl-circle-btn" style="width:36px;height:36px;" aria-label="Previous hanging snack">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <strong id="railInspPrice" class="font-mono" style="font-size:1.12rem;color:var(--maroon);min-width:58px;">₹129</strong>
+            <button type="button" id="railInspAddBtn" class="hl-btn-maroon">Add to bag</button>
+            <button type="button" id="railInspQvBtn" class="hl-btn-outline" style="padding:10px 15px;">Details</button>
+            <button type="button" id="railFocusNext" class="hl-circle-btn" style="width:36px;height:36px;" aria-label="Next hanging snack">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         ACT 6: "CRAFTED IN TRADITION. FRIED IN LIGHT." LOOKBOOK (00:44 - 00:51)
+         ACT 6: "CRAFTED IN TRADITION. FRIED IN LIGHT." CONTINUOUS LOOKBOOK
          ====================================================================== -->
     <section id="lookbook" class="hl-lookbook-section">
       <div class="hl-container">
@@ -224,12 +265,14 @@
             <h2 class="hl-heading">Crafted in tradition.<br /><em>Fried in light.</em></h2>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
-            <p style="margin:0;max-width:360px;font-size:0.88rem;color:var(--ink-secondary);text-align:right;">Six small-batch kitchen portraits — photographed exactly as they are pressed, fried, and enjoyed across Bengaluru.</p>
+            <p style="margin:0;max-width:360px;font-size:0.88rem;color:var(--ink-secondary);text-align:right;">Small-batch portraits — photographed exactly as they are pressed, fried, and enjoyed across Bengaluru. Hover to pause.</p>
             <button type="button" id="lookbookBagBtn" class="hl-btn-maroon">View Bag (<span id="lookbookBagCount">0</span>)</button>
           </div>
         </div>
+      </div>
 
-        <div id="lookbookGrid" class="hl-lookbook-grid"></div>
+      <div class="hl-lookbook-marquee">
+        <div id="lookbookTrack" class="hl-lookbook-track"></div>
       </div>
 
       <div class="hl-editorial-strip" aria-hidden="true">
@@ -241,7 +284,7 @@
     </section>
 
     <!-- ======================================================================
-         ACT 7: "FEEL THE CRUNCH" EDITORIAL FILM + TRIPTYCH (VIDEO 00:52 - 00:54)
+         ACT 7: "FEEL THE CRUNCH" LIVE 1080P FILM + PARALLAX TRIPTYCHS
          ====================================================================== -->
     <section id="film" class="hl-film-section">
       <div class="hl-container">
@@ -249,27 +292,27 @@
         <h2 class="hl-heading">Feel the <em>crunch</em></h2>
 
         <div class="hl-film-triptych">
-          <div class="hl-film-side-grid">
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/chakli-process.jpg" alt="Chakli spiral craft" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/kodubale-kadhai.jpg" alt="Kodubale kadhai fresh" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/nippattu-rain.jpg" alt="Nippattu rainy evening" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/muruku-cozy.jpg" alt="Butter Muruku bowl" loading="lazy" /></div>
+          <div id="filmSideLeft" class="hl-film-side-grid">
+            <button type="button" class="hl-film-thumb" data-film-swap="chakli"><img src="/projects/swalpa-heritage/assets/products/chakli-process.jpg" alt="Chakli spiral craft" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="kodubale"><img src="/projects/swalpa-heritage/assets/products/kodubale-kadhai.jpg" alt="Kodubale kadhai fresh" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="nippattu"><img src="/projects/swalpa-heritage/assets/products/nippattu-rain.jpg" alt="Nippattu rainy evening" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="muruku"><img src="/projects/swalpa-heritage/assets/products/muruku-cozy.jpg" alt="Butter Muruku bowl" loading="lazy" /></button>
           </div>
 
           <div class="hl-film-center-box">
-            <img src="/projects/swalpa-heritage/assets/flow/hero-end-frame.jpg" alt="Swalpa Heritage Tasting Table" />
+            <video id="filmShowcaseVideo" src="/projects/swalpa-heritage/assets/flow/hero-flow.mp4" autoplay muted loop playsinline poster="/projects/swalpa-heritage/assets/flow/hero-end-frame.jpg"></video>
             <div class="hl-film-center-caption">
               <div class="font-mono" style="font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-bright);">BENGALURU SMALL-BATCH COLLECTOR SET</div>
-              <div class="font-serif" style="font-size:1.8rem;font-weight:600;line-height:1.05;">All Five Karnataka Classics &middot; ₹644</div>
+              <div class="font-serif" style="font-size:1.85rem;font-weight:600;line-height:1.05;">All Five Karnataka Classics &middot; ₹644</div>
               <button type="button" id="filmBuyCollectionBtn" class="hl-btn-maroon">Purchase this Collection</button>
             </div>
           </div>
 
-          <div class="hl-film-side-grid">
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/periperi-hero.jpg" alt="Peri Peri Chakli" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/chakli-hero.jpg" alt="Classic Chakli bowl" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/nippattu-hero.jpg" alt="Spiced Nippattu bowl" loading="lazy" /></div>
-            <div class="hl-film-thumb"><img src="/projects/swalpa-heritage/assets/products/combo-all5.jpg" alt="All 5 combo box" loading="lazy" /></div>
+          <div id="filmSideRight" class="hl-film-side-grid">
+            <button type="button" class="hl-film-thumb" data-film-swap="periperi"><img src="/projects/swalpa-heritage/assets/products/periperi-hero.jpg" alt="Peri Peri Chakli" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="chakli"><img src="/projects/swalpa-heritage/assets/products/chakli-hero.jpg" alt="Classic Chakli bowl" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="nippattu"><img src="/projects/swalpa-heritage/assets/products/nippattu-hero.jpg" alt="Spiced Nippattu bowl" loading="lazy" /></button>
+            <button type="button" class="hl-film-thumb" data-film-swap="combo-all5"><img src="/projects/swalpa-heritage/assets/products/combo-all5.jpg" alt="All 5 combo box" loading="lazy" /></button>
           </div>
         </div>
       </div>
@@ -283,7 +326,7 @@
         <div>
           <div class="hl-eyebrow">THE HOUSE REELS</div>
           <h2 class="hl-heading">Crunch, <em>in motion.</em></h2>
-          <p style="margin:8px 0 0;font-size:0.88rem;color:var(--ink-secondary);max-width:440px;">Five stories filmed where snacks are actually enjoyed — filter coffee desks, rainy balconies, and evening tea tables. Tap the center card to open full-screen.</p>
+          <p style="margin:8px 0 0;font-size:0.88rem;color:var(--ink-secondary);max-width:440px;">Five stories filmed where snacks are actually enjoyed — drag to spin the coverflow or tap the center reel to watch full-screen.</p>
         </div>
         <div class="hl-circle-nav-group">
           <button type="button" id="reelPrevBtn" class="hl-circle-btn" aria-label="Previous story">
@@ -299,7 +342,7 @@
     </section>
 
     <!-- ======================================================================
-         ACT 9: "THE FESTIVE COLLECTION" ARCHED FAN SHOWCASE (VIDEO 01:03-01:05)
+         ACT 9: "THE FESTIVE COLLECTION" SEMICIRCULAR ARCHED FAN (01:03-01:05)
          ====================================================================== -->
     <section id="festive" class="hl-festive-section">
       <div class="hl-container">
@@ -326,7 +369,7 @@
     </section>
 
     <!-- ======================================================================
-         ACT 10: "THREE FLAVORS, ONE BOX." KINETIC RIBBON WEAVE (01:06 - 01:10)
+         ACT 10: "THREE FLAVORS, ONE BOX." BRAIDED SILK-GOLD WEAVE (01:06-01:10)
          ====================================================================== -->
     <section id="weave" class="hl-weave-section">
       <div class="hl-container">
@@ -383,7 +426,7 @@
             <div>
               <h3 class="hl-footer-col-title">EXPLORE</h3>
               <ul class="hl-footer-list">
-                <li><a href="#hero">Boutique Walkthrough</a></li>
+                <li><a href="#hero">1080p Boutique Walkthrough</a></li>
                 <li><a href="#lookbook">Kitchen Archive</a></li>
                 <li><a href="#reels">Crunch in Motion</a></li>
                 <li><a href="#weave">Three Flavors, One Box</a></li>
@@ -426,7 +469,6 @@
        ======================================================================== -->
   <div id="hlBackdrop" class="hl-backdrop" aria-hidden="true"></div>
 
-  <!-- Slide-Over Shopping Bag Drawer -->
   <aside id="bagDrawer" class="hl-drawer" aria-label="Shopping Bag" aria-hidden="true">
     <div class="hl-drawer-head">
       <h2 class="font-serif" style="margin:0;font-size:1.45rem;font-weight:700;">Your Bag (<span id="drawerBagCount">0</span>)</h2>
@@ -465,7 +507,6 @@
     </div>
   </aside>
 
-  <!-- Track Orders Drawer -->
   <aside id="ordersDrawer" class="hl-drawer" aria-label="Track Orders" aria-hidden="true">
     <div class="hl-drawer-head">
       <h2 class="font-serif" style="margin:0;font-size:1.45rem;font-weight:700;">My Orders</h2>
@@ -476,7 +517,6 @@
     <div id="ordersDrawerBody" class="hl-drawer-body"></div>
   </aside>
 
-  <!-- Product Quick View Modal -->
   <div id="qvModal" class="hl-modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="hl-modal-card">
       <button type="button" id="closeQvBtn" class="hl-close-btn" style="position:absolute;top:16px;right:16px;z-index:5;" aria-label="Close quick view">
@@ -504,7 +544,6 @@
     </div>
   </div>
 
-  <!-- Fullscreen Story Reel Viewer Modal (Video 00:59 - 01:01) -->
   <div id="storyModal" class="hl-story-modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="hl-story-phone">
       <img id="storyModalImg" src="/projects/swalpa-heritage/assets/products/chakli-desk.jpg" alt="Story Reel" />
@@ -537,7 +576,6 @@
     </div>
   </div>
 
-  <!-- Immediate-Load Cookie Consent Banner -->
   <section id="cookieBanner" class="hl-cookie-banner" role="dialog" aria-label="Cookie Preferences">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E5BE62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -567,7 +605,6 @@
     </div>
   </section>
 
-  <!-- Toast -->
   <div id="hlToast" class="hl-toast" role="status" aria-live="polite">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E5BE62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
     <span id="hlToastText"></span>
