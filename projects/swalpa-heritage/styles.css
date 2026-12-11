@@ -100,318 +100,466 @@ section[id] {
 }
 
 /* ============================================================================
-   ACT 0: 3D BILLOWING CRIMSON & ZARI GOLD SILK CURTAIN CANVAS (00:00 - 00:01)
+   ACT 0: SWALPA SNACKS BRAND LOADING SCREEN & KODUBALE / CHAKLI RAIN
    ============================================================================ */
-.hl-curtain-stage {
+.swalpa-loader {
   position: fixed;
   inset: 0;
   z-index: 9000;
-  pointer-events: auto;
-  overflow: hidden;
-  transition: visibility 0.4s ease;
+  background: radial-gradient(circle at 50% 42%, #FFFDF8 0%, #FFF5E4 62%, #F9E6CD 100%);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.48s ease, visibility 0.62s ease;
+  will-change: transform, opacity;
 }
 
-.hl-curtain-stage.is-opened {
+.swalpa-loader.is-lifting {
+  transform: translateY(-100%);
+  opacity: 0;
   pointer-events: none;
+}
+
+.swalpa-loader.is-opened {
   visibility: hidden;
+  pointer-events: none;
+  display: none;
 }
 
-#curtainCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.hl-curtain-center {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
+.swalpa-loader-inner {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: #FFF7E8;
+  gap: 16px;
   text-align: center;
-  transition: opacity 0.42s var(--ease-out), transform 0.55s var(--ease-out);
 }
 
-.hl-curtain-stage.is-opening .hl-curtain-center {
-  opacity: 0;
-  transform: translateY(-24px) scale(0.94);
-}
-
-.hl-curtain-brand {
-  font-family: var(--font-serif);
-  font-size: clamp(2.6rem, 5.8vw, 4.5rem);
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  text-indent: 0.28em;
-  text-transform: uppercase;
-  color: #F4D27B;
-  text-shadow: 0 8px 30px rgba(24, 2, 5, 0.55);
-}
-
-.hl-curtain-sub {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(255, 245, 224, 0.86);
-}
-
-/* ============================================================================
-   FLOATING ROYAL MAROON PILL HEADER (VIDEO 00:01 - 01:12)
-   ============================================================================ */
-.hl-header {
-  position: fixed;
-  top: 14px;
-  left: 0;
-  right: 0;
-  z-index: 700;
+.swalpa-loader-orbit {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin-bottom: -158px;
+  animation: swalpaLoaderOrbit 6s linear infinite;
   pointer-events: none;
 }
 
-.hl-header-bar {
-  pointer-events: auto;
-  width: min(1160px, calc(100% - 28px));
-  margin-inline: auto;
-  height: 52px;
-  padding: 0 12px 0 20px;
+.swalpa-orbit-snack {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(90, 32, 10, 0.22));
+  animation: swalpaCounterSpin 6s linear infinite;
+}
+
+.swalpa-orbit-snack.is-kodubale { top: 0; left: 50%; margin-left: -22px; }
+.swalpa-orbit-snack.is-chakli { right: 0; top: 50%; margin-top: -22px; width: 48px; height: 48px; }
+.swalpa-orbit-snack.is-kodubale-2 { bottom: 0; left: 50%; margin-left: -22px; }
+.swalpa-orbit-snack.is-chakli-2 { left: 0; top: 50%; margin-top: -22px; width: 48px; height: 48px; }
+
+@keyframes swalpaLoaderOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes swalpaCounterSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.swalpa-loader-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 22px;
+  border-radius: 12px;
+  background: #C9131B;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', Arial Black, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 1.55rem;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 40px rgba(179, 11, 20, 0.30);
+  animation: swalpaBadgePop 0.52s var(--ease-spring) both;
+}
+
+@keyframes swalpaBadgePop {
+  from { opacity: 0; transform: scale(0.84) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.swalpa-loader-bar {
+  margin-top: 56px;
+  width: 156px;
+  height: 3.5px;
   border-radius: 999px;
-  background: rgba(84, 12, 22, 0.88);
-  border: 1px solid rgba(229, 190, 98, 0.26);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 12px 32px rgba(34, 6, 10, 0.24);
+  background: rgba(179, 11, 20, 0.14);
+  overflow: hidden;
+}
+
+.swalpa-loader-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #D30000 0%, #FBC500 100%);
+  transform-origin: left center;
+  animation: swalpaLoadSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes swalpaLoadSweep {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(1); }
+}
+
+.swalpa-loader-sub {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7A2322;
+}
+
+/* Exact swalpasnacks.com Raining Kodubale & Chakli Overlay */
+.snack-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snack-rain-piece {
+  position: absolute;
+  top: -110px;
+  width: var(--sz, 58px);
+  height: var(--sz, 58px);
+  object-fit: contain;
+  filter: drop-shadow(0 7px 9px rgba(60, 30, 7, 0.22));
+  opacity: 0;
+  animation: swalpaSnackFall var(--dur, 4.8s) linear var(--delay, 0s) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes swalpaSnackFall {
+  0% { opacity: 0; transform: translate3d(0, -80px, 0) rotate(0deg); }
+  8% { opacity: 0.96; }
+  90% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 28px), calc(100vh + 180px), 0) rotate(var(--rot, 380deg)); }
+}
+
+/* ============================================================================
+   EXACT SWALPASNACKS.COM DOUBLE-RED TOP BAR & STICKY PURE-WHITE NAVBAR
+   ============================================================================ */
+.swalpa-delivery-announcement {
+  background: #D30000;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 9px 16px;
+  font: 700 13px/1.35 'Plus Jakarta Sans', Inter, Arial, sans-serif;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.swalpa-delivery-announcement strong {
+  color: #FBC500;
+  font-weight: 800;
+}
+
+.swalpa-truck-ico {
+  flex-shrink: 0;
+}
+
+.swalpa-marquee {
+  min-height: 35px;
+  background: #C40E18;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.swalpa-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: 28px;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  animation: swalpaMar 34s linear infinite;
+}
+
+.swalpa-marquee:hover .swalpa-marquee-track {
+  animation-play-state: paused;
+}
+
+.swalpa-marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swalpa-marquee-track span::after {
+  content: "\2726";
+  margin-left: 28px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 10px;
+}
+
+@keyframes swalpaMar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.swalpa-topnav {
+  position: sticky;
+  top: 0;
+  z-index: 700;
+  background: #FFFFFF;
+  border-bottom: 1px solid #EFE4DA;
+  box-shadow: 0 2px 12px rgba(53, 23, 22, 0.04);
+}
+
+.swalpa-navwrap {
+  width: min(1260px, 94vw);
+  margin-inline: auto;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  color: #FFF9F0;
+  gap: 16px;
 }
 
-.hl-brand-link {
+.swalpa-wordmark {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.hl-brand-word {
-  font-family: var(--font-serif);
-  font-size: 1.32rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #B40B14;
+  font-family: 'Plus Jakarta Sans', Arial Black, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 0.88;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  color: #FFF7EB;
-  line-height: 1;
+  flex-shrink: 0;
+  padding: 4px 0;
 }
 
-.hl-nav-links {
+.swalpa-navlinks {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-.hl-nav-link {
-  padding: 7px 13px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(255, 248, 236, 0.8);
-  transition: background 0.2s ease, color 0.2s ease;
+  gap: 24px;
   white-space: nowrap;
 }
 
-.hl-nav-link:hover,
-.hl-nav-link.is-active {
-  background: rgba(255, 248, 236, 0.16);
-  color: #FFFFFF;
+.swalpa-navlinks .hl-nav-link {
+  padding: 6px 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #351716;
+  position: relative;
+  transition: color 0.2s ease;
 }
 
-.hl-header-actions {
+.swalpa-navlinks .hl-nav-link:hover,
+.swalpa-navlinks .hl-nav-link.is-active {
+  color: #D30000;
+}
+
+.swalpa-navlinks .hl-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #D30000;
+}
+
+.swalpa-nav-actions {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.hl-hdr-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 248, 236, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFF9F0;
+.swalpa-orders-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid #E8CFC0;
+  background: #FFF9F0;
+  color: #351716;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
-.hl-hdr-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  transform: scale(1.05);
+.swalpa-orders-btn:hover {
+  border-color: #C9131B;
+  color: #C9131B;
+  background: #FFF2EC;
 }
 
-.hl-bag-btn {
-  height: 36px;
-  padding: 0 13px 0 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(229, 190, 98, 0.42);
-  background: rgba(255, 248, 236, 0.12);
-  color: #FFF9F0;
+.swalpa-cartlink {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 6px;
+  background: #C9131B;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.22s var(--ease-spring), background 0.2s ease;
+  transition: background 0.2s ease, transform 0.22s var(--ease-spring);
 }
 
-.hl-bag-btn.is-bump { transform: scale(1.14); }
+.swalpa-cartlink:hover {
+  background: #AD0E15;
+}
 
-.hl-bag-badge {
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--gold-bright);
-  color: #241008;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 800;
-  display: inline-grid;
-  place-items: center;
+.swalpa-cartlink.is-bump {
+  transform: scale(1.12);
+}
+
+.swalpa-cart-dot {
+  opacity: 0.85;
 }
 
 /* ============================================================================
-   ACT 1: SCROLL-SCRUBBED 1080P GOOGLE FLOW WALKTHROUGH HERO (00:01 - 00:07)
+   ACT 1: EXACT SWALPASNACKS.COM LAUNCH SALE HERO & TRUST/CTA STRIP
    ============================================================================ */
-.hl-hero-section {
+.swalpa-hero {
   position: relative;
-  height: 340vh;
-  background: #1B0907;
+  background: #FFFFFF;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #EFE4DA;
 }
 
-.hl-hero-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
+.swalpa-hero-packshot {
   width: 100%;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  background: #E8D5BC;
 }
 
-.hl-hero-media-stack {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  background: #1B0907;
-}
-
-.hl-hero-frame,
-#heroScrubCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center center;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-#heroScrubCanvas {
-  z-index: 2;
+.swalpa-hero-packshot a {
   display: block;
-}
-
-.hl-hero-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background:
-    linear-gradient(180deg, rgba(24, 6, 8, 0.30) 0%, rgba(24, 6, 8, 0.02) 24%, rgba(24, 6, 8, 0.08) 58%, rgba(20, 6, 8, 0.78) 100%);
-  pointer-events: none;
-}
-
-#heroMotesCanvas {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
-  z-index: 4;
-  pointer-events: none;
 }
 
-.hl-hero-overlay {
-  position: relative;
-  z-index: 6;
-  width: min(1320px, calc(100% - 48px));
-  margin-inline: auto;
-  padding-bottom: 54px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: flex-end;
+.swalpa-hero-packshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 142px);
+  object-fit: cover;
+  object-position: center 44%;
+  animation: swalpaHeroReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hl-hero-overlay.is-right {
-  justify-content: flex-end;
-  text-align: right;
+@keyframes swalpaHeroReveal {
+  from { opacity: 0.86; transform: scale(1.018); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-.hl-hero-caption-box {
-  max-width: 530px;
-  color: #FFFBF4;
-  transition: opacity 0.38s var(--ease-out), transform 0.46s var(--ease-out);
-}
-
-.hl-hero-caption-box.is-switching {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.hl-hero-overlay.is-right .hl-hero-caption-box {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.hl-hero-title {
-  margin: 0 0 10px;
-  font-family: var(--font-serif);
-  font-size: clamp(2.2rem, 4.5vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.02;
-  color: #FFFFFF;
-  white-space: pre-line;
-  text-shadow: 0 4px 24px rgba(18, 4, 6, 0.55);
-}
-
-.hl-hero-copy {
-  margin: 0 0 18px;
-  font-size: clamp(0.86rem, 1.15vw, 0.98rem);
-  line-height: 1.62;
-  color: rgba(255, 248, 236, 0.9);
-  max-width: 440px;
-  text-shadow: 0 2px 14px rgba(18, 4, 6, 0.45);
-}
-
-.hl-hero-ctas {
+.swalpa-hero-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1180px, 92vw);
+  margin: 16px auto 0;
+  padding: 13px 18px;
+  border: 1px solid #E8CFC0;
+  border-radius: 14px;
+  background: #FFF9F0;
+}
+
+.swalpa-hero-strip-trust {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #351716;
+  letter-spacing: 0.01em;
+}
+
+.swalpa-hero-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+
+.swalpa-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #D71920;
+  color: #FFF9F0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.swalpa-hero-cta:hover {
+  background: #B41218;
+  transform: translateY(-1px);
+}
+
+.swalpa-hero-subcta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1.5px solid #800020;
+  background: #FFFFFF;
+  color: #800020;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.swalpa-hero-subcta:hover {
+  background: #800020;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .hl-btn-maroon {
@@ -2049,12 +2197,27 @@ section[id] {
 
 @media (max-width: 760px) {
   .hl-container { width: calc(100% - 28px); }
-  .hl-header-bar { width: calc(100% - 20px); padding: 0 8px 0 14px; height: 48px; }
-  .hl-brand-word { font-size: 1.05rem; letter-spacing: 0.16em; }
-  .hl-nav-links { display: none; }
-  .hl-bag-label { display: none; }
+  .swalpa-delivery-announcement { font-size: 11.5px; padding: 8px 12px; }
+  .swalpa-marquee { min-height: 32px; }
+  .swalpa-marquee-track { font-size: 9.5px; gap: 20px; }
+  .swalpa-marquee-track span::after { margin-left: 20px; }
+  .swalpa-navwrap { width: calc(100% - 20px); min-height: 50px; gap: 8px; }
+  .swalpa-wordmark { font-size: 13px; }
+  .swalpa-navlinks { flex: 1; min-width: 0; justify-content: center; gap: 14px; overflow: hidden; }
+  .swalpa-navlinks .hl-nav-link { font-size: 10px; letter-spacing: 0.05em; }
+  .swalpa-navlinks .hl-nav-link[data-nav="rail"],
+  .swalpa-navlinks .hl-nav-link[data-nav="film"] { display: none; }
+  .swalpa-orders-btn { display: none; }
+  .swalpa-cartlink { min-height: 34px; padding: 0 11px; font-size: 10.5px; }
 
-  .hl-hero-overlay { width: calc(100% - 28px); padding-bottom: 52px; }
+  .swalpa-hero { padding-bottom: 18px; }
+  .swalpa-hero-packshot img { max-height: 245px; object-fit: cover; object-position: center; }
+  .swalpa-hero-strip { padding: 11px 13px; margin-top: 12px; gap: 9px; }
+  .swalpa-hero-strip-trust { font-size: 11px; line-height: 1.4; }
+  .swalpa-hero-strip-actions { width: 100%; }
+  .swalpa-hero-cta, .swalpa-hero-subcta { flex: 1; min-height: 39px; font-size: 10px; padding: 0 10px; }
+  .snack-rain-piece { width: var(--sz-m, 43px); height: var(--sz-m, 43px); }
+
   .hl-arches-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .hl-try-runway { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hl-try-figure img { height: 158px; }

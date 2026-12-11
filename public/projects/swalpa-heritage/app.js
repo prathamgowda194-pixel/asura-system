@@ -722,19 +722,11 @@
      SCROLL CHOREOGRAPHY, GSAP REVEALS & INTERACTIVE BINDINGS
      -------------------------------------------------------------------------- */
   function initScrollAndEvents() {
-    const heroSec = document.getElementById('hero');
     const navLinks = document.querySelectorAll('.hl-nav-link');
-    const secIds = ['moods', 'try', 'posters', 'rail', 'reels', 'weave'];
+    const secIds = ['moods', 'try', 'rail', 'film', 'weave'];
 
     function onScroll() {
       const vh = window.innerHeight || 900;
-      if (heroSec && window.SWALPA_MOTION) {
-        const r = heroSec.getBoundingClientRect();
-        const stickyH = heroSec.firstElementChild ? heroSec.firstElementChild.offsetHeight : vh;
-        const scrollable = Math.max(1, heroSec.offsetHeight - stickyH);
-        const p = Math.max(0, Math.min(1, -r.top / scrollable));
-        window.SWALPA_MOTION.setHeroProgress(p);
-      }
       let active = '';
       secIds.forEach((id) => {
         const el = document.getElementById(id);
@@ -742,6 +734,10 @@
       });
       navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === active));
     }
+
+    document.getElementById('swalpaBrandHome')?.addEventListener('click', () => {
+      window.SWALPA_MOTION?.triggerSnackRain(24);
+    });
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('touchmove', onScroll, { passive: true });
