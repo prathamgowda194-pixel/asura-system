@@ -730,7 +730,8 @@
       const vh = window.innerHeight || 900;
       if (heroSec && window.SWALPA_MOTION) {
         const r = heroSec.getBoundingClientRect();
-        const scrollable = Math.max(1, heroSec.offsetHeight - vh);
+        const stickyH = heroSec.firstElementChild ? heroSec.firstElementChild.offsetHeight : vh;
+        const scrollable = Math.max(1, heroSec.offsetHeight - stickyH);
         const p = Math.max(0, Math.min(1, -r.top / scrollable));
         window.SWALPA_MOTION.setHeroProgress(p);
       }
@@ -743,31 +744,21 @@
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => { renderReels(); renderFestiveFan(); updatePoster3DTilt(); });
+    window.addEventListener('touchmove', onScroll, { passive: true });
+    window.addEventListener('resize', () => { onScroll(); renderReels(); renderFestiveFan(); updatePoster3DTilt(); });
     onScroll();
 
-    if (typeof Lenis !== 'undefined') {
-      const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-      function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-      requestAnimationFrame(raf);
-    }
-
-    // GSAP ScrollTrigger Staggered 3D Entrances & Film Triptych Parallax
+    // Purely additive scroll-parallax ONLY on flanking film triptychs — NEVER hide core content at opacity: 0!
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
 
-      gsap.from('.hl-arch-card', {
-        y: 36, opacity: 0, stagger: 0.08, duration: 0.72, ease: 'power3.out',
-        scrollTrigger: { trigger: '#moodsArchGrid', start: 'top 92%', once: true }
-      });
-
       gsap.to('#filmSideLeft', {
-        y: -26, ease: 'none',
+        y: -24, ease: 'none',
         scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true }
       });
 
       gsap.to('#filmSideRight', {
-        y: 26, ease: 'none',
+        y: 24, ease: 'none',
         scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true }
       });
     }
