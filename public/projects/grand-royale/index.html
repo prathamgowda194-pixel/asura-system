@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#120c09" />
+    <title>GRAND ROYALE: BLIND SILENCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script type="module" crossorigin src="./assets/index-DHfyHo8N.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DIf0SLdV.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top Luxury Brass HUD Bar -->
+      <header id="hud-top" class="hud-hidden">
+        <div class="hud-badge floor-badge" id="btn-tower-map" title="Hotel Floor Directory (00-100)">
+          <span class="hud-label">FLOOR</span>
+          <span class="hud-val" id="hud-floor-num">00</span>
+          <span class="hud-sub" id="hud-floor-name">GRAND MARBLE LOBBY</span>
+        </div>
+
+        <div class="hud-right-stack">
+          <div class="hud-badge target-badge">
+            <span class="hud-label">TARGETS</span>
+            <span class="hud-val crimson" id="hud-targets">0 / 0</span>
+          </div>
+          <button class="hud-icon-btn" id="btn-audio" aria-label="Toggle Sound">🔊</button>
+          <button class="hud-icon-btn" id="btn-restart" aria-label="Restart Floor">↻</button>
+        </div>
+      </header>
+
+      <!-- Player HP & Status Strip -->
+      <div id="hud-vitals" class="hud-hidden">
+        <div class="hp-track">
+          <div class="hp-fill" id="hud-hp-fill"></div>
+        </div>
+        <div class="vitals-row">
+          <span id="hud-stance">STEALTH</span>
+          <span id="hud-engine-tags">JOLT • RECAST • BLENDER 5.3</span>
+        </div>
+      </div>
+
+      <!-- Boss HP Bar (Floor 04 Enforcer) -->
+      <div id="boss-bar" class="hidden">
+        <div class="boss-title">ELITE ENFORCER — FLOOR 04 GUARDIAN</div>
+        <div class="boss-track"><div class="boss-fill" id="boss-hp-fill"></div></div>
+      </div>
+
+      <!-- Contextual Banner Toast -->
+      <div id="banner-toast" class="hidden"></div>
+
+      <!-- Bottom Mobile Tactical Controls -->
+      <div id="hud-controls" class="hud-hidden">
+        <div class="control-hint" id="control-hint">
+          TAP FLOOR TO PATH • DRAG TO STEER • APPROACH BEHIND FOR SILENT KILL
+        </div>
+        <div class="action-cluster">
+          <button id="btn-dodge" class="tac-btn dodge-btn" type="button">
+            <span class="btn-icon">⚡</span>
+            <span class="btn-text">DODGE</span>
+          </button>
+          <button id="btn-strike" class="tac-btn strike-btn" type="button">
+            <span class="btn-icon">⚔</span>
+            <span class="btn-text">STRIKE</span>
+          </button>
+          <button id="btn-blind" class="tac-btn blind-btn" type="button">
+            <span class="btn-icon">◎</span>
+            <span class="btn-text">BLIND SENSE</span>
+            <span class="btn-sub" id="blind-sub">PULSE / TOGGLE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title / Splash Overlay -->
+      <section id="overlay-title" class="modal-backdrop">
+        <div class="palace-card">
+          <div class="brass-crest">THE GRAND ROYALE • 100 FLOORS</div>
+          <h1 class="game-title">BLIND SILENCE</h1>
+          <p class="game-subtitle">
+            Ascend from Floor 00 to Floor 100. Hunt every syndicate assassin between lifts — switch into
+            <strong>Blind Sense</strong> to read footsteps and silhouettes through marble walls.
+          </p>
+
+          <div class="stack-pills">
+            <span>Blender 5.3 GLB</span>
+            <span>meshoptimizer</span>
+            <span>JoltPhysics WASM</span>
+            <span>Recast NavMesh</span>
+            <span>FastNoiseLite</span>
+          </div>
+
+          <button id="btn-play" class="primary-gold-btn" type="button">
+            ENTER FLOOR 00 — GRAND LOBBY
+          </button>
+          <button id="btn-open-directory" class="secondary-ghost-btn" type="button">
+            HOTEL ELEVATOR DIRECTORY (00–100)
+          </button>
+          <div id="loading-status" class="loading-status">Initializing studio engines…</div>
+        </div>
+      </section>
+
+      <!-- Floor Cleared / Game Over Modal -->
+      <section id="overlay-result" class="modal-backdrop hidden">
+        <div class="palace-card compact">
+          <div class="brass-crest" id="result-kicker">FLOOR CLEARED</div>
+          <h2 class="result-title" id="result-title">ELEVATOR UNLOCKED</h2>
+          <p class="result-desc" id="result-desc"></p>
+          <div class="stats-grid" id="result-stats"></div>
+          <button id="btn-result-primary" class="primary-gold-btn" type="button">NEXT FLOOR</button>
+          <button id="btn-result-secondary" class="secondary-ghost-btn" type="button">FLOOR DIRECTORY</button>
+        </div>
+      </section>
+
+      <!-- 100-Floor Tower Directory Modal -->
+      <section id="overlay-tower" class="modal-backdrop hidden">
+        <div class="palace-card tower-card">
+          <div class="tower-header">
+            <div>
+              <div class="brass-crest">GRAND ROYALE ELEVATOR PANEL</div>
+              <h2 class="result-title">FLOORS 00 – 100</h2>
+            </div>
+            <button id="btn-close-tower" class="hud-icon-btn" type="button">✕</button>
+          </div>
+          <p class="tower-note">
+            Vertical Slice Ready: <strong>Floors 00–04</strong> playable now. Floors 05–100 mapped in tower schema.
+          </p>
+          <div id="tower-grid" class="tower-grid"></div>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>
