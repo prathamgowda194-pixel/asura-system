@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#0d0907" />
-    <title>GRAND ROYALE: BLIND SILENCE</title>
+    <title>GRAND ROYALE: SILENT OUTBREAK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,14 +18,14 @@
       media="print"
       onload="this.media='all'"
     />
-    <script type="module" crossorigin src="./assets/index-ChchIuv_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-HiLiMbad.css">
+    <script type="module" crossorigin src="./assets/index-qAylY0oF.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CoWpRQJQ.css">
   </head>
   <body>
     <div id="app">
       <canvas id="game-canvas"></canvas>
 
-      <!-- Dynamic Floating Left Tactical Thumbstick (spawns under left thumb on drag) -->
+      <!-- Dynamic Floating Left Tactical Thumbstick -->
       <div id="floating-joystick" class="joystick-root hidden" aria-hidden="true">
         <svg class="joystick-ring" viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="54" fill="rgba(12, 9, 8, 0.34)" stroke="rgba(217, 177, 95, 0.52)" stroke-width="1.5" />
@@ -38,13 +38,37 @@
         <div id="joystick-puck" class="joystick-puck"></div>
       </div>
 
+      <!-- Seamless Automatic Brass Elevator Ascent Overlay (Zero User Input Required) -->
+      <div id="elevator-overlay" class="elevator-overlay hidden" aria-hidden="true">
+        <div class="elevator-dial-card">
+          <svg class="brass-dial-svg" viewBox="0 0 180 100">
+            <path d="M 16 90 A 74 74 0 0 1 164 90" fill="none" stroke="rgba(217,177,95,0.28)" stroke-width="4" />
+            <path d="M 26 90 A 64 64 0 0 1 154 90" fill="none" stroke="rgba(217,177,95,0.55)" stroke-width="1.5" stroke-dasharray="4 6" />
+            <g id="elevator-needle" transform="rotate(-65 90 90)">
+              <line x1="90" y1="90" x2="90" y2="24" stroke="#ff354b" stroke-width="3" stroke-linecap="round" />
+              <circle cx="90" cy="90" r="6" fill="#d9b15f" />
+            </g>
+          </svg>
+          <div class="elev-chapter" id="elev-chapter">CHAPTER I · QUARANTINE LOBBY</div>
+          <div class="elev-floors">
+            <span id="elev-from">F-00</span>
+            <svg class="elev-arrow-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M12 19V5m0 0l-6 6m6-6l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="elev-to" id="elev-to">F-01</span>
+          </div>
+          <div class="elev-wing-name" id="elev-wing-name">CONCIERGE MEZZANINE</div>
+          <div class="elev-progress-track"><div class="elev-progress-fill" id="elev-progress-fill"></div></div>
+        </div>
+      </div>
+
       <!-- Minimal Luxury Art-Deco Top Bar -->
       <header id="hud-top" class="hud-hidden">
         <div class="top-left-cluster">
           <button class="floor-plate" id="btn-tower-map" type="button" title="Open 00-100 Elevator Directory">
             <span class="floor-dial-num" id="hud-floor-num">00</span>
             <span class="floor-meta">
-              <span class="floor-kicker">GRAND ROYALE</span>
+              <span class="floor-kicker" id="hud-chapter-tag">CHAPTER I</span>
               <span class="floor-wing" id="hud-floor-name">GRAND MARBLE LOBBY</span>
             </span>
             <svg class="chevron-svg" viewBox="0 0 16 16" fill="none">
@@ -69,7 +93,7 @@
         <div class="top-right-cluster">
           <div class="target-tracker" aria-label="Remaining Targets">
             <div class="target-pips" id="hud-target-pips"></div>
-            <span class="target-count" id="hud-targets">3 LEFT</span>
+            <span class="target-count" id="hud-targets">4 TARGETS</span>
           </div>
 
           <button class="mini-orb-btn" id="btn-audio" type="button" aria-label="Toggle Sound">
@@ -83,7 +107,7 @@
             </svg>
           </button>
 
-          <button class="mini-orb-btn" id="btn-restart" type="button" aria-label="Restart Floor">
+          <button class="mini-orb-btn" id="btn-restart" type="button" aria-label="Instant Retry Floor">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M4 12a8 8 0 102.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -91,26 +115,36 @@
         </div>
       </header>
 
-      <!-- Floor 04 Boss Health Crest -->
+      <!-- DMC Style Rank & Shadow Overdrive Widget (Right Edge) -->
+      <div id="style-widget" class="style-widget hud-hidden">
+        <div class="style-rank-letter" id="style-rank-letter">D</div>
+        <div class="style-bar-track"><div class="style-bar-fill" id="style-bar-fill"></div></div>
+        <button id="btn-overdrive" class="overdrive-pill" type="button" disabled>
+          <span class="od-fill" id="od-fill"></span>
+          <span class="od-text" id="od-text">OVERDRIVE 0%</span>
+        </button>
+      </div>
+
+      <!-- Chapter Boss Health Crest -->
       <div id="boss-bar" class="hidden">
-        <div class="boss-title">ELITE ENFORCER — FLOOR 04 GUARDIAN</div>
+        <div class="boss-title" id="boss-title">BOSS</div>
         <div class="boss-track"><div class="boss-fill" id="boss-hp-fill"></div></div>
       </div>
 
-      <!-- Kinetic Combat Callout (SILENT EXECUTION / PERFECT DODGE / 3x COMBO) -->
+      <!-- Kinetic Combat Callout -->
       <div id="combat-callout" class="combat-callout hidden"></div>
 
       <!-- Floor Banner Toast -->
       <div id="banner-toast" class="hidden"></div>
 
-      <!-- Left Subtle Stealth Hint Pill (fades cleanly out of center view) -->
+      <!-- Subtle Bottom-Left Hint -->
       <div id="hud-hint" class="subtle-hint hud-hidden">
-        DRAG TO STEER • TAP TARGET TO HUNT
+        DRAG TO STEER • HOLD STRIKE FOR FLASH-DASH
       </div>
 
       <!-- AAA Right-Thumb Ergonomic Radial Action Arc (Zero Emojis — Bespoke Vector Medallions) -->
       <div id="hud-arc" class="thumb-arc hud-hidden">
-        <!-- Satellite 3 (Top-Right): DECOY COIN -->
+        <!-- Satellite 3: DECOY COIN -->
         <button id="btn-decoy" class="arc-orb orb-decoy" type="button" aria-label="Throw Decoy Coin">
           <svg class="cd-ring" viewBox="0 0 64 64">
             <circle class="cd-track" cx="32" cy="32" r="29" />
@@ -125,7 +159,7 @@
           <span class="orb-label">DECOY</span>
         </button>
 
-        <!-- Satellite 2 (Upper-Left of Arc): BLIND SENSE SONAR -->
+        <!-- Satellite 2: BLIND SENSE SONAR -->
         <button id="btn-blind" class="arc-orb orb-sonar" type="button" aria-label="Toggle Blind Sense Sonar">
           <svg class="sonar-spin-ring" viewBox="0 0 72 72">
             <circle cx="36" cy="36" r="33" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="16 10 4 10" />
@@ -138,7 +172,7 @@
           <span class="orb-label" id="blind-label">SONAR</span>
         </button>
 
-        <!-- Satellite 1 (Left of Primary): DODGE / SHADOW DASH -->
+        <!-- Satellite 1: DODGE / DASH -->
         <button id="btn-dodge" class="arc-orb orb-dodge" type="button" aria-label="Dodge Dash">
           <svg class="cd-ring" viewBox="0 0 64 64">
             <circle class="cd-track" cx="32" cy="32" r="29" />
@@ -151,30 +185,30 @@
           <span class="orb-label">DODGE</span>
         </button>
 
-        <!-- Anchor Primary Action Medallion (86px): STRIKE / EXECUTE / COUNTER -->
-        <button id="btn-strike" class="arc-orb orb-primary" type="button" aria-label="Strike or Execute">
-          <!-- 3-Segment Live Combo Ring -->
+        <!-- Primary Anchor Orb (88px): TAP = STRIKE / EXECUTE / CHAIN / COUNTER | HOLD = FLASH-DASH -->
+        <button id="btn-strike" class="arc-orb orb-primary" type="button" aria-label="Strike, Hold for Flash-Dash, or Execute">
           <svg class="combo-ring" viewBox="0 0 96 96">
             <circle class="combo-seg" id="combo-seg-1" cx="48" cy="48" r="44" />
             <circle class="combo-seg" id="combo-seg-2" cx="48" cy="48" r="44" />
             <circle class="combo-seg" id="combo-seg-3" cx="48" cy="48" r="44" />
+            <circle class="combo-seg" id="combo-seg-4" cx="48" cy="48" r="44" />
           </svg>
 
-          <!-- Mode 1: Twin Crossed Tactical Blades (STRIKE) -->
+          <!-- Mode: STRIKE -->
           <svg id="icon-strike" class="orb-svg primary-svg" viewBox="0 0 36 36" fill="none">
             <path d="M7 29l6-6m16-16L13 23m0 0l-3.5-3.5M13 23l3.5 3.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M29 29l-6-6M7 7l16 16m0 0l3.5-3.5M23 23l-3.5 3.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M24 7h5v5M12 7H7v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
 
-          <!-- Mode 2: Assassin Backstab Dagger + Crosshair (EXECUTE) -->
+          <!-- Mode: EXECUTE / CHAIN -->
           <svg id="icon-execute" class="orb-svg primary-svg hidden" viewBox="0 0 36 36" fill="none">
             <circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" />
             <path d="M18 5v20m0 0l-4-5m4 5l4-5M13 11h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <circle cx="18" cy="29.5" r="2" fill="currentColor" />
           </svg>
 
-          <!-- Mode 3: Shadow Counter Crescent (COUNTER) -->
+          <!-- Mode: COUNTER / FLASH CHARGE -->
           <svg id="icon-counter" class="orb-svg primary-svg hidden" viewBox="0 0 36 36" fill="none">
             <path d="M26 9A12 12 0 1010 27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
             <path d="M12 24L27 9m0 0h-8m8 0v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -187,43 +221,44 @@
       <!-- Title / Splash Overlay -->
       <section id="overlay-title" class="modal-backdrop">
         <div class="palace-card">
-          <div class="brass-crest">THE GRAND ROYALE • 100 FLOORS</div>
-          <h1 class="game-title">BLIND SILENCE</h1>
+          <div class="brass-crest">THE GRAND ROYALE • 25-FLOOR DEMO</div>
+          <h1 class="game-title">SILENT OUTBREAK</h1>
           <p class="game-subtitle">
-            Ascend from Floor 00 to Floor 100. Chain twin-blade combos, toss decoy coins, execute silent takedowns, and
-            switch into <strong>Blind Sense</strong> to hunt assassins through marble walls.
+            An acoustic bio-outbreak has consumed the 100-floor luxury hotel. Lure <strong>Blind Clickers &amp; Husks</strong>
+            onto Syndicate Guards, chain <strong>Phantom Blink-Executions</strong>, hold Strike for <strong>Flash-Dash Slashes</strong>,
+            and ascend seamlessly elevator-by-elevator through <strong>25 playable floors</strong>.
           </p>
 
           <div class="stack-pills">
-            <span>Blender 5.3 GLB</span>
-            <span>JoltPhysics WASM</span>
-            <span>Recast NavMesh</span>
-            <span>60FPS Pooled VFX</span>
+            <span>25 Playable Floors</span>
+            <span>5 Chapter Bosses</span>
+            <span>Infected vs Syndicate AI</span>
+            <span>Chain-Blink &amp; Flash-Dash</span>
           </div>
 
           <button id="btn-play" class="primary-gold-btn" type="button">
             ENTER FLOOR 00 — GRAND LOBBY
           </button>
           <button id="btn-open-directory" class="secondary-ghost-btn" type="button">
-            HOTEL ELEVATOR DIRECTORY (00–100)
+            ELEVATOR DIRECTORY (FLOORS 00–24 + 100)
           </button>
           <div id="loading-status" class="loading-status">Initializing studio engines…</div>
         </div>
       </section>
 
-      <!-- Floor Cleared / Game Over Modal -->
+      <!-- Defeat / Demo Complete Modal -->
       <section id="overlay-result" class="modal-backdrop hidden">
         <div class="palace-card compact">
-          <div class="brass-crest" id="result-kicker">FLOOR CLEARED</div>
-          <h2 class="result-title" id="result-title">ELEVATOR UNLOCKED</h2>
+          <div class="brass-crest" id="result-kicker">COMPROMISED</div>
+          <h2 class="result-title" id="result-title">ELIMINATED</h2>
           <p class="result-desc" id="result-desc"></p>
           <div class="stats-grid" id="result-stats"></div>
-          <button id="btn-result-primary" class="primary-gold-btn" type="button">NEXT FLOOR</button>
+          <button id="btn-result-primary" class="primary-gold-btn" type="button">INSTANT RETRY</button>
           <button id="btn-result-secondary" class="secondary-ghost-btn" type="button">FLOOR DIRECTORY</button>
         </div>
       </section>
 
-      <!-- 100-Floor Tower Directory Modal -->
+      <!-- 00-100 Elevator Directory Modal -->
       <section id="overlay-tower" class="modal-backdrop hidden">
         <div class="palace-card tower-card">
           <div class="tower-header">
@@ -238,7 +273,7 @@
             </button>
           </div>
           <p class="tower-note">
-            Vertical Slice Ready: <strong>Floors 00–04</strong> playable now. Floors 05–100 mapped in tower schema.
+            Demo Edition: <strong>Floors 00–24 (5 Chapters + 5 Bosses)</strong> unlocked &amp; playable! Floors 25–100 mapped for full launch.
           </p>
           <div id="tower-grid" class="tower-grid"></div>
         </div>
