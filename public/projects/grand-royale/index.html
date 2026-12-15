@@ -6,278 +6,233 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#0d0907" />
-    <title>GRAND ROYALE: SILENT OUTBREAK</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#020304" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Grand Royale: Blind Silence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
-    <script type="module" crossorigin src="./assets/index-CoduE0Na.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CoWpRQJQ.css">
+    <script type="module" crossorigin src="./assets/index-D5j5kI6z.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C6ROd6GK.css">
   </head>
   <body>
-    <div id="app">
-      <canvas id="game-canvas"></canvas>
+    <div id="viewport">
+      <div id="stage">
+        <canvas id="game-canvas"></canvas>
 
-      <!-- Dynamic Floating Left Tactical Thumbstick -->
-      <div id="floating-joystick" class="joystick-root hidden" aria-hidden="true">
-        <svg class="joystick-ring" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="54" fill="rgba(12, 9, 8, 0.34)" stroke="rgba(217, 177, 95, 0.52)" stroke-width="1.5" />
-          <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(217, 177, 95, 0.22)" stroke-width="1" stroke-dasharray="3 4" />
-          <line x1="60" y1="3" x2="60" y2="11" stroke="#d9b15f" stroke-width="2" />
-          <line x1="60" y1="109" x2="60" y2="117" stroke="#d9b15f" stroke-width="2" />
-          <line x1="3" y1="60" x2="11" y2="60" stroke="#d9b15f" stroke-width="2" />
-          <line x1="109" y1="60" x2="117" y2="60" stroke="#d9b15f" stroke-width="2" />
-        </svg>
-        <div id="joystick-puck" class="joystick-puck"></div>
-      </div>
-
-      <!-- Seamless Automatic Brass Elevator Ascent Overlay (Zero User Input Required) -->
-      <div id="elevator-overlay" class="elevator-overlay hidden" aria-hidden="true">
-        <div class="elevator-dial-card">
-          <svg class="brass-dial-svg" viewBox="0 0 180 100">
-            <path d="M 16 90 A 74 74 0 0 1 164 90" fill="none" stroke="rgba(217,177,95,0.28)" stroke-width="4" />
-            <path d="M 26 90 A 64 64 0 0 1 154 90" fill="none" stroke="rgba(217,177,95,0.55)" stroke-width="1.5" stroke-dasharray="4 6" />
-            <g id="elevator-needle" transform="rotate(-65 90 90)">
-              <line x1="90" y1="90" x2="90" y2="24" stroke="#ff354b" stroke-width="3" stroke-linecap="round" />
-              <circle cx="90" cy="90" r="6" fill="#d9b15f" />
-            </g>
-          </svg>
-          <div class="elev-chapter" id="elev-chapter">CHAPTER I · QUARANTINE LOBBY</div>
-          <div class="elev-floors">
-            <span id="elev-from">F-00</span>
-            <svg class="elev-arrow-svg" viewBox="0 0 24 24" fill="none">
-              <path d="M12 19V5m0 0l-6 6m6-6l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span class="elev-to" id="elev-to">F-01</span>
-          </div>
-          <div class="elev-wing-name" id="elev-wing-name">CONCIERGE MEZZANINE</div>
-          <div class="elev-progress-track"><div class="elev-progress-fill" id="elev-progress-fill"></div></div>
+        <!-- Matte Floating Left-Thumb Joystick -->
+        <div id="floating-joystick" class="joystick-root hidden" aria-hidden="true">
+          <div class="joystick-ring"></div>
+          <div id="joystick-puck" class="joystick-puck"></div>
         </div>
-      </div>
 
-      <!-- Minimal Luxury Art-Deco Top Bar -->
-      <header id="hud-top" class="hud-hidden">
-        <div class="top-left-cluster">
-          <button class="floor-plate" id="btn-tower-map" type="button" title="Open 00-100 Elevator Directory">
-            <span class="floor-dial-num" id="hud-floor-num">00</span>
-            <span class="floor-meta">
-              <span class="floor-kicker" id="hud-chapter-tag">CHAPTER I</span>
-              <span class="floor-wing" id="hud-floor-name">GRAND MARBLE LOBBY</span>
-            </span>
-            <svg class="chevron-svg" viewBox="0 0 16 16" fill="none">
-              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
+        <!-- World-Projected Thin Green Project Zomboid Timed-Action Overhead Bar -->
+        <div id="overhead-action" class="overhead-action hidden" aria-hidden="true">
+          <div class="overhead-track"><div id="overhead-fill" class="overhead-fill"></div></div>
+          <div id="overhead-label" class="overhead-label">SEARCHING</div>
+        </div>
 
-          <div class="vitals-strip">
-            <div class="hp-shell">
-              <div class="hp-fill" id="hud-hp-fill"></div>
-            </div>
-            <div class="stance-pill" id="hud-stance-pill">
-              <svg class="stance-eye" viewBox="0 0 20 14" fill="none">
-                <path d="M1.5 7C3.8 3.2 6.8 1.5 10 1.5C13.2 1.5 16.2 3.2 18.5 7C16.2 10.8 13.2 12.5 10 12.5C6.8 12.5 3.8 10.8 1.5 7Z" stroke="currentColor" stroke-width="1.5" />
-                <circle cx="10" cy="7" r="2.6" fill="currentColor" />
+        <!-- Top-Left Matte Project Zomboid Status Block -->
+        <header id="hud-top" class="hud-top hud-hidden">
+          <div class="pz-status-panel">
+            <button id="btn-floor-menu" class="pz-floor-btn" type="button" title="Select Hotel Floor (00-04)">
+              <span class="pz-floor-code" id="hud-floor-code">FL 00</span>
+              <span class="pz-floor-name" id="hud-floor-name">GRAND LOBBY</span>
+              <svg class="pz-chev" viewBox="0 0 12 12" fill="none">
+                <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
               </svg>
-              <span id="hud-stance">HIDDEN</span>
+            </button>
+            <div class="pz-vitals-row">
+              <div class="pz-hp-track"><div id="hud-hp-fill" class="pz-hp-fill"></div></div>
+              <span id="hud-hp-text" class="pz-hp-text">100</span>
+              <span id="hud-keys-badge" class="pz-key-badge hidden">KEY</span>
             </div>
-          </div>
-        </div>
-
-        <div class="top-right-cluster">
-          <div class="target-tracker" aria-label="Remaining Targets">
-            <div class="target-pips" id="hud-target-pips"></div>
-            <span class="target-count" id="hud-targets">4 TARGETS</span>
+            <div id="hud-objective" class="pz-objective">LOOT OFFICE KEYCARD · UNLOCK NORTH GATE</div>
           </div>
 
-          <button class="mini-orb-btn" id="btn-audio" type="button" aria-label="Toggle Sound">
-            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none">
-              <path d="M11 5L6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none">
-              <path d="M11 5L6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </button>
-
-          <button class="mini-orb-btn" id="btn-restart" type="button" aria-label="Instant Retry Floor">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M4 12a8 8 0 102.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- DMC Style Rank & Shadow Overdrive Widget (Right Edge) -->
-      <div id="style-widget" class="style-widget hud-hidden">
-        <div class="style-rank-letter" id="style-rank-letter">D</div>
-        <div class="style-bar-track"><div class="style-bar-fill" id="style-bar-fill"></div></div>
-        <button id="btn-overdrive" class="overdrive-pill" type="button" disabled>
-          <span class="od-fill" id="od-fill"></span>
-          <span class="od-text" id="od-text">OVERDRIVE 0%</span>
-        </button>
-      </div>
-
-      <!-- Chapter Boss Health Crest -->
-      <div id="boss-bar" class="hidden">
-        <div class="boss-title" id="boss-title">BOSS</div>
-        <div class="boss-track"><div class="boss-fill" id="boss-hp-fill"></div></div>
-      </div>
-
-      <!-- Kinetic Combat Callout -->
-      <div id="combat-callout" class="combat-callout hidden"></div>
-
-      <!-- Floor Banner Toast -->
-      <div id="banner-toast" class="hidden"></div>
-
-      <!-- Subtle Bottom-Left Hint -->
-      <div id="hud-hint" class="subtle-hint hud-hidden">
-        DRAG TO STEER • HOLD STRIKE FOR FLASH-DASH
-      </div>
-
-      <!-- AAA Right-Thumb Ergonomic Radial Action Arc (Zero Emojis — Bespoke Vector Medallions) -->
-      <div id="hud-arc" class="thumb-arc hud-hidden">
-        <!-- Satellite 3: DECOY COIN -->
-        <button id="btn-decoy" class="arc-orb orb-decoy" type="button" aria-label="Throw Decoy Coin">
-          <svg class="cd-ring" viewBox="0 0 64 64">
-            <circle class="cd-track" cx="32" cy="32" r="29" />
-            <circle id="cd-decoy" class="cd-progress" cx="32" cy="32" r="29" />
-          </svg>
-          <svg class="orb-svg" viewBox="0 0 28 28" fill="none">
-            <circle cx="14" cy="11" r="5.5" stroke="currentColor" stroke-width="1.8" />
-            <circle cx="14" cy="11" r="2.2" fill="currentColor" />
-            <path d="M7.5 19.5c2 1.8 4.2 2.5 6.5 2.5s4.5-.7 6.5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M4.5 22.8c2.8 2.1 6 3 9.5 3s6.7-.9 9.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
-          </svg>
-          <span class="orb-label">DECOY</span>
-        </button>
-
-        <!-- Satellite 2: BLIND SENSE SONAR -->
-        <button id="btn-blind" class="arc-orb orb-sonar" type="button" aria-label="Toggle Blind Sense Sonar">
-          <svg class="sonar-spin-ring" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="33" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="16 10 4 10" />
-          </svg>
-          <svg class="orb-svg" viewBox="0 0 32 32" fill="none">
-            <circle cx="16" cy="16" r="3" fill="currentColor" />
-            <path d="M9.5 11.2a8.2 8.2 0 000 9.6M22.5 11.2a8.2 8.2 0 010 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M5.5 7.8a13 13 0 000 16.4M26.5 7.8a13 13 0 010 16.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.72" />
-          </svg>
-          <span class="orb-label" id="blind-label">SONAR</span>
-        </button>
-
-        <!-- Satellite 1: DODGE / DASH -->
-        <button id="btn-dodge" class="arc-orb orb-dodge" type="button" aria-label="Dodge Dash">
-          <svg class="cd-ring" viewBox="0 0 64 64">
-            <circle class="cd-track" cx="32" cy="32" r="29" />
-            <circle id="cd-dodge" class="cd-progress" cx="32" cy="32" r="29" />
-          </svg>
-          <svg class="orb-svg" viewBox="0 0 32 32" fill="none">
-            <path d="M6 16h9M11 10l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
-            <path d="M18 8l8 8-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="orb-label">DODGE</span>
-        </button>
-
-        <!-- Primary Anchor Orb (88px): TAP = STRIKE / EXECUTE / CHAIN / COUNTER | HOLD = FLASH-DASH -->
-        <button id="btn-strike" class="arc-orb orb-primary" type="button" aria-label="Strike, Hold for Flash-Dash, or Execute">
-          <svg class="combo-ring" viewBox="0 0 96 96">
-            <circle class="combo-seg" id="combo-seg-1" cx="48" cy="48" r="44" />
-            <circle class="combo-seg" id="combo-seg-2" cx="48" cy="48" r="44" />
-            <circle class="combo-seg" id="combo-seg-3" cx="48" cy="48" r="44" />
-            <circle class="combo-seg" id="combo-seg-4" cx="48" cy="48" r="44" />
-          </svg>
-
-          <!-- Mode: STRIKE -->
-          <svg id="icon-strike" class="orb-svg primary-svg" viewBox="0 0 36 36" fill="none">
-            <path d="M7 29l6-6m16-16L13 23m0 0l-3.5-3.5M13 23l3.5 3.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M29 29l-6-6M7 7l16 16m0 0l3.5-3.5M23 23l-3.5 3.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M24 7h5v5M12 7H7v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-
-          <!-- Mode: EXECUTE / CHAIN -->
-          <svg id="icon-execute" class="orb-svg primary-svg hidden" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" />
-            <path d="M18 5v20m0 0l-4-5m4 5l4-5M13 11h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="18" cy="29.5" r="2" fill="currentColor" />
-          </svg>
-
-          <!-- Mode: COUNTER / FLASH CHARGE -->
-          <svg id="icon-counter" class="orb-svg primary-svg hidden" viewBox="0 0 36 36" fill="none">
-            <path d="M26 9A12 12 0 1010 27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M12 24L27 9m0 0h-8m8 0v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-
-          <span class="orb-label primary-label" id="strike-label">STRIKE</span>
-        </button>
-      </div>
-
-      <!-- Title / Splash Overlay -->
-      <section id="overlay-title" class="modal-backdrop">
-        <div class="palace-card">
-          <div class="brass-crest">THE GRAND ROYALE • 25-FLOOR DEMO</div>
-          <h1 class="game-title">SILENT OUTBREAK</h1>
-          <p class="game-subtitle">
-            An acoustic bio-outbreak has consumed the 100-floor luxury hotel. Lure <strong>Blind Clickers &amp; Husks</strong>
-            onto Syndicate Guards, chain <strong>Phantom Blink-Executions</strong>, hold Strike for <strong>Flash-Dash Slashes</strong>,
-            and ascend seamlessly elevator-by-elevator through <strong>25 playable floors</strong>.
-          </p>
-
-          <div class="stack-pills">
-            <span>25 Playable Floors</span>
-            <span>5 Chapter Bosses</span>
-            <span>Infected vs Syndicate AI</span>
-            <span>Chain-Blink &amp; Flash-Dash</span>
-          </div>
-
-          <button id="btn-play" class="primary-gold-btn" type="button">
-            ENTER FLOOR 00 — GRAND LOBBY
-          </button>
-          <button id="btn-open-directory" class="secondary-ghost-btn" type="button">
-            ELEVATOR DIRECTORY (FLOORS 00–24 + 100)
-          </button>
-          <div id="loading-status" class="loading-status">Initializing studio engines…</div>
-        </div>
-      </section>
-
-      <!-- Defeat / Demo Complete Modal -->
-      <section id="overlay-result" class="modal-backdrop hidden">
-        <div class="palace-card compact">
-          <div class="brass-crest" id="result-kicker">COMPROMISED</div>
-          <h2 class="result-title" id="result-title">ELIMINATED</h2>
-          <p class="result-desc" id="result-desc"></p>
-          <div class="stats-grid" id="result-stats"></div>
-          <button id="btn-result-primary" class="primary-gold-btn" type="button">INSTANT RETRY</button>
-          <button id="btn-result-secondary" class="secondary-ghost-btn" type="button">FLOOR DIRECTORY</button>
-        </div>
-      </section>
-
-      <!-- 00-100 Elevator Directory Modal -->
-      <section id="overlay-tower" class="modal-backdrop hidden">
-        <div class="palace-card tower-card">
-          <div class="tower-header">
-            <div>
-              <div class="brass-crest">GRAND ROYALE ELEVATOR PANEL</div>
-              <h2 class="result-title">FLOORS 00 – 100</h2>
+          <!-- Top-Center Contextual Container / Door / Lift Strip (Only visible near interactive object) -->
+          <div id="nearby-strip" class="pz-nearby-strip hidden">
+            <div class="pz-nearby-meta">
+              <div id="nearby-title" class="pz-nearby-title">FILING CABINET</div>
+              <div id="nearby-sub" class="pz-nearby-sub">Crowbar · Security Keycard</div>
             </div>
-            <button id="btn-close-tower" class="mini-orb-btn" type="button" aria-label="Close Directory">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <button id="btn-nearby-act" class="pz-nearby-btn" type="button">LOOT</button>
+          </div>
+
+          <!-- Top-Right Compact Utility Squares -->
+          <div class="pz-top-utils">
+            <button id="btn-fullscreen" class="pz-util-btn" type="button" aria-label="Enter Fullscreen Landscape" title="Fullscreen">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+              </svg>
+            </button>
+            <button id="btn-audio" class="pz-util-btn" type="button" aria-label="Toggle Audio" title="Sound">
+              <svg id="icon-sound-on" viewBox="0 0 20 20" fill="none">
+                <path d="M9 5L5.5 8H3v4h2.5L9 15V5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter" />
+                <path d="M12.5 7.5a3.8 3.8 0 010 5M15 5.3a6.8 6.8 0 010 9.4" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 20 20" fill="none">
+                <path d="M9 5L5.5 8H3v4h2.5L9 15V5z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M13 7.5l4 5M17 7.5l-4 5" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+            <button id="btn-restart" class="pz-util-btn" type="button" aria-label="Restart Floor" title="Restart Floor">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M4 10a6 6 0 101.8-4.2L4 7.5M4 4v3.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
               </svg>
             </button>
           </div>
-          <p class="tower-note">
-            Demo Edition: <strong>Floors 00–24 (5 Chapters + 5 Bosses)</strong> unlocked &amp; playable! Floors 25–100 mapped for full launch.
-          </p>
-          <div id="tower-grid" class="tower-grid"></div>
+        </header>
+
+        <!-- Bottom-Left Muted Status Log + Subtle Touch Anchor Hint -->
+        <div id="hud-left-footer" class="pz-left-footer hud-hidden">
+          <div id="status-log" class="pz-status-log hidden"></div>
+          <div class="pz-move-hint">DRAG LEFT TO MOVE</div>
         </div>
-      </section>
+
+        <!-- Bottom-Center Authentic Project Zomboid [1] [2] [3] Hotbar -->
+        <nav id="hud-hotbar" class="pz-hotbar hud-hidden" aria-label="Equipped Hotbar">
+          <button id="slot-1" class="pz-slot active" type="button">
+            <span class="slot-num">1</span>
+            <span id="slot-1-name" class="slot-name">POCKET KNIFE</span>
+          </button>
+          <button id="slot-2" class="pz-slot disabled" type="button">
+            <span class="slot-num">2</span>
+            <span id="slot-2-name" class="slot-name">EMPTY</span>
+          </button>
+          <button id="slot-3" class="pz-slot" type="button">
+            <span class="slot-num">3</span>
+            <span id="slot-3-name" class="slot-name">BANDAGE ×1</span>
+          </button>
+        </nav>
+
+        <!-- Bottom-Right Ergonomic Horizontal Matte Tactical Control Cluster -->
+        <div id="hud-controls" class="pz-controls hud-hidden">
+          <div class="pz-ctrl-row-top">
+            <button id="btn-crouch" class="pz-mini-toggle active" type="button" aria-label="Toggle Crouch">
+              <svg viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="4.5" r="2" stroke="currentColor" stroke-width="1.5" />
+                <path d="M6.5 11.5L9.5 8.5l3 2.5L11 15l3.5 1.5M9.5 8.5L7 14l-2 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+              <span>CROUCH</span>
+            </button>
+            <button id="btn-light" class="pz-mini-toggle active" type="button" aria-label="Toggle Flashlight">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M4 13l5-5 3 3-5 5H4v-3zM12 5l2-2M15 8h2.5M12 11l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+              <span>LIGHT</span>
+            </button>
+          </div>
+
+          <div class="pz-ctrl-main-grid">
+            <button id="btn-interact" class="pz-act-btn pz-act-interact" type="button" aria-label="Interact or Loot">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="6" width="16" height="12" stroke="currentColor" stroke-width="1.7" />
+                <path d="M9 11h6M12 6V4" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+              <span id="lbl-interact">USE</span>
+            </button>
+
+            <button id="btn-blind" class="pz-act-btn pz-act-sonar" type="button" aria-label="Toggle Blind Silence">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                <path d="M7.5 8.5a6.2 6.2 0 000 7M16.5 8.5a6.2 6.2 0 010 7M4.5 6a10 10 0 000 12M19.5 6a10 10 0 010 12" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <span id="lbl-blind">SENSE</span>
+            </button>
+
+            <button id="btn-shove" class="pz-act-btn pz-act-shove" type="button" aria-label="Shove Zombies">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 12h11M11 7l5 5-5 5M19 6v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+              </svg>
+              <span>SHOVE</span>
+            </button>
+
+            <button id="btn-attack" class="pz-act-btn pz-act-primary" type="button" aria-label="Attack">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="M6 22l15-15M15 7h6v6M8 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+              </svg>
+              <span id="lbl-attack">SWING</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grounded Matte Elevator Floor Transition Overlay -->
+        <div id="elevator-overlay" class="pz-elev-overlay hidden" aria-hidden="true">
+          <div class="pz-elev-box">
+            <div class="pz-elev-row">
+              <span id="elev-from">FL 00</span>
+              <span class="pz-elev-sep">→</span>
+              <span id="elev-to" class="pz-elev-accent">FL 01</span>
+            </div>
+            <div id="elev-name" class="pz-elev-name">BANQUET &amp; KITCHEN</div>
+            <div class="pz-elev-track"><div id="elev-fill" class="pz-elev-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Grounded Matte Horizontal Title Overlay -->
+        <section id="overlay-title" class="pz-modal">
+          <div class="pz-card pz-title-card">
+            <div class="pz-card-left">
+              <div class="pz-kicker">GRAND ROYALE · 5-FLOOR BUILD</div>
+              <h1 class="pz-title">BLIND SILENCE</h1>
+              <p class="pz-desc">
+                Darkness stops at every wall. Sweep your flashlight room to room, loot weapons and keycards,
+                and trigger <strong>Blind Sense</strong> to hear what stalks on the far side of closed doors.
+              </p>
+              <div id="loading-status" class="pz-loading">Loading hotel surfaces and models...</div>
+            </div>
+            <div class="pz-card-right">
+              <button id="btn-play" class="pz-btn-primary" type="button" disabled>
+                ENTER HOTEL (FULLSCREEN)
+              </button>
+              <button id="btn-open-floors" class="pz-btn-secondary" type="button">
+                SELECT FLOOR (00 – 04)
+              </button>
+              <div class="pz-key-hints">
+                <span>TOUCH: LEFT MOVE · RIGHT ACT</span>
+                <span>KB: WASD · E LOOT · Q SENSE · SPACE SHOVE · F LIGHT</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5-Floor Selector Modal -->
+        <section id="overlay-floors" class="pz-modal hidden">
+          <div class="pz-card pz-floor-card">
+            <div class="pz-modal-head">
+              <div>
+                <div class="pz-kicker">HOTEL DIRECTORY</div>
+                <h2 class="pz-subtitle">FLOORS 00 – 04</h2>
+              </div>
+              <button id="btn-close-floors" class="pz-util-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <div id="floor-list" class="pz-floor-list"></div>
+          </div>
+        </section>
+
+        <!-- Defeat / Escape Result Modal -->
+        <section id="overlay-result" class="pz-modal hidden">
+          <div class="pz-card pz-result-card">
+            <div id="result-kicker" class="pz-kicker">FLOOR 00</div>
+            <h2 id="result-title" class="pz-subtitle">YOU DIED</h2>
+            <p id="result-desc" class="pz-desc"></p>
+            <div id="result-stats" class="pz-stats"></div>
+            <div class="pz-result-actions">
+              <button id="btn-result-primary" class="pz-btn-primary" type="button">RETRY FLOOR</button>
+              <button id="btn-result-secondary" class="pz-btn-secondary" type="button">FLOOR SELECT</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
   </body>
