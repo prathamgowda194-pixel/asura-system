@@ -20,13 +20,22 @@
       media="print"
       onload="this.media='all'"
     />
-    <script type="module" crossorigin src="./assets/index-Dd_bINuE.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DpRDkZTX.css">
+    <script type="module" crossorigin src="./assets/index-CUIcDyxI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CDaEy2_X.css">
   </head>
   <body>
     <div id="viewport">
       <div id="stage">
         <canvas id="game-canvas"></canvas>
+
+        <!-- Minimal 4-Tick First-Person 3D Crosshair (Visible ONLY in 3D FPS Mode) -->
+        <div id="fps-crosshair" class="fps-crosshair hidden" aria-hidden="true">
+          <span class="ch-t"></span>
+          <span class="ch-b"></span>
+          <span class="ch-l"></span>
+          <span class="ch-r"></span>
+          <span class="ch-dot"></span>
+        </div>
 
         <!-- Matte Floating Left-Thumb Joystick -->
         <div id="floating-joystick" class="joystick-root hidden" aria-hidden="true">
@@ -53,12 +62,13 @@
             <div class="pz-vitals-row">
               <div class="pz-hp-track"><div id="hud-hp-fill" class="pz-hp-fill"></div></div>
               <span id="hud-hp-text" class="pz-hp-text">100</span>
+              <span id="hud-dog-badge" class="pz-dog-badge" title="Companion Dog">K9</span>
               <span id="hud-keys-badge" class="pz-key-badge hidden">KEY</span>
             </div>
             <div id="hud-objective" class="pz-objective">LOOT OFFICE KEYCARD · UNLOCK NORTH GATE</div>
           </div>
 
-          <!-- Top-Center Contextual Container / Door / Lift Strip (Only visible near interactive object) -->
+          <!-- Top-Center Contextual Container / Door / Lift Strip -->
           <div id="nearby-strip" class="pz-nearby-strip hidden">
             <div class="pz-nearby-meta">
               <div id="nearby-title" class="pz-nearby-title">FILING CABINET</div>
@@ -67,8 +77,15 @@
             <button id="btn-nearby-act" class="pz-nearby-btn" type="button">LOOT</button>
           </div>
 
-          <!-- Top-Right Compact Utility Squares -->
+          <!-- Top-Right 2D/3D Switch + Compact Utility Squares -->
           <div class="pz-top-utils">
+            <button id="btn-view-mode" class="pz-view-btn" type="button" aria-label="Switch 2D and First-Person 3D View" title="Switch 2D / 3D FPS (V)">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M10 3l6.5 3.6v6.8L10 17l-6.5-3.6V6.6L10 3z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M10 10l6.5-3.4M10 10L3.5 6.6M10 10v7" stroke="currentColor" stroke-width="1.3" opacity="0.7" />
+              </svg>
+              <span id="lbl-view-mode">3D FPS</span>
+            </button>
             <button id="btn-fullscreen" class="pz-util-btn" type="button" aria-label="Enter Fullscreen Landscape" title="Fullscreen">
               <svg viewBox="0 0 20 20" fill="none">
                 <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
@@ -95,22 +112,32 @@
         <!-- Bottom-Left Muted Status Log + Subtle Touch Anchor Hint -->
         <div id="hud-left-footer" class="pz-left-footer hud-hidden">
           <div id="status-log" class="pz-status-log hidden"></div>
-          <div class="pz-move-hint">DRAG LEFT TO MOVE</div>
+          <div id="move-hint" class="pz-move-hint">DRAG LEFT TO MOVE</div>
         </div>
 
-        <!-- Bottom-Center Authentic Project Zomboid [1] [2] [3] Hotbar -->
-        <nav id="hud-hotbar" class="pz-hotbar hud-hidden" aria-label="Equipped Hotbar">
-          <button id="slot-1" class="pz-slot active" type="button">
-            <span class="slot-num">1</span>
-            <span id="slot-1-name" class="slot-name">POCKET KNIFE</span>
+        <!-- Bottom-Center Minecraft-Style 3-Slot Weapon/Item Hotbar + Backpack Storage Toggle -->
+        <nav id="hud-hotbar" class="pz-hotbar hud-hidden" aria-label="3-Slot Hotbar and Backpack Storage">
+          <button id="slot-0" class="mc-slot active" type="button">
+            <span class="mc-num">1</span>
+            <span id="slot-0-name" class="mc-name">POCKET KNIFE</span>
+            <span id="slot-0-sub" class="mc-sub">34 DMG</span>
           </button>
-          <button id="slot-2" class="pz-slot disabled" type="button">
-            <span class="slot-num">2</span>
-            <span id="slot-2-name" class="slot-name">EMPTY</span>
+          <button id="slot-1" class="mc-slot" type="button">
+            <span class="mc-num">2</span>
+            <span id="slot-1-name" class="mc-name">BANDAGE</span>
+            <span id="slot-1-sub" class="mc-sub">×1</span>
           </button>
-          <button id="slot-3" class="pz-slot" type="button">
-            <span class="slot-num">3</span>
-            <span id="slot-3-name" class="slot-name">BANDAGE ×1</span>
+          <button id="slot-2" class="mc-slot empty" type="button">
+            <span class="mc-num">3</span>
+            <span id="slot-2-name" class="mc-name">EMPTY</span>
+            <span id="slot-2-sub" class="mc-sub"></span>
+          </button>
+          <button id="btn-pack" class="mc-pack-btn" type="button" title="Open Extra Backpack Storage (I)">
+            <svg viewBox="0 0 20 20" fill="none">
+              <rect x="4" y="6" width="12" height="11" stroke="currentColor" stroke-width="1.5" />
+              <path d="M7 6V4.5A2.5 2.5 0 019.5 2h1A2.5 2.5 0 0113 4.5V6M4 10h12" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            <span id="lbl-pack">PACK 0/6</span>
           </button>
         </nav>
 
@@ -165,6 +192,33 @@
           </div>
         </div>
 
+        <!-- Minecraft-Style Backpack & 3-Slot Hotbar Storage Drawer -->
+        <section id="overlay-inventory" class="pz-modal hidden">
+          <div class="pz-card pz-inv-card">
+            <div class="pz-modal-head">
+              <div>
+                <div class="pz-kicker">SURVIVOR INVENTORY · TAP TWO SLOTS TO SWAP</div>
+                <h2 class="pz-subtitle">HOTBAR (3) &amp; BACKPACK STORAGE (6)</h2>
+              </div>
+              <button id="btn-close-inv" class="pz-util-btn" type="button" aria-label="Close Inventory">✕</button>
+            </div>
+
+            <div class="inv-section-label">QUICK HOTBAR [1 – 3]</div>
+            <div id="inv-hotbar-grid" class="inv-grid inv-grid-3"></div>
+
+            <div class="inv-section-label">BACKPACK EXTRA STORAGE [6 SLOTS]</div>
+            <div id="inv-storage-grid" class="inv-grid inv-grid-6"></div>
+
+            <div class="inv-footer">
+              <div id="inv-meta" class="inv-meta">9MM AMMO: 0 · KEYCARDS: NONE</div>
+              <div class="inv-actions">
+                <button id="btn-inv-use" class="pz-nearby-btn" type="button" disabled>USE / EQUIP</button>
+                <button id="btn-inv-drop" class="pz-btn-secondary inv-drop-btn" type="button" disabled>DROP</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- Grounded Matte Elevator Floor Transition Overlay -->
         <div id="elevator-overlay" class="pz-elev-overlay hidden" aria-hidden="true">
           <div class="pz-elev-box">
@@ -190,8 +244,9 @@
               <div class="pz-kicker">GRAND ROYALE · 5-FLOOR BUILD</div>
               <h1 class="pz-title">BLIND SILENCE</h1>
               <p class="pz-desc">
-                Darkness stops at every wall. Sweep your flashlight room to room, loot weapons and keycards,
-                and trigger <strong>Blind Sense</strong> to hear what stalks on the far side of closed doors.
+                Switch seamlessly between <strong>2D Isometric</strong> and <strong>First-Person 3D</strong>,
+                scavenge extra weapons across <strong>3 hotbar + 6 backpack slots</strong>, and fight alongside
+                your loyal <strong>K9 companion dog</strong> who intercepts zombies in the dark.
               </p>
               <div id="loading-status" class="pz-loading">Loading hotel surfaces and models...</div>
             </div>
@@ -203,8 +258,8 @@
                 SELECT FLOOR (00 – 04)
               </button>
               <div class="pz-key-hints">
-                <span>TOUCH: LEFT MOVE · RIGHT ACT</span>
-                <span>KB: WASD · E LOOT · Q SENSE · SPACE SHOVE · F LIGHT</span>
+                <span>TOUCH: LEFT MOVE · RIGHT LOOK (3D) · TAP 3D FPS TO SWITCH</span>
+                <span>KB: WASD · V 2D/3D · I PACK · E LOOT · Q SENSE · SPACE SHOVE</span>
               </div>
             </div>
           </div>
