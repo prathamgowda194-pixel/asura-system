@@ -20,8 +20,8 @@
       media="print"
       onload="this.media='all'"
     />
-    <script type="module" crossorigin src="./assets/index-CUIcDyxI.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CDaEy2_X.css">
+    <script type="module" crossorigin src="./assets/index-sGV0KDQQ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DKI_ECBr.css">
   </head>
   <body>
     <div id="viewport">
@@ -52,18 +52,29 @@
         <!-- Top-Left Matte Project Zomboid Status Block -->
         <header id="hud-top" class="hud-top hud-hidden">
           <div class="pz-status-panel">
-            <button id="btn-floor-menu" class="pz-floor-btn" type="button" title="Select Hotel Floor (00-04)">
-              <span class="pz-floor-code" id="hud-floor-code">FL 00</span>
-              <span class="pz-floor-name" id="hud-floor-name">GRAND LOBBY</span>
-              <svg class="pz-chev" viewBox="0 0 12 12" fill="none">
-                <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-              </svg>
-            </button>
+            <div class="pz-status-head">
+              <button id="btn-floor-menu" class="pz-floor-btn" type="button" title="Select Hotel Floor (00-04)">
+                <span class="pz-floor-code" id="hud-floor-code">FL 00</span>
+                <span class="pz-floor-name" id="hud-floor-name">GRAND LOBBY</span>
+                <svg class="pz-chev" viewBox="0 0 12 12" fill="none">
+                  <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+                </svg>
+              </button>
+              <div class="pz-cash-wrap" title="Cash earned from zombies & hotel registers">
+                <span id="hud-cash" class="pz-cash">$75</span>
+                <span id="hud-cash-delta" class="pz-cash-delta hidden">+$35</span>
+              </div>
+            </div>
             <div class="pz-vitals-row">
+              <span class="pz-vital-lbl">HP</span>
               <div class="pz-hp-track"><div id="hud-hp-fill" class="pz-hp-fill"></div></div>
               <span id="hud-hp-text" class="pz-hp-text">100</span>
-              <span id="hud-dog-badge" class="pz-dog-badge" title="Companion Dog">K9</span>
               <span id="hud-keys-badge" class="pz-key-badge hidden">KEY</span>
+            </div>
+            <div class="pz-vitals-row pz-k9-row" title="K9 Companion Health (Feed Dog Food from Vending Machines)">
+              <span id="hud-dog-badge" class="pz-dog-badge">K9</span>
+              <div class="pz-hp-track pz-dog-track"><div id="hud-dog-hp-fill" class="pz-dog-hp-fill"></div></div>
+              <span id="hud-dog-hp-text" class="pz-hp-text">100</span>
             </div>
             <div id="hud-objective" class="pz-objective">LOOT OFFICE KEYCARD · UNLOCK NORTH GATE</div>
           </div>
@@ -127,10 +138,10 @@
             <span id="slot-1-name" class="mc-name">BANDAGE</span>
             <span id="slot-1-sub" class="mc-sub">×1</span>
           </button>
-          <button id="slot-2" class="mc-slot empty" type="button">
+          <button id="slot-2" class="mc-slot" type="button">
             <span class="mc-num">3</span>
-            <span id="slot-2-name" class="mc-name">EMPTY</span>
-            <span id="slot-2-sub" class="mc-sub"></span>
+            <span id="slot-2-name" class="mc-name">K9 MEAT CAN</span>
+            <span id="slot-2-sub" class="mc-sub">×1</span>
           </button>
           <button id="btn-pack" class="mc-pack-btn" type="button" title="Open Extra Backpack Storage (I)">
             <svg viewBox="0 0 20 20" fill="none">
@@ -144,6 +155,13 @@
         <!-- Bottom-Right Ergonomic Horizontal Matte Tactical Control Cluster -->
         <div id="hud-controls" class="pz-controls hud-hidden">
           <div class="pz-ctrl-row-top">
+            <button id="btn-inspect" class="pz-mini-toggle pz-flip-btn" type="button" aria-label="Weapon Flip Flourish" title="RIVALS Weapon Flip / Inspect (R)">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M4.5 9.5a5.5 5.5 0 019.6-3.6M15.5 10.5a5.5 5.5 0 01-9.6 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                <path d="M14.2 3.3v2.9h-2.9M5.8 16.7v-2.9h2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+              <span>FLIP</span>
+            </button>
             <button id="btn-crouch" class="pz-mini-toggle active" type="button" aria-label="Toggle Crouch">
               <svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="4.5" r="2" stroke="currentColor" stroke-width="1.5" />
@@ -219,9 +237,28 @@
           </div>
         </section>
 
-        <!-- Grounded Matte Elevator Floor Transition Overlay -->
+        <!-- Hotel Vending Machine Shop Modal (Dog Food, Med Bandages & 9mm Ammo) -->
+        <section id="overlay-vending" class="pz-modal hidden">
+          <div class="pz-card pz-vend-card">
+            <div class="pz-modal-head">
+              <div>
+                <div class="pz-kicker">HOTEL VENDING MACHINE · SPEND CASH</div>
+                <h2 id="vend-title" class="pz-subtitle">LOBBY VENDING MACHINE</h2>
+              </div>
+              <div class="vend-head-right">
+                <span id="vend-cash" class="pz-cash vend-cash">$75</span>
+                <span id="vend-dog-hp" class="vend-dog-pill">K9 100/100</span>
+                <button id="btn-close-vending" class="pz-util-btn" type="button" aria-label="Close Vending Machine">✕</button>
+              </div>
+            </div>
+            <div id="vending-list" class="vend-grid"></div>
+          </div>
+        </section>
+
+        <!-- Cinematic Walk-In Elevator Screen-Fade Floor Ride Overlay -->
         <div id="elevator-overlay" class="pz-elev-overlay hidden" aria-hidden="true">
-          <div class="pz-elev-box">
+          <div id="elevator-panel" class="pz-elev-box">
+            <div class="pz-elev-kicker">GRAND ROYALE ELEVATOR</div>
             <div class="pz-elev-row">
               <span id="elev-from">FL 00</span>
               <span class="pz-elev-sep">→</span>
@@ -244,9 +281,10 @@
               <div class="pz-kicker">GRAND ROYALE · 5-FLOOR BUILD</div>
               <h1 class="pz-title">BLIND SILENCE</h1>
               <p class="pz-desc">
-                Switch seamlessly between <strong>2D Isometric</strong> and <strong>First-Person 3D</strong>,
-                scavenge extra weapons across <strong>3 hotbar + 6 backpack slots</strong>, and fight alongside
-                your loyal <strong>K9 companion dog</strong> who intercepts zombies in the dark.
+                Switch seamlessly between <strong>2D Isometric</strong> and <strong>First-Person 3D</strong> with
+                custom weapon flip &amp; kill animations, earn <strong>Cash ($)</strong> to buy food from hotel
+                <strong>Vending Machines</strong> to heal &amp; revive your <strong>K9 companion</strong>, and ride
+                the walk-in <strong>Hotel Elevator</strong> floor by floor.
               </p>
               <div id="loading-status" class="pz-loading">Loading hotel surfaces and models...</div>
             </div>
@@ -258,8 +296,8 @@
                 SELECT FLOOR (00 – 04)
               </button>
               <div class="pz-key-hints">
-                <span>TOUCH: LEFT MOVE · RIGHT LOOK (3D) · TAP 3D FPS TO SWITCH</span>
-                <span>KB: WASD · V 2D/3D · I PACK · E LOOT · Q SENSE · SPACE SHOVE</span>
+                <span>TOUCH: LEFT MOVE · RIGHT LOOK (3D) · FLIP FOR WEAPON SPIN · 3D FPS SWITCH</span>
+                <span>KB: WASD · V 2D/3D · R FLIP · I PACK · E LOOT/SHOP · Q SENSE · SPACE SHOVE</span>
               </div>
             </div>
           </div>
