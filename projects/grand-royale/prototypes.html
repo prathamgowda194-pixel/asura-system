@@ -1,0 +1,1176 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE RESERVE — 5 Living Main Menu Prototypes (50 Floors · Coming Soon on Google Play)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #07080a; color: #eceef0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    #stage {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      background: #06070a;
+    }
+    #bg-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    /* Top Prototype Switcher Bar (for user testing & comparing all 5 ideas!) */
+    #proto-bar {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 40; display: flex; gap: 6px; padding: 6px 8px;
+      background: rgba(8, 10, 14, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 86, 114, 0.32); border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+      max-width: 96vw; overflow-x: auto;
+    }
+    .p-tab {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(24, 28, 34, 0.8);
+      color: #c8d0d8; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .p-tab:hover { border-color: rgba(255, 110, 134, 0.7); color: #fff; }
+    .p-tab.active {
+      background: linear-gradient(135deg, #e02d52, #9e1535);
+      border-color: #ff7e96; color: #fff;
+      box-shadow: 0 0 16px rgba(236, 46, 88, 0.55);
+    }
+    .p-tab.sound-btn { background: rgba(16, 42, 34, 0.85); border-color: rgba(80, 220, 150, 0.45); color: #8cf2bd; }
+    .p-tab.sound-btn.muted { background: rgba(44, 20, 22, 0.85); border-color: rgba(235, 90, 90, 0.45); color: #ff9a9a; }
+
+    /* Idea Description Banner (bottom-right subtle badge) */
+    #idea-card {
+      position: absolute; right: 16px; bottom: 16px; z-index: 30;
+      width: min(350px, 44vw); padding: 11px 14px;
+      background: rgba(9, 11, 16, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 3px solid #ff486c; border-radius: 8px;
+      pointer-events: none;
+    }
+    #idea-tag { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: #ff6b86; text-transform: uppercase; }
+    #idea-title { font-size: 15px; font-weight: 900; color: #fff; margin: 2px 0 4px; }
+    #idea-desc { font-size: 11.5px; line-height: 1.38; color: #b8c2cc; }
+
+    /* Left Main Menu Column */
+    #menu-wrap {
+      position: absolute; left: clamp(20px, 4.5vw, 58px); top: 50%; transform: translateY(-48%);
+      z-index: 25; display: flex; flex-direction: column; gap: 6px;
+      width: min(310px, 44vw);
+    }
+    .brand-kicker {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: #ff6e88;
+      text-transform: uppercase; text-shadow: 0 0 12px rgba(255, 64, 102, 0.7);
+    }
+    .brand-title {
+      font-size: clamp(28px, 4.6vw, 52px); font-weight: 950; line-height: 0.94;
+      letter-spacing: 0.04em; color: #fff;
+      text-shadow: 0 0 24px rgba(255, 52, 92, 0.65), 0 4px 16px rgba(0,0,0,0.95);
+    }
+    .brand-sub {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #c4ccd4;
+      margin-bottom: 14px; text-transform: uppercase;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+    }
+    .menu-btn {
+      position: relative; text-align: left; cursor: pointer;
+      background: linear-gradient(90deg, rgba(10, 12, 18, 0.78), rgba(10, 12, 18, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 3px solid rgba(255, 255, 255, 0.35);
+      color: #e8edf2; padding: 11px 16px; border-radius: 4px;
+      font-size: clamp(14px, 1.8vw, 18px); font-weight: 900; letter-spacing: 0.12em;
+      text-transform: uppercase; transition: all 0.14s ease;
+      display: flex; align-items: center; justify-content: space-between;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+    }
+    .menu-btn .meta {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #96a2ae;
+    }
+    .menu-btn:hover, .menu-btn.hovered {
+      background: linear-gradient(90deg, rgba(168, 18, 44, 0.74), rgba(60, 8, 18, 0.22));
+      border-color: rgba(255, 76, 108, 0.85); border-left-color: #ff385c;
+      color: #fff; transform: translateX(8px);
+      box-shadow: 0 0 22px rgba(255, 36, 74, 0.42);
+    }
+    .menu-btn:hover .meta, .menu-btn.hovered .meta { color: #ffd4dc; }
+    .menu-btn.exit-btn { margin-top: 8px; border-left-color: rgba(255, 70, 80, 0.6); }
+    .menu-btn.exit-btn:hover, .menu-btn.exit-btn.hovered {
+      background: linear-gradient(90deg, rgba(215, 16, 36, 0.88), rgba(90, 4, 14, 0.35));
+      border-color: #ff223a; color: #fff;
+      box-shadow: 0 0 32px rgba(255, 24, 48, 0.75);
+      animation: jitter 0.11s infinite;
+    }
+    @keyframes jitter {
+      0% { transform: translate(8px, 0px); }
+      33% { transform: translate(9px, -1px); }
+      66% { transform: translate(7px, 1px); }
+      100% { transform: translate(8px, 0px); }
+    }
+
+    /* Warning Toast when aiming at EXIT */
+    #exit-warning {
+      position: absolute; left: 50%; top: 68px; transform: translateX(-50%);
+      z-index: 35; padding: 7px 18px; border-radius: 4px;
+      background: rgba(185, 14, 30, 0.9); border: 1px solid #ff5468;
+      color: #fff; font-size: 12px; font-weight: 900; letter-spacing: 0.18em;
+      text-transform: uppercase; opacity: 0; pointer-events: none;
+      transition: opacity 0.14s ease; box-shadow: 0 0 28px rgba(255, 24, 48, 0.7);
+      white-space: nowrap;
+    }
+    #exit-warning.show { opacity: 1; }
+
+    /* Google Play Badge (bottom-left) */
+    #playstore-badge {
+      position: absolute; left: clamp(20px, 4.5vw, 58px); bottom: 16px; z-index: 25;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(8, 10, 14, 0.78); border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 12px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+      letter-spacing: 0.08em; color: #d6dde4;
+    }
+    #playstore-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #36e088;
+      box-shadow: 0 0 10px #36e088;
+    }
+    /* Toast feedback for clicking PLAY / EXIT */
+    #action-toast {
+      position: absolute; left: 50%; bottom: 86px; transform: translateX(-50%);
+      z-index: 38; padding: 10px 20px; border-radius: 6px;
+      background: rgba(12, 15, 22, 0.92); border: 1px solid rgba(255, 92, 122, 0.75);
+      color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+    #action-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Prototype Idea Selector -->
+    <div id="proto-bar">
+      <button class="p-tab active" data-idea="1">IDEA 1 · GATE STANDOFF</button>
+      <button class="p-tab" data-idea="2">IDEA 2 · SNIPER TOWER</button>
+      <button class="p-tab" data-idea="3">IDEA 3 · LAST ELEVATOR</button>
+      <button class="p-tab" data-idea="4">IDEA 4 · BLIND SONAR</button>
+      <button class="p-tab" data-idea="5">IDEA 5 · POV ECG DESK</button>
+      <button class="p-tab sound-btn" id="btn-sound">SFX: ON</button>
+    </div>
+
+    <div id="exit-warning">⚠ DON'T TRY TO LEAVE THE RESERVE</div>
+    <div id="action-toast"></div>
+
+    <!-- Main Menu Column -->
+    <div id="menu-wrap">
+      <div class="brand-kicker">50 FLOORS · MOBILE SURVIVAL HORROR</div>
+      <div class="brand-title">THE RESERVE</div>
+      <div class="brand-sub">LAST RESERVE TOWER · COMING SOON TO GOOGLE PLAY</div>
+
+      <button class="menu-btn" data-menu="play"><span>PLAY</span><span class="meta">FLOOR 01 / 50</span></button>
+      <button class="menu-btn" data-menu="floors"><span>50 FLOORS</span><span class="meta">ELEVATOR MAP</span></button>
+      <button class="menu-btn" data-menu="arsenal"><span>ARSENAL</span><span class="meta">WALL WEAPONS</span></button>
+      <button class="menu-btn" data-menu="settings"><span>SETTINGS</span><span class="meta">2D / 3D · HUD</span></button>
+      <button class="menu-btn exit-btn" data-menu="exit"><span>EXIT</span><span class="meta">LEAVE TOWER</span></button>
+    </div>
+
+    <div id="playstore-badge">
+      <span id="playstore-dot"></span>
+      <span>PRE-LAUNCH PROTOTYPE · HOVER / TAP EXIT TO TEST GUN STANDOFF</span>
+    </div>
+
+    <div id="idea-card">
+      <div id="idea-tag">PROTOTYPE 1 OF 5</div>
+      <div id="idea-title">Gate Standoff (Survivor + K9 Laser)</div>
+      <div id="idea-desc">Armed survivor + K9 guard the living LAST RESERVE gate. Hover any option to aim his red laser; hover EXIT and he snaps straight at YOU — click EXIT to get shot!</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ── 1. LOAD REAL VISUAL ASSETS (Cleaned LAST RESERVE Opening Page + Exact 15.mp4 Elevator Textures!) ──
+  const imgs = {};
+  for (const [k, src] of [
+    ['tower', 'proto-assets/last_reserve_clean.jpg'],
+    ['plaster', 'proto-assets/elev_peeling_plaster.png'],
+    ['steel', 'proto-assets/elev_steel_door_rust.png'],
+    ['jamb', 'proto-assets/elev_jamb_rust.png'],
+    ['panel', 'proto-assets/elev_panel_diffuse.png'],
+  ]) {
+    const im = new Image();
+    im.src = src;
+    imgs[k] = im;
+  }
+
+  // ── 2. REAL INTERNET SFX ENGINE (Mixkit Licensed Recordings — ZERO generated synth!) ──
+  let soundEnabled = true;
+  let ambientStarted = false;
+  const sfxPool = {};
+  const sfxFiles = {
+    rain: 'proto-assets/rain_thunder_loop.mp3',
+    thunder: 'proto-assets/thunder_rumble.mp3',
+    neon: 'proto-assets/neon_buzz.mp3',
+    cock: 'proto-assets/gun_cock.mp3',
+    shot: 'proto-assets/gun_shot_real.mp3',
+    glass: 'proto-assets/glass_shatter.mp3',
+    growl: 'proto-assets/dog_growl.mp3',
+    heart: 'proto-assets/heartbeat_real.mp3',
+    sonar: 'proto-assets/electric_shock.mp3',
+    ding: 'proto-assets/elev_ding.mp3',
+    doors: 'proto-assets/elev_doors_slide.mp3',
+    click: 'proto-assets/lock_click.mp3',
+  };
+  let rainAudio = null;
+  function unlockAudio() {
+    if (!soundEnabled || ambientStarted) return;
+    ambientStarted = true;
+    rainAudio = new Audio(sfxFiles.rain);
+    rainAudio.loop = true;
+    rainAudio.volume = 0.22;
+    rainAudio.play().catch(() => {});
+  }
+  function playSfx(name, vol = 0.6) {
+    if (!soundEnabled) return;
+    const src = sfxFiles[name];
+    if (!src) return;
+    const a = new Audio(src);
+    a.volume = Math.min(1, vol);
+    a.play().catch(() => {});
+  }
+  window.addEventListener('pointerdown', unlockAudio, { once: true });
+
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+    e.target.classList.toggle('muted', !soundEnabled);
+    if (rainAudio) rainAudio.volume = soundEnabled ? 0.22 : 0;
+  });
+
+  // ── 3. STATE & PROTOTYPE METADATA ──
+  const IDEAS = {
+    1: {
+      tag: 'PROTOTYPE 1 OF 5 · DIRECT 14.mp4 EVOLUTION',
+      title: 'Gate Standoff (Survivor + K9 Laser)',
+      desc: 'Armed survivor & K9 stand at the rain-swept LAST RESERVE gate. Hover buttons to laser-paint them; point at EXIT and he whips the gun straight at YOUR face!',
+    },
+    2: {
+      tag: 'PROTOTYPE 2 OF 5 · 50-FLOOR HORROR FACADE',
+      title: 'Sniper Tower & Tactical Flashlight',
+      desc: 'Move cursor to sweep a live flashlight across all 50 floors revealing zombies in windows. Hover EXIT for a blinding lobby sniper lock-on aimed right at you!',
+    },
+    3: {
+      tag: 'PROTOTYPE 3 OF 5 · PIXEL-EXACT 15.mp4 ELEVATOR',
+      title: 'The Last Elevator Portal',
+      desc: 'Stand inside our exact 15.mp4 rusted steel elevator overlooking the living LAST RESERVE tower. Hover EXIT and the steel doors slam half-shut with a gun aimed straight in!',
+    },
+    4: {
+      tag: 'PROTOTYPE 4 OF 5 · BLIND SILENCE ECHOLOCATION',
+      title: 'Blind Silence Sonar Menu',
+      desc: 'Click anywhere to pulse cyan sonar up all 50 floors exposing hidden crimson hordes & the Floor 50 Giant. Hover EXIT to drop into pitch-black wireframe gun standoff!',
+    },
+    5: {
+      tag: 'PROTOTYPE 5 OF 5 · DIEGETIC SECURITY FEED + ECG',
+      title: 'Live ECG Desk & POV 9mm Standoff',
+      desc: '5-layer 3D parallax security feed + live pulsing Medical ECG monitor (68→176 BPM). Hover EXIT to glitch the neon sign to NO ESCAPE as a POV 9mm racks right into your lens!',
+    },
+  };
+
+  let currentIdea = 1;
+  let hoveredMenu = null; // 'play' | 'floors' | 'arsenal' | 'settings' | 'exit' | null
+  let hoverRect = null;
+  let pointer = { x: W * 0.58, y: H * 0.48, nx: 0, ny: 0 };
+  let smoothPtr = { x: W * 0.58, y: H * 0.48, nx: 0, ny: 0 };
+
+  // Dynamic atmosphere state
+  const rain = Array.from({ length: 190 }, () => ({
+    x: Math.random() * 1920, y: Math.random() * 1080,
+    len: 14 + Math.random() * 24, spd: 580 + Math.random() * 440, a: 0.14 + Math.random() * 0.28,
+  }));
+  const fog = Array.from({ length: 14 }, (_, i) => ({
+    x: (i / 14) * 1800, y: 0.65 + (i % 4) * 0.08, r: 160 + (i % 3) * 90, spd: 14 + (i % 5) * 6,
+  }));
+  const sparks = [];
+  const sonarRings = [];
+  const bulletHoles = []; // Cracked glass impacts when user clicks EXIT!
+  let muzzleFlash = 0;
+  let screenShake = 0;
+  let lightning = 0;
+  let nextLightning = 3.2;
+  let neonFlicker = 1.0;
+  let exitHoldSec = 0;
+  let elevDoorClose = 0.0; // 0 = open, 1 = closed (Idea 3)
+  let currentEcgBpm = 68;
+  let ecgSamples = new Array(120).fill(0);
+  let ecgPhase = 0;
+
+  // Lit window coordinates normalized to the 1024x1024 LAST RESERVE image!
+  const windows50 = [];
+  for (let r = 0; r < 14; r++) {
+    for (let c = 0; c < 8; c++) {
+      const wx = 0.285 + c * 0.056;
+      const wy = 0.04 + r * 0.036;
+      if (wx > 0.54 && wy > 0.42 && wy < 0.55) continue; // skip neon sign
+      windows50.push({
+        u: wx, v: wy,
+        lit: Math.random() < 0.26,
+        hasZombie: Math.random() < 0.34,
+        phase: Math.random() * 20,
+      });
+    }
+  }
+
+  // Menu interactions
+  const warnEl = document.getElementById('exit-warning');
+  const toastEl = document.getElementById('action-toast');
+  let toastTimer = null;
+  function showToast(msg, ms = 2200) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function setHoveredMenu(key, el) {
+    if (hoveredMenu === key) return;
+    const prev = hoveredMenu;
+    hoveredMenu = key;
+    hoverRect = el ? el.getBoundingClientRect() : null;
+    document.querySelectorAll('.menu-btn').forEach((b) => b.classList.toggle('hovered', b.dataset.menu === key));
+
+    if (key === 'exit') {
+      exitHoldSec = 0;
+      warnEl.classList.add('show');
+      playSfx('cock', 0.85);
+      if (currentIdea === 1) playSfx('growl', 0.55);
+      if (currentIdea === 2) playSfx('heart', 0.72);
+      if (currentIdea === 3) playSfx('doors', 0.72);
+      if (currentIdea === 4) playSfx('sonar', 0.65);
+      if (currentIdea === 5) playSfx('neon', 0.70);
+    } else {
+      warnEl.classList.remove('show');
+      if (key) {
+        playSfx('click', 0.5);
+        if (currentIdea === 3) playSfx('ding', 0.42);
+        if (currentIdea === 4) {
+          sonarRings.push({ x: W * 0.55, y: H * 0.52, r: 10, maxR: Math.max(W, H) * 0.9, a: 1.0, col: '#28ecff' });
+        }
+      } else if (prev === 'exit' && currentIdea === 3) {
+        playSfx('doors', 0.45);
+      }
+    }
+  }
+
+  function fireExitShot() {
+    muzzleFlash = 1.0;
+    screenShake = 1.0;
+    playSfx('shot', 0.95);
+    setTimeout(() => playSfx('glass', 0.82), 55);
+    const bx = W * (0.48 + (Math.random() - 0.5) * 0.22);
+    const by = H * (0.44 + (Math.random() - 0.5) * 0.18);
+    bulletHoles.push({ x: bx, y: by, seed: Math.random() * 100, born: performance.now() / 1000 });
+    if (bulletHoles.length > 5) bulletHoles.shift();
+    showToast('BANG!! HE SHOT YOUR SCREEN FOR TRYING TO EXIT THE RESERVE!', 2600);
+  }
+
+  document.querySelectorAll('.menu-btn').forEach((btn) => {
+    btn.addEventListener('pointerenter', () => { unlockAudio(); setHoveredMenu(btn.dataset.menu, btn); });
+    btn.addEventListener('pointerleave', () => { if (hoveredMenu === btn.dataset.menu) setHoveredMenu(null, null); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); unlockAudio();
+      const k = btn.dataset.menu;
+      setHoveredMenu(k, btn);
+      if (k === 'exit') {
+        fireExitShot();
+      } else if (k === 'play') {
+        playSfx('ding', 0.65);
+        showToast('ENTERING THE RESERVE · FLOOR 01 OF 50 (PROTOTYPE PREVIEW)', 2000);
+      } else if (k === 'floors') {
+        showToast('50-FLOOR TOWER MANIFEST · ROOFTOP BOSS ON FLOOR 50', 2000);
+      } else if (k === 'arsenal') {
+        showToast('5 WALL-HUNG LEGENDARY SHADOW FIGHT 2 WEAPONS HIDDEN ACROSS FLOORS', 2000);
+      } else {
+        showToast('2D ISOMETRIC ↔ 360° FIRST-PERSON 3D · MOBILE TOUCH READY', 2000);
+      }
+    });
+  });
+
+  function switchIdea(num) {
+    currentIdea = num;
+    bulletHoles.length = 0;
+    sonarRings.length = 0;
+    setHoveredMenu(null, null);
+    document.querySelectorAll('.p-tab[data-idea]').forEach((t) => t.classList.toggle('active', Number(t.dataset.idea) === num));
+    const info = IDEAS[num];
+    document.getElementById('idea-tag').textContent = info.tag;
+    document.getElementById('idea-title').textContent = info.title;
+    document.getElementById('idea-desc').textContent = info.desc;
+    playSfx('click', 0.55);
+    if (num === 4) {
+      sonarRings.push({ x: W * 0.56, y: H * 0.52, r: 20, maxR: Math.max(W, H) * 0.95, a: 1.0, col: '#28ecff' });
+      playSfx('sonar', 0.55);
+    }
+    if (num === 3) playSfx('ding', 0.55);
+  }
+
+  document.querySelectorAll('.p-tab[data-idea]').forEach((tab) => {
+    tab.addEventListener('click', () => { unlockAudio(); switchIdea(Number(tab.dataset.idea)); });
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    pointer.nx = (e.clientX / W - 0.5) * 2; pointer.ny = (e.clientY / H - 0.5) * 2;
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    unlockAudio();
+    if (currentIdea === 4) {
+      sonarRings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: Math.max(W, H) * 0.95, a: 1.0, col: '#28ecff' });
+      playSfx('sonar', 0.62);
+    } else if (currentIdea === 2) {
+      playSfx('growl', 0.45);
+      showToast('SOMETHING MOVED BEHIND THAT WINDOW...', 1400);
+    }
+  });
+
+  // Expose clean deterministic API for live screen recording!
+  window.__protoApi = {
+    switchIdea,
+    hover: (key) => {
+      const btn = key ? document.querySelector(`.menu-btn[data-menu="${key}"]`) : null;
+      setHoveredMenu(key, btn);
+    },
+    movePtr: (nx, ny) => {
+      pointer.nx = nx; pointer.ny = ny;
+      pointer.x = (nx * 0.5 + 0.5) * W; pointer.y = (ny * 0.5 + 0.5) * H;
+    },
+    fireExit: fireExitShot,
+    pulseSonar: (rx = 0.56, ry = 0.52) => {
+      sonarRings.push({ x: W * rx, y: H * ry, r: 10, maxR: Math.max(W, H) * 0.95, a: 1.0, col: '#28ecff' });
+    },
+    clearHoles: () => { bulletHoles.length = 0; },
+  };
+
+  // ── 4. HELPER RENDERERS ──
+  function getTowerDrawRect(parallaxAmt = 14) {
+    // Cover-fit the 1024x1024 LAST RESERVE skyscraper so the neon sign, fence, and tower look crisp at any aspect ratio!
+    const img = imgs.tower;
+    if (!img || !img.complete || img.naturalWidth === 0) return { x: 0, y: 0, w: W, h: H };
+    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * 1.07;
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const ox = (W - dw) * 0.5 - smoothPtr.nx * parallaxAmt;
+    // Bias slightly toward lower-middle so BOTH the glowing LAST RESERVE neon sign AND the rusted gate + entrance doors shine!
+    const oy = (H - dh) * 0.56 - smoothPtr.ny * (parallaxAmt * 0.7);
+    return { x: ox, y: oy, w: dw, h: dh };
+  }
+
+  function drawLivingTowerBase(t, dt, parallaxAmt = 14, darken = 0.0) {
+    const r = getTowerDrawRect(parallaxAmt);
+    const img = imgs.tower;
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, r.x, r.y, r.w, r.h);
+    }
+
+    // 1. Flickering lit apartment windows & occasional lurking shadow figures across all 50 floors!
+    for (const w of windows50) {
+      const wx = r.x + w.u * r.w;
+      const wy = r.y + w.v * r.h;
+      const ww = r.w * 0.020;
+      const wh = r.h * 0.024;
+      const flk = Math.sin(t * 2.2 + w.phase) * Math.sin(t * 7.1 + w.phase * 1.7);
+      if (w.lit && flk > -0.65) {
+        ctx.fillStyle = `rgba(255, 224, 152, ${0.18 + 0.14 * Math.max(0, flk)})`;
+        ctx.fillRect(wx, wy, ww, wh);
+      }
+      // Idea 2 Flashlight reveals zombie silhouettes pressing against windows!
+      if (currentIdea === 2 && w.hasZombie) {
+        const d = Math.hypot(wx - smoothPtr.x, wy - smoothPtr.y);
+        if (d < 165) {
+          const vis = (1 - d / 165) * 0.92;
+          ctx.fillStyle = `rgba(255, 210, 140, ${vis * 0.45})`;
+          ctx.fillRect(wx, wy, ww, wh);
+          ctx.fillStyle = `rgba(12, 6, 8, ${vis})`;
+          ctx.beginPath();
+          ctx.arc(wx + ww * 0.5, wy + wh * 0.35, ww * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(wx + ww * 0.18, wy + wh * 0.55, ww * 0.64, wh * 0.45);
+          // Glowing red zombie eyes inside illuminated window!
+          ctx.fillStyle = `rgba(255, 42, 64, ${vis})`;
+          ctx.fillRect(wx + ww * 0.36, wy + wh * 0.30, 2.5, 2.5);
+          ctx.fillRect(wx + ww * 0.56, wy + wh * 0.30, 2.5, 2.5);
+        }
+      }
+    }
+
+    // 2. LIVING FLICKERING 'LAST RESERVE' NEON SIGN BLOOM + ELECTRIC SPARKS!
+    const neonX = r.x + 0.675 * r.w;
+    const neonY = r.y + 0.488 * r.h;
+    const isGlitchNoEscape = (currentIdea === 5 && hoveredMenu === 'exit');
+    if (Math.random() < 0.04) {
+      neonFlicker = 0.35 + Math.random() * 0.65;
+      if (Math.random() < 0.35) {
+        for (let k = 0; k < 4; k++) {
+          sparks.push({
+            x: neonX + (Math.random() - 0.5) * r.w * 0.18,
+            y: neonY + (Math.random() - 0.5) * r.h * 0.05,
+            vx: (Math.random() - 0.5) * 90, vy: 40 + Math.random() * 140, life: 0.4 + Math.random() * 0.4,
+          });
+        }
+      }
+    } else {
+      neonFlicker += (1.0 - neonFlicker) * Math.min(1, dt * 12);
+    }
+    const pulse = (0.78 + 0.22 * Math.sin(t * 4.5)) * neonFlicker;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const ng = ctx.createRadialGradient(neonX, neonY, 10, neonX, neonY, r.w * 0.22);
+    ng.addColorStop(0, `rgba(255, 62, 108, ${0.42 * pulse})`);
+    ng.addColorStop(0.5, `rgba(220, 32, 88, ${0.18 * pulse})`);
+    ng.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ng;
+    ctx.fillRect(neonX - r.w * 0.25, neonY - r.w * 0.25, r.w * 0.5, r.w * 0.5);
+    ctx.restore();
+
+    // Idea 5 EXIT Glitch: replaces neon sign with glowing crimson "NO ESCAPE"!!
+    if (isGlitchNoEscape) {
+      const gx = r.x + 0.55 * r.w, gy = r.y + 0.425 * r.h, gw = r.w * 0.25, gh = r.h * 0.125;
+      ctx.fillStyle = 'rgba(18, 8, 12, 0.92)';
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.save();
+      ctx.font = `900 ${Math.round(r.w * 0.042)}px "Segoe UI", Impact, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#ff1838'; ctx.shadowBlur = 22;
+      ctx.fillStyle = '#ff5270';
+      const jx = (Math.random() - 0.5) * 4;
+      ctx.fillText('NO', neonX + jx, neonY - r.h * 0.01);
+      ctx.fillText('ESCAPE', neonX - jx, neonY + r.h * 0.038);
+      ctx.restore();
+    }
+
+    // 3. Rolling Storm Clouds & Distant Lightning Flash!
+    nextLightning -= dt;
+    if (nextLightning <= 0) {
+      lightning = 0.85 + Math.random() * 0.35;
+      nextLightning = 5.5 + Math.random() * 6.5;
+      if (Math.random() < 0.65) playSfx('thunder', 0.30);
+    }
+    if (lightning > 0.01) {
+      ctx.fillStyle = `rgba(215, 192, 255, ${lightning * 0.26})`;
+      ctx.fillRect(0, 0, W, H * 0.65);
+      lightning *= Math.max(0, 1 - dt * 5.2);
+    }
+
+    // 4. Drifting Ground Mist across the Rusted Fence & Broken Walkway
+    for (const f of fog) {
+      f.x = (f.x + f.spd * dt) % (W + 460);
+      const fx = f.x - 230, fy = f.y * H;
+      const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, f.r);
+      fg.addColorStop(0, 'rgba(138, 152, 168, 0.09)');
+      fg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(fx, fy, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 5. Electric Neon Sparks falling
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 320 * dt; s.life -= dt;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(255, 178, 110, ${Math.min(1, s.life * 2)})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 0.03, s.y - s.vy * 0.03); ctx.stroke();
+    }
+
+    // 6. Slanted Driving Rain Streaks
+    ctx.strokeStyle = 'rgba(186, 206, 226, 0.24)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (const d of rain) {
+      d.x = (d.x - d.spd * 0.18 * dt + W + 80) % (W + 80);
+      d.y = (d.y + d.spd * dt) % (H + 60);
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * 0.18, d.y + d.len);
+    }
+    ctx.stroke();
+
+    if (darken > 0) {
+      ctx.fillStyle = `rgba(4, 6, 10, ${darken})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    return r;
+  }
+
+  /** Draw stylized gritty PSX/Zomboid Armed Survivor + K9 Dog (Idea 1 & Idea 4) with live gun-aiming laser! */
+  function drawArmedSurvivorAndDog(t, r, isWireframe = false) {
+    const cx = W * 0.66 - smoothPtr.nx * 18;
+    const groundY = H * 0.89;
+    const sc = Math.min(W, H) / 700;
+    const aimingAtUser = (hoveredMenu === 'exit');
+    const breathe = Math.sin(t * 2.8) * 2.5 * sc;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.beginPath(); ctx.ellipse(cx, groundY + 6 * sc, 56 * sc, 13 * sc, 0, 0, Math.PI * 2); ctx.fill();
+
+    // ── LOYAL K9 GERMAN SHEPHERD DOG standing beside Survivor! ──
+    const dx = cx + 82 * sc, dy = groundY - 4 * sc;
+    ctx.save();
+    ctx.translate(dx, dy);
+    const dogBob = Math.sin(t * (aimingAtUser ? 14 : 3.2)) * 2 * sc;
+    ctx.fillStyle = isWireframe ? 'rgba(20, 235, 255, 0.16)' : '#6e4e2e';
+    ctx.strokeStyle = isWireframe ? '#24ebff' : '#1b1410';
+    ctx.lineWidth = isWireframe ? 1.8 : 2;
+    // Body + saddle
+    ctx.beginPath(); ctx.roundRect(-30 * sc, -48 * sc + dogBob, 56 * sc, 24 * sc, 8 * sc); ctx.fill(); ctx.stroke();
+    if (!isWireframe) {
+      ctx.fillStyle = '#1e1c1b';
+      ctx.fillRect(-16 * sc, -48 * sc + dogBob, 28 * sc, 13 * sc);
+    }
+    // Legs
+    for (const lx of [-24, -10, 12, 22]) {
+      ctx.fillStyle = isWireframe ? 'rgba(20,235,255,0.2)' : '#523820';
+      ctx.fillRect(lx * sc, -25 * sc, 7 * sc, 25 * sc);
+      if (isWireframe) ctx.strokeRect(lx * sc, -25 * sc, 7 * sc, 25 * sc);
+    }
+    // Head + pointed ears (bares teeth & glowing amber eyes when EXIT is hovered!)
+    ctx.fillStyle = isWireframe ? 'rgba(20, 235, 255, 0.25)' : '#7a5632';
+    ctx.beginPath(); ctx.arc(-28 * sc, -54 * sc + dogBob, 14 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Ears
+    ctx.beginPath(); ctx.moveTo(-36 * sc, -64 * sc + dogBob); ctx.lineTo(-32 * sc, -78 * sc + dogBob); ctx.lineTo(-24 * sc, -64 * sc + dogBob); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-24 * sc, -64 * sc + dogBob); ctx.lineTo(-18 * sc, -78 * sc + dogBob); ctx.lineTo(-14 * sc, -62 * sc + dogBob); ctx.fill(); ctx.stroke();
+    // Eyes
+    ctx.fillStyle = aimingAtUser ? '#ff2a40' : '#ffcf66';
+    ctx.fillRect(-35 * sc, -57 * sc + dogBob, 4 * sc, 3 * sc);
+    ctx.fillRect(-26 * sc, -57 * sc + dogBob, 4 * sc, 3 * sc);
+    ctx.restore();
+
+    // ── ARMED SURVIVOR CHARACTER (inspired by 14.mp4 red-accent flannel/tactical jacket!) ──
+    ctx.save();
+    ctx.translate(cx, groundY);
+    const strokeCol = isWireframe ? (aimingAtUser ? '#ff2c48' : '#26ecff') : '#121418';
+    const jacketFill = isWireframe ? 'rgba(255, 38, 72, 0.14)' : '#462126';
+    const vestFill = isWireframe ? 'rgba(34, 232, 255, 0.14)' : '#1e242a';
+    const pantsFill = isWireframe ? 'rgba(34, 232, 255, 0.10)' : '#232c38';
+    const skinFill = isWireframe ? 'rgba(255, 60, 88, 0.20)' : '#b98f70';
+    ctx.lineWidth = isWireframe ? 2 : 2.2;
+    ctx.strokeStyle = strokeCol;
+
+    // Legs + Tactical Boots
+    ctx.fillStyle = pantsFill;
+    ctx.beginPath(); ctx.roundRect(-24 * sc, -108 * sc, 20 * sc, 96 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(4 * sc, -108 * sc, 20 * sc, 96 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isWireframe ? 'rgba(255,44,72,0.2)' : '#1b1412';
+    ctx.fillRect(-28 * sc, -18 * sc, 26 * sc, 18 * sc);
+    ctx.fillRect(2 * sc, -18 * sc, 26 * sc, 18 * sc);
+
+    // Torso (weathered crimson-flannel undershirt + dark tactical vest)
+    ctx.fillStyle = jacketFill;
+    ctx.beginPath(); ctx.roundRect(-34 * sc, -214 * sc + breathe, 68 * sc, 112 * sc, 10 * sc); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = vestFill;
+    ctx.beginPath(); ctx.roundRect(-26 * sc, -208 * sc + breathe, 52 * sc, 94 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+
+    // Left arm down at side
+    ctx.fillStyle = jacketFill;
+    ctx.beginPath(); ctx.roundRect(28 * sc, -206 * sc + breathe, 18 * sc, 82 * sc, 7 * sc); ctx.fill(); ctx.stroke();
+
+    // Head + fierce eyes staring at target / straight at camera!
+    ctx.fillStyle = skinFill;
+    ctx.beginPath(); ctx.roundRect(-17 * sc, -258 * sc + breathe, 34 * sc, 42 * sc, 10 * sc); ctx.fill(); ctx.stroke();
+    // Dark tactical hair/cap
+    ctx.fillStyle = isWireframe ? 'rgba(255,44,72,0.35)' : '#1d1a1c';
+    ctx.beginPath(); ctx.roundRect(-19 * sc, -264 * sc + breathe, 38 * sc, 16 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+    // Glowing intense gaze when aiming at EXIT!
+    ctx.fillStyle = aimingAtUser ? '#ff2442' : '#eef4fa';
+    const eyeShift = aimingAtUser ? 0 : -4 * sc;
+    ctx.fillRect((-9 + eyeShift / sc) * sc, -242 * sc + breathe, 5 * sc, 3 * sc);
+    ctx.fillRect((3 + eyeShift / sc) * sc, -242 * sc + breathe, 5 * sc, 3 * sc);
+
+    // ── AIMING RIGHT ARM + 9MM PISTOL + RED LASER SIGHT (EXACT 14.mp4 VIRAL MECHANIC!) ──
+    const shX = -28 * sc, shY = -196 * sc + breathe;
+    if (aimingAtUser) {
+      // SNAPS STRAIGHT AT CAMERA / USER WITH MASSIVE DRAMATIC CRIMSON LASER CONE!
+      const gunX = -8 * sc, gunY = -198 * sc + breathe;
+      ctx.fillStyle = jacketFill;
+      ctx.beginPath(); ctx.roundRect(shX - 4 * sc, shY - 8 * sc, 28 * sc, 22 * sc, 8 * sc); ctx.fill(); ctx.stroke();
+      // Foreshortened pistol barrel pointed dead-center INTO THE VIEWER'S EYES!
+      ctx.fillStyle = '#1b1f24'; ctx.strokeStyle = '#687482'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(gunX - 10 * sc, gunY - 12 * sc, 20 * sc, 24 * sc, 4 * sc); ctx.fill(); ctx.stroke();
+      // Dark bore hole of barrel staring straight at you!
+      ctx.fillStyle = '#050608';
+      ctx.beginPath(); ctx.arc(gunX, gunY - 2 * sc, 6.2 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff3650'; ctx.lineWidth = 1.6; ctx.stroke();
+      // Red laser emitter dot right beneath barrel
+      ctx.fillStyle = '#ff1c38';
+      ctx.beginPath(); ctx.arc(gunX, gunY + 8 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // HUGE WIDENING CRIMSON LASER CONE BEAMING STRAIGHT INTO THE CAMERA (EXACT 14.mp4 SIGNATURE!!)
+      const originX = cx + gunX, originY = groundY + gunY + 8 * sc;
+      const aimX = W * 0.42 + Math.sin(t * 9) * 10;
+      const aimY = H + 40;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const lg = ctx.createLinearGradient(originX, originY, aimX, aimY);
+      lg.addColorStop(0, 'rgba(255, 24, 52, 0.98)');
+      lg.addColorStop(0.55, 'rgba(255, 16, 40, 0.72)');
+      lg.addColorStop(1, 'rgba(255, 10, 32, 0.34)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(originX - 3, originY);
+      ctx.lineTo(originX + 3, originY);
+      ctx.lineTo(aimX + W * 0.16, aimY);
+      ctx.lineTo(aimX - W * 0.16, aimY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Intense lens glare bloom at gun barrel!
+      const gl = ctx.createRadialGradient(originX, originY, 2, originX, originY, 72 * sc);
+      gl.addColorStop(0, 'rgba(255, 220, 226, 0.95)');
+      gl.addColorStop(0.3, 'rgba(255, 28, 56, 0.78)');
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.arc(originX, originY, 72 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // Aim arm + pistol across at the hovered menu option (or smoothly track user pointer)!
+      const tgtX = hoverRect ? (hoverRect.right - 22) : Math.min(cx - 80 * sc, smoothPtr.x);
+      const tgtY = hoverRect ? (hoverRect.top + hoverRect.height * 0.5) : smoothPtr.y;
+      const worldShX = cx + shX, worldShY = groundY + shY;
+      const ang = Math.atan2(tgtY - worldShY, tgtX - worldShX);
+      const armLen = 62 * sc;
+      const muzzleX = worldShX + Math.cos(ang) * (armLen + 26 * sc);
+      const muzzleY = worldShY + Math.sin(ang) * (armLen + 26 * sc);
+
+      ctx.save();
+      ctx.translate(shX, shY);
+      ctx.rotate(ang);
+      ctx.fillStyle = jacketFill;
+      ctx.beginPath(); ctx.roundRect(0, -8 * sc, armLen, 16 * sc, 6 * sc); ctx.fill(); ctx.stroke();
+      // Pistol slide & grip
+      ctx.fillStyle = '#20262e'; ctx.strokeStyle = '#6c7682';
+      ctx.fillRect(armLen - 2 * sc, -7 * sc, 28 * sc, 9 * sc);
+      ctx.strokeRect(armLen - 2 * sc, -7 * sc, 28 * sc, 9 * sc);
+      ctx.fillRect(armLen - 2 * sc, 2 * sc, 9 * sc, 13 * sc);
+      ctx.restore();
+      ctx.restore();
+
+      // Crisp Red Laser Sight Painting the Hovered Menu Button!
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = 'rgba(255, 28, 54, 0.88)';
+      ctx.lineWidth = hoverRect ? 2.6 : 1.6;
+      ctx.shadowColor = '#ff1c38'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(muzzleX, muzzleY); ctx.lineTo(tgtX, tgtY); ctx.stroke();
+      // Glowing laser dot right on the menu text!
+      ctx.fillStyle = '#ff4862';
+      ctx.beginPath(); ctx.arc(tgtX, tgtY, hoverRect ? 5.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /** IDEA 2: Volumetric Flashlight Sweep + Hotel Doorway Sniper Glare on EXIT! */
+  function drawSniperTowerOverlay(t, r) {
+    const aimingAtUser = (hoveredMenu === 'exit');
+    // Dark atmospheric curtain punched open by cursor tactical flashlight!
+    ctx.save();
+    const fl = ctx.createRadialGradient(smoothPtr.x, smoothPtr.y, 18, smoothPtr.x, smoothPtr.y, 260);
+    fl.addColorStop(0, 'rgba(0,0,0,0)');
+    fl.addColorStop(0.55, 'rgba(4, 6, 10, 0.42)');
+    fl.addColorStop(1, 'rgba(4, 6, 10, 0.78)');
+    ctx.fillStyle = fl;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Sniper origin directly inside the shadowed LAST RESERVE double entrance doors!
+    const doorX = r.x + 0.465 * r.w;
+    const doorY = r.y + 0.72 * r.h;
+
+    if (aimingAtUser) {
+      exitHoldSec += 1 / 60;
+      const lockPct = Math.min(1, exitHoldSec / 2.6);
+      // Blinding Crimson Sniper Glint & Widening Laser Cone straight from hotel front doors!
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const sg = ctx.createRadialGradient(doorX, doorY, 4, doorX, doorY, 130);
+      sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.22, 'rgba(255, 32, 56, 0.92)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(doorX, doorY, 130, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 18, 42, 0.42)';
+      ctx.beginPath();
+      ctx.moveTo(doorX - 4, doorY); ctx.lineTo(doorX + 4, doorY);
+      ctx.lineTo(W * 0.72, H); ctx.lineTo(W * 0.28, H);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Tightening Crimson Sniper Scope Reticle Locking Directly Onto User!
+      const rad = 160 - lockPct * 95;
+      const sx = W * 0.56 + Math.sin(t * 15) * 4, sy = H * 0.50 + Math.cos(t * 13) * 4;
+      ctx.save();
+      ctx.strokeStyle = '#ff2640'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx - rad - 30, sy); ctx.lineTo(sx - 12, sy);
+      ctx.moveTo(sx + 12, sy); ctx.lineTo(sx + rad + 30, sy);
+      ctx.moveTo(sx, sy - rad - 30); ctx.lineTo(sx, sy - 12);
+      ctx.moveTo(sx, sy + 12); ctx.lineTo(sx, sy + rad + 30);
+      ctx.stroke();
+      ctx.font = '900 13px Consolas, monospace'; ctx.fillStyle = '#ff5468'; ctx.textAlign = 'center';
+      ctx.fillText(`SNIPER LOCK: ${Math.max(0, 2.6 - exitHoldSec).toFixed(1)}s`, sx, sy + rad + 26);
+      ctx.restore();
+    } else {
+      const tgtX = hoverRect ? hoverRect.right - 14 : smoothPtr.x;
+      const tgtY = hoverRect ? hoverRect.top + hoverRect.height * 0.5 : smoothPtr.y;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = 'rgba(255, 32, 56, 0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(doorX, doorY); ctx.lineTo(tgtX, tgtY); ctx.stroke();
+      ctx.fillStyle = '#ff3852'; ctx.beginPath(); ctx.arc(tgtX, tgtY, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /** IDEA 3: Pixel-Exact 15.mp4 Elevator Interior Framing the Living LAST RESERVE Skyscraper! */
+  function drawLastElevatorPortal(t, dt) {
+    const targetClose = hoveredMenu === 'exit' ? 0.54 : (hoveredMenu === 'play' ? 0.0 : 0.16);
+    elevDoorClose += (targetClose - elevDoorClose) * Math.min(1, dt * 6.5);
+
+    const sideW = W * 0.11;
+    const panelW = Math.min(205, W * 0.19);
+    const doorAreaL = sideW + 18;
+    const doorAreaR = W - sideW - panelW - 18;
+    const doorSpan = (doorAreaR - doorAreaL) * 0.5;
+    const slideShift = (1.0 - elevDoorClose) * (doorSpan * 0.86);
+
+    // 1. Twin Brushed-Steel Doors with Rusted Window Sills (sliding open to reveal living LAST RESERVE!)
+    for (const isRight of [false, true]) {
+      const dx = isRight ? (doorAreaL + doorSpan + slideShift) : (doorAreaL - slideShift);
+      const dw = doorSpan;
+      // Draw steel door frame around clear window cutout!
+      const winX = dx + dw * 0.16, winY = H * 0.08, winW = dw * 0.68, winH = H * 0.52;
+      ctx.save();
+      if (imgs.steel && imgs.steel.complete && imgs.steel.naturalWidth > 0) {
+        // Lower rust-streaked steel kick panel right below window!
+        ctx.drawImage(imgs.steel, dx, winY + winH, dw, H - (winY + winH));
+        // Left, Right & Top steel stiles
+        ctx.fillStyle = '#525860';
+        ctx.fillRect(dx, 0, dw, winY);
+        ctx.fillRect(dx, winY, winX - dx, winH);
+        ctx.fillRect(winX + winW, winY, (dx + dw) - (winX + winW), winH);
+      } else {
+        ctx.fillStyle = '#4e545c'; ctx.fillRect(dx, 0, dw, H);
+      }
+      // Clear dark tinted window glass + brushed riveted steel bezel!
+      ctx.fillStyle = 'rgba(12, 16, 22, 0.22)';
+      ctx.fillRect(winX, winY, winW, winH);
+      ctx.strokeStyle = '#9aa2ac'; ctx.lineWidth = 5;
+      ctx.strokeRect(winX, winY, winW, winH);
+      ctx.strokeStyle = '#181b20'; ctx.lineWidth = 2;
+      ctx.strokeRect(winX - 3, winY - 3, winW + 6, winH + 6);
+      // 4 silver corner rivets
+      ctx.fillStyle = '#d4dae0';
+      for (const [rx, ry] of [[winX + 4, winY + 4], [winX + winW - 4, winY + 4], [winX + 4, winY + winH - 4], [winX + winW - 4, winY + winH - 4]]) {
+        ctx.beginPath(); ctx.arc(rx, ry, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 2. When hovering EXIT: Armed silhouette steps into the half-closed steel door gap aiming straight AT YOU!
+    if (hoveredMenu === 'exit') {
+      const gx = (doorAreaL + doorAreaR) * 0.5;
+      const gy = H * 0.56;
+      // Shadowy silhouette
+      ctx.fillStyle = 'rgba(10, 8, 12, 0.94)';
+      ctx.beginPath(); ctx.arc(gx, gy - 84, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(gx - 58, gy - 46, 116, 260, 22); ctx.fill();
+      // Aimed barrel + blinding crimson laser cone right into the elevator cabin!
+      ctx.fillStyle = '#161a20'; ctx.strokeStyle = '#ff324c'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(gx + 16, gy - 12, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const lg = ctx.createLinearGradient(gx + 16, gy - 4, W * 0.5, H);
+      lg.addColorStop(0, 'rgba(255, 28, 52, 0.96)');
+      lg.addColorStop(1, 'rgba(255, 14, 36, 0.28)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(gx + 12, gy - 4); ctx.lineTo(gx + 20, gy - 4);
+      ctx.lineTo(W * 0.72, H); ctx.lineTo(W * 0.28, H);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Left & Right Peeling Concrete/Plaster Cabin Side Walls + Rusted Steel Jambs (EXACT 15.mp4!)
+    if (imgs.plaster && imgs.plaster.complete && imgs.plaster.naturalWidth > 0) {
+      ctx.drawImage(imgs.plaster, 0, 0, sideW, H);
+      ctx.drawImage(imgs.plaster, W - sideW, 0, sideW, H);
+    }
+    if (imgs.jamb && imgs.jamb.complete && imgs.jamb.naturalWidth > 0) {
+      ctx.drawImage(imgs.jamb, sideW - 2, 0, 24, H);
+      ctx.drawImage(imgs.jamb, doorAreaR - 4, 0, 24, H);
+    }
+
+    // 4. Right-Side EXACT 15.mp4 Elevator Control Panel (`05/50` LED + `50/40/30/20/10/1` Orange + `►|◄ CLOSE`)!
+    const px = W - sideW - panelW;
+    if (imgs.panel && imgs.panel.complete && imgs.panel.naturalWidth > 0) {
+      ctx.drawImage(imgs.panel, px, H * 0.06, panelW, H * 0.88);
+    }
+    // Live glowing LED override synced to hovered menu option!
+    const floorMap = { play: '01', floors: '50', arsenal: '20', settings: '10', exit: '!!' };
+    const code = floorMap[hoveredMenu] || '50';
+    ctx.save();
+    ctx.fillStyle = '#07090b';
+    ctx.fillRect(px + panelW * 0.16, H * 0.06 + H * 0.88 * 0.09, panelW * 0.68, H * 0.88 * 0.23);
+    ctx.font = `900 ${Math.round(panelW * 0.34)}px Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = code === '!!' ? '#ff243c' : '#ffaa28'; ctx.shadowBlur = 16;
+    ctx.fillStyle = code === '!!' ? '#ff324c' : '#ffbe48';
+    ctx.fillText(code, px + panelW * 0.5, H * 0.06 + H * 0.88 * 0.25);
+    ctx.restore();
+  }
+
+  /** IDEA 4: Blind Silence Echolocation Sonar Rings + Wireframe Zombie Horde Reveal! */
+  function drawBlindSilenceSonar(t, dt, r) {
+    const inExitBlind = (hoveredMenu === 'exit');
+    if (inExitBlind) {
+      ctx.fillStyle = 'rgba(2, 5, 9, 0.88)';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Auto-pulse gentle sonar every 2.8s in Idea 4
+    if (Math.floor(t / 2.8) !== Math.floor((t - dt) / 2.8)) {
+      sonarRings.push({ x: W * 0.58, y: H * 0.52, r: 16, maxR: Math.max(W, H) * 0.92, a: 0.95, col: inExitBlind ? '#ff2644' : '#26ecff' });
+    }
+
+    // Update & render expanding sonar rings + expose crimson zombie skeletons inside the 50 floors!
+    for (let i = sonarRings.length - 1; i >= 0; i--) {
+      const sr = sonarRings[i];
+      sr.r += 480 * dt;
+      sr.a = Math.max(0, 1 - sr.r / sr.maxR);
+      if (sr.a <= 0.01) { sonarRings.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.strokeStyle = sr.col; ctx.globalAlpha = sr.a * 0.85; ctx.lineWidth = 3.5;
+      ctx.shadowColor = sr.col; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(sr.x, sr.y, sr.r, 0, Math.PI * 2); ctx.stroke();
+
+      // Highlight building wireframe grid & pulsing red infected skeletons right on the wavefront!
+      for (const w of windows50) {
+        if (!w.hasZombie) continue;
+        const wx = r.x + w.u * r.w, wy = r.y + w.v * r.h;
+        const d = Math.abs(Math.hypot(wx - sr.x, wy - sr.y) - sr.r);
+        if (d < 85) {
+          const glow = (1 - d / 85) * sr.a;
+          ctx.globalAlpha = glow;
+          ctx.strokeStyle = '#ff2848'; ctx.lineWidth = 1.6;
+          ctx.strokeRect(wx - 2, wy - 2, r.w * 0.022, r.h * 0.026);
+          ctx.fillStyle = '#ff3254';
+          ctx.beginPath(); ctx.arc(wx + r.w * 0.009, wy + r.h * 0.008, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    drawArmedSurvivorAndDog(t, r, inExitBlind);
+  }
+
+  /** IDEA 5: Live Medical ECG Heartbeat Monitor + Security Cam HUD + POV 9mm Gun Rising Directly Into Camera on EXIT! */
+  function drawEcgAndPovGun(t, dt) {
+    const aimingAtUser = (hoveredMenu === 'exit');
+    const targetBpm = aimingAtUser ? 174 : (hoveredMenu ? 104 : 68);
+    currentEcgBpm += (targetBpm - currentEcgBpm) * Math.min(1, dt * 4.5);
+
+    // Subtle security CRT scanlines + top-right live Medical ECG Pill!
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+
+    // Advance P-QRS-T ECG buffer
+    ecgPhase = (ecgPhase + dt * (currentEcgBpm / 60)) % 1;
+    const p = ecgPhase;
+    let v = 0;
+    if (p > 0.10 && p < 0.18) v = 0.18 * Math.sin(((p - 0.10) / 0.08) * Math.PI);
+    else if (p >= 0.22 && p < 0.25) v = -0.24;
+    else if (p >= 0.25 && p < 0.30) v = 1.0 * Math.sin(((p - 0.25) / 0.05) * Math.PI);
+    else if (p >= 0.30 && p < 0.34) v = -0.36;
+    else if (p >= 0.44 && p < 0.56) v = 0.26 * Math.sin(((p - 0.44) / 0.12) * Math.PI);
+    ecgSamples.push(v);
+    if (ecgSamples.length > 110) ecgSamples.shift();
+
+    // Draw exact pixel-matched Top-Right Medical ECG Heartbeat Pill!
+    const px = W - 266, py = 64, pw = 242, ph = 46;
+    const col = currentEcgBpm >= 130 ? '#ff344c' : (currentEcgBpm >= 94 ? '#f5b842' : '#e6ecf2');
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 15, 20, 0.86)';
+    ctx.strokeStyle = currentEcgBpm >= 130 ? 'rgba(255,52,76,0.75)' : 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 23); ctx.fill(); ctx.stroke();
+    // Pulsing Heart
+    const beatScale = 1 + (p < 0.15 ? 0.22 : 0);
+    ctx.fillStyle = col;
+    ctx.font = `900 ${Math.round(18 * beatScale)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('♥', px + 26, py + 30);
+    // Live ECG waveform trace
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < ecgSamples.length; i++) {
+      const ex = px + 46 + (i / ecgSamples.length) * 116;
+      const ey = py + 24 - ecgSamples[i] * 14;
+      if (i === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
+    }
+    ctx.stroke();
+    // Tabular BPM text
+    ctx.font = '900 18px Consolas, monospace'; ctx.textAlign = 'right';
+    ctx.fillText(String(Math.round(currentEcgBpm)), px + pw - 36, py + 29);
+    ctx.font = '700 10px Consolas, monospace'; ctx.fillStyle = '#aeb6be';
+    ctx.fillText('BPM', px + pw - 10, py + 29);
+
+    // Security REC badge right below ECG
+    ctx.font = '800 11px Consolas, monospace'; ctx.textAlign = 'right';
+    ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ff364c' : '#8a2430';
+    ctx.fillText('● REC · CAM-01 · 50 FLOORS', W - 28, py + 66);
+    ctx.restore();
+
+    // POV GLOVED HAND + 9MM PISTOL RISING STRAIGHT FROM BOTTOM AIMING RIGHT INTO THE CAMERA ON EXIT!!
+    if (aimingAtUser) {
+      exitHoldSec = Math.min(1, exitHoldSec + dt * 4.5);
+    } else {
+      exitHoldSec = Math.max(0, exitHoldSec - dt * 5.0);
+    }
+    if (exitHoldSec > 0.02) {
+      const ease = 1 - Math.pow(1 - exitHoldSec, 3);
+      const gx = W * 0.62 + Math.sin(t * 14) * 3;
+      const gy = H * (1.22 - 0.56 * ease);
+      const sc = Math.min(W, H) / 680;
+      ctx.save();
+      ctx.translate(gx, gy);
+      // Dark tactical gloved wrist & hand gripping pistol aimed straight back at viewer!
+      ctx.fillStyle = '#14171c'; ctx.strokeStyle = '#38404a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-48 * sc, 20 * sc, 96 * sc, 240 * sc, 26 * sc); ctx.fill(); ctx.stroke();
+      // Heavy 9mm Slide & Front Sight looking straight down the barrel!
+      ctx.fillStyle = '#242a32'; ctx.strokeStyle = '#7e8894'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-34 * sc, -48 * sc, 68 * sc, 78 * sc, 10 * sc); ctx.fill(); ctx.stroke();
+      // Front iron sight notch
+      ctx.fillStyle = '#3c444e'; ctx.fillRect(-7 * sc, -58 * sc, 14 * sc, 12 * sc);
+      // Hollow dark barrel bore staring dead-center into YOUR eyes!
+      ctx.fillStyle = '#040507';
+      ctx.beginPath(); ctx.arc(0, -16 * sc, 18 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 3; ctx.stroke();
+      // Under-barrel red laser sight module blasting straight into camera lens!
+      ctx.fillStyle = '#ff1c38';
+      ctx.beginPath(); ctx.arc(0, 16 * sc, 8 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Blinding Crimson Lens Flare from the Under-Barrel Laser!
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const lf = ctx.createRadialGradient(gx, gy + 16 * sc, 4, gx, gy + 16 * sc, 220 * sc * ease);
+      lf.addColorStop(0, 'rgba(255, 235, 240, 0.98)');
+      lf.addColorStop(0.22, 'rgba(255, 24, 52, 0.85)');
+      lf.addColorStop(0.6, 'rgba(255, 16, 40, 0.25)');
+      lf.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lf;
+      ctx.fillRect(0, 0, W, H);
+      // Horizontal anamorphic crimson laser flare streak!
+      ctx.fillStyle = `rgba(255, 42, 68, ${0.55 * ease})`;
+      ctx.fillRect(0, gy + 12 * sc, W, 8 * sc);
+      ctx.restore();
+    }
+  }
+
+  /** Draw persistent shattered glass bullet holes when user dares to click EXIT! */
+  function drawBulletHoles() {
+    for (const h of bulletHoles) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      // Spiderweb shattered screen cracks
+      ctx.strokeStyle = 'rgba(232, 244, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2 + Math.sin(h.seed + i) * 0.22;
+        const len = 46 + ((i * 37) % 88);
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang) * len * 0.5, Math.sin(ang) * len * 0.5);
+        ctx.lineTo(Math.cos(ang + 0.08) * len, Math.sin(ang + 0.08) * len);
+        ctx.stroke();
+      }
+      for (const rr of [16, 32, 54]) {
+        ctx.strokeStyle = 'rgba(220, 236, 250, 0.45)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Dark bullet impact crater + crimson ring
+      ctx.fillStyle = '#06070a';
+      ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 62, 82, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // ── 5. MAIN 60FPS ANIMATION LOOP ──
+  let lastNow = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    const t = now / 1000;
+
+    smoothPtr.x += (pointer.x - smoothPtr.x) * Math.min(1, dt * 10);
+    smoothPtr.y += (pointer.y - smoothPtr.y) * Math.min(1, dt * 10);
+    smoothPtr.nx += (pointer.nx - smoothPtr.nx) * Math.min(1, dt * 8);
+    smoothPtr.ny += (pointer.ny - smoothPtr.ny) * Math.min(1, dt * 8);
+
+    ctx.save();
+    if (screenShake > 0.01) {
+      ctx.translate((Math.random() - 0.5) * 26 * screenShake, (Math.random() - 0.5) * 26 * screenShake);
+      screenShake *= Math.max(0, 1 - dt * 6.5);
+    }
+
+    const pAmt = currentIdea === 5 ? 28 : 14;
+    const r = drawLivingTowerBase(t, dt, pAmt, currentIdea === 2 ? 0.16 : 0.08);
+
+    if (currentIdea === 1) {
+      drawArmedSurvivorAndDog(t, r, false);
+    } else if (currentIdea === 2) {
+      drawSniperTowerOverlay(t, r);
+    } else if (currentIdea === 3) {
+      drawLastElevatorPortal(t, dt);
+    } else if (currentIdea === 4) {
+      drawBlindSilenceSonar(t, dt, r);
+    } else if (currentIdea === 5) {
+      drawEcgAndPovGun(t, dt);
+    }
+
+    // Subtle cinematic edge vignette + red pulse danger border on EXIT hover!
+    const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.32, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, hoveredMenu === 'exit' ? 'rgba(130, 8, 22, 0.58)' : 'rgba(4, 6, 10, 0.62)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    drawBulletHoles();
+
+    // Muzzle flash overlay when user clicks EXIT!
+    if (muzzleFlash > 0.01) {
+      ctx.fillStyle = `rgba(255, 225, 190, ${muzzleFlash * 0.85})`;
+      ctx.fillRect(0, 0, W, H);
+      muzzleFlash *= Math.max(0, 1 - dt * 11);
+    }
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
+
