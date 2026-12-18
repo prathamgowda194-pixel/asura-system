@@ -20,8 +20,8 @@
       media="print"
       onload="this.media='all'"
     />
-    <script type="module" crossorigin src="./assets/index-Ckj2VuTa.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B57rw94S.css">
+    <script type="module" crossorigin src="./assets/index-BpPrzf17.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CHwnqBKJ.css">
   </head>
   <body>
     <div id="viewport">
@@ -36,6 +36,9 @@
           <span class="ch-r"></span>
           <span class="ch-dot"></span>
         </div>
+
+        <!-- 3D First-Person Projected Companion Tags (K9 Dog, Elena & Maya) -->
+        <div id="hud-3d-tags" class="hud-3d-tags hidden" aria-hidden="true"></div>
 
         <!-- Matte Floating Left-Thumb Joystick -->
         <div id="floating-joystick" class="joystick-root hidden" aria-hidden="true">
@@ -60,15 +63,16 @@
                   <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
                 </svg>
               </button>
-              <div class="pz-cash-wrap" title="Cash earned from zombies & hotel registers">
-                <span id="hud-cash" class="pz-cash">$75</span>
-                <span id="hud-cash-delta" class="pz-cash-delta hidden">+$35</span>
+              <div class="pz-cash-wrap" title="Scarce survival cash earned from zombies & hotel registers">
+                <span id="hud-cash" class="pz-cash">$15</span>
+                <span id="hud-cash-delta" class="pz-cash-delta hidden">+$5</span>
               </div>
             </div>
             <div class="pz-vitals-row">
               <span class="pz-vital-lbl">HP</span>
               <div class="pz-hp-track"><div id="hud-hp-fill" class="pz-hp-fill"></div></div>
               <span id="hud-hp-text" class="pz-hp-text">100</span>
+              <span id="hud-horde-badge" class="pz-horde-badge" title="Infected remaining on this floor">10Z</span>
               <span id="hud-keys-badge" class="pz-key-badge hidden">KEY</span>
             </div>
             <div class="pz-vitals-row pz-k9-row" title="K9 Companion Health (Feed Dog Food from Vending Machines)">
@@ -129,32 +133,32 @@
 
         <!-- Bottom-Center Exact Minecraft-Style 5-Slot Square Icon Hotbar + Backpack Toggle -->
         <nav id="hud-hotbar" class="mc-hotbar-wrap hud-hidden" aria-label="Minecraft-Style 5-Slot Hotbar and Backpack">
-          <div id="hotbar-toast" class="mc-hotbar-toast hidden">COMBAT KNIFE</div>
+          <div id="hotbar-toast" class="mc-hotbar-toast hidden">COMPOSITE SWORD</div>
           <div class="mc-hotbar-bar">
             <button id="slot-0" class="mc-sq-slot active" type="button" aria-label="Hotbar Slot 1">
               <span class="mc-slot-key">1</span>
-              <img id="slot-0-img" class="mc-slot-img" src="./assets/icons/icon_knife.png" alt="" />
-              <span id="slot-0-badge" class="mc-slot-badge">34</span>
+              <img id="slot-0-img" class="mc-slot-img" src="./assets/icons/icon_composite_sword.png" alt="" />
+              <span id="slot-0-badge" class="mc-slot-badge">108</span>
             </button>
             <button id="slot-1" class="mc-sq-slot" type="button" aria-label="Hotbar Slot 2">
               <span class="mc-slot-key">2</span>
-              <img id="slot-1-img" class="mc-slot-img" src="./assets/icons/icon_bandage.png" alt="" />
-              <span id="slot-1-badge" class="mc-slot-badge count">1</span>
+              <img id="slot-1-img" class="mc-slot-img" src="./assets/icons/icon_blood_reaper.png" alt="" />
+              <span id="slot-1-badge" class="mc-slot-badge">88</span>
             </button>
             <button id="slot-2" class="mc-sq-slot" type="button" aria-label="Hotbar Slot 3">
               <span class="mc-slot-key">3</span>
-              <img id="slot-2-img" class="mc-slot-img" src="./assets/icons/icon_dog_can.png" alt="" />
-              <span id="slot-2-badge" class="mc-slot-badge count">1</span>
+              <img id="slot-2-img" class="mc-slot-img" src="./assets/icons/icon_monks_katars.png" alt="" />
+              <span id="slot-2-badge" class="mc-slot-badge">68</span>
             </button>
-            <button id="slot-3" class="mc-sq-slot empty" type="button" aria-label="Hotbar Slot 4">
+            <button id="slot-3" class="mc-sq-slot" type="button" aria-label="Hotbar Slot 4">
               <span class="mc-slot-key">4</span>
-              <img id="slot-3-img" class="mc-slot-img hidden" src="" alt="" />
-              <span id="slot-3-badge" class="mc-slot-badge hidden"></span>
+              <img id="slot-3-img" class="mc-slot-img" src="./assets/icons/icon_daisho.png" alt="" />
+              <span id="slot-3-badge" class="mc-slot-badge">102</span>
             </button>
-            <button id="slot-4" class="mc-sq-slot empty" type="button" aria-label="Hotbar Slot 5">
+            <button id="slot-4" class="mc-sq-slot" type="button" aria-label="Hotbar Slot 5">
               <span class="mc-slot-key">5</span>
-              <img id="slot-4-img" class="mc-slot-img hidden" src="" alt="" />
-              <span id="slot-4-badge" class="mc-slot-badge hidden"></span>
+              <img id="slot-4-img" class="mc-slot-img" src="./assets/icons/icon_kusarigama.png" alt="" />
+              <span id="slot-4-badge" class="mc-slot-badge">84</span>
             </button>
             <span class="mc-hotbar-sep" aria-hidden="true"></span>
             <button id="btn-pack" class="mc-sq-slot mc-pack-slot" type="button" title="Open Survival Inventory (I / Tab)">
@@ -162,7 +166,7 @@
                 <rect x="4" y="6.5" width="14" height="11.5" stroke="currentColor" stroke-width="1.6" />
                 <path d="M7.5 6.5V5a3.5 3.5 0 017 0v1.5M4 11h14M9.5 11v2.5h3V11" stroke="currentColor" stroke-width="1.5" />
               </svg>
-              <span id="lbl-pack" class="mc-slot-badge">0/15</span>
+              <span id="lbl-pack" class="mc-slot-badge">4/15</span>
             </button>
           </div>
         </nav>
@@ -170,7 +174,13 @@
         <!-- Bottom-Right Ergonomic Horizontal Matte Tactical Control Cluster -->
         <div id="hud-controls" class="pz-controls hud-hidden">
           <div class="pz-ctrl-row-top">
-            <button id="btn-inspect" class="pz-mini-toggle pz-flip-btn" type="button" aria-label="Weapon Flip Flourish" title="RIVALS Weapon Flip / Inspect (R)">
+            <button id="btn-give-ally" class="pz-mini-toggle pz-give-ally-btn hidden" type="button" aria-label="Give Active Weapon to Rescued Teammate" title="Give Active Weapon to Elena or Maya (G) — Separate from Door USE">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M4 10h9M9.5 6.5L13 10l-3.5 3.5M15.5 5v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+              <span id="lbl-give-ally">GIVE</span>
+            </button>
+            <button id="btn-inspect" class="pz-mini-toggle pz-flip-btn" type="button" aria-label="Weapon Flip Flourish" title="SF2 / RIVALS Weapon Flip & Flourish (R)">
               <svg viewBox="0 0 20 20" fill="none">
                 <path d="M4.5 9.5a5.5 5.5 0 019.6-3.6M15.5 10.5a5.5 5.5 0 01-9.6 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                 <path d="M14.2 3.3v2.9h-2.9M5.8 16.7v-2.9h2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
@@ -234,7 +244,7 @@
                 <span id="inv-move-banner" class="mc-move-banner hidden">TAP ANY SLOT TO PLACE</span>
               </div>
               <div class="mc-inv-top-right">
-                <span id="inv-cash-pill" class="pz-cash">$75</span>
+                <span id="inv-cash-pill" class="pz-cash">$15</span>
                 <button id="btn-close-inv" class="pz-util-btn" type="button" aria-label="Close Inventory">✕</button>
               </div>
             </div>
@@ -247,7 +257,7 @@
                   <div class="mc-gear-row">
                     <div class="mc-gear-slot" title="Active Right-Hand Weapon">
                       <span class="mc-gear-tag">MAIN</span>
-                      <img id="inv-eq-wep-img" class="mc-slot-img" src="./assets/icons/icon_knife.png" alt="" />
+                      <img id="inv-eq-wep-img" class="mc-slot-img" src="./assets/icons/icon_composite_sword.png" alt="" />
                     </div>
                     <div class="mc-gear-slot" title="Left-Hand Tactical Flashlight">
                       <span class="mc-gear-tag">TOOL</span>
@@ -338,7 +348,7 @@
                 <div class="vm-vfd">
                   <div class="vm-vfd-row">
                     <span class="vm-vfd-lbl">CREDIT</span>
-                    <span id="vend-cash" class="vm-vfd-cash">$75</span>
+                    <span id="vend-cash" class="vm-vfd-cash">$15</span>
                   </div>
                   <div id="vend-vfd-status" class="vm-vfd-status">BAY A1 · $35 · READY</div>
                 </div>
@@ -407,15 +417,14 @@
         <section id="overlay-title" class="pz-modal">
           <div class="pz-card pz-title-card">
             <div class="pz-card-left">
-              <div class="pz-kicker">GRAND ROYALE · 25-FLOOR BUILD</div>
+              <div class="pz-kicker">GRAND ROYALE · V3 MEGA-EXPANSION</div>
               <h1 class="pz-title">BLIND SILENCE</h1>
               <p class="pz-desc">
-                Fight through <strong>25 unique hotel floors</strong> with <strong>14-joint Defilade locomotion</strong>,
-                switch between <strong>2D Isometric</strong> and <strong>First-Person 3D</strong>, rescue female allies
-                <strong>Elena (LVL 07)</strong> &amp; <strong>Maya (LVL 15)</strong> and hand them <strong>any weapon</strong>
-                to fight alongside your <strong>K9 companion</strong>.
+                Master all <strong>5 Shadow Fight 2 Weapons</strong> (pre-loaded in Slots 1–5 with articulated <strong>2D &amp; 3D animations</strong>),
+                survive <strong>25 non-box mega-floors</strong> (up to <strong>220 zombies</strong>, <strong>Runners</strong> &amp; <strong>Crazy Giants</strong>),
+                explore in <strong>360° First-Person 3D</strong> with your visible <strong>K9 Dog</strong> &amp; rescued allies <strong>Elena (LVL 07)</strong> &amp; <strong>Maya (LVL 15)</strong>.
               </p>
-              <div id="loading-status" class="pz-loading">Loading hotel surfaces and 79 HD models...</div>
+              <div id="loading-status" class="pz-loading">Loading hotel surfaces and 86 HD PBR models...</div>
             </div>
             <div class="pz-card-right">
               <button id="btn-play" class="pz-btn-primary" type="button" disabled>
@@ -425,8 +434,8 @@
                 SELECT FLOOR (01 – 25)
               </button>
               <div class="pz-key-hints">
-                <span>TOUCH: LEFT MOVE · RIGHT LOOK (3D) · FLIP FOR WEAPON SPIN · 3D FPS SWITCH</span>
-                <span>KB: WASD · V 2D/3D · R FLIP · I PACK · E LOOT/SHOP · Q SENSE · SPACE SHOVE</span>
+                <span>TOUCH: LEFT MOVE · RIGHT 360° LOOK (3D) · 1–5 SF2 WEAPONS · GIVE (ALLY)</span>
+                <span>KB: WASD · V 2D/3D · G GIVE ALLY · R FLIP · I PACK · E DOOR/PUZZLE · Q SENSE</span>
               </div>
             </div>
           </div>
