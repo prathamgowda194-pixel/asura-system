@@ -1,1103 +1,720 @@
-import {
-  CAFE,
-  COMBO_HOTSPOTS,
-  WATCH_REELS,
-  MUST_TRY,
-  MENU_SPREADS,
-  DAILY_RITUALS,
-  SEATING_ZONES
-} from './src-data.js';
+import { HERO_TIFFINS, CRAFT_STATIONS, MENU_BOOK_SPREADS } from "./cafe-data.js";
 
-// ==================== STATE ====================
+const RING_CIRC = 2 * Math.PI * 41; // 257.6106
+
 const state = {
-  page: 'home',
-  bookIndex: -1, // -1 = closed gold hardcover; 0..3 = open ivory spreads
-  menuMode: 'book', // 'book' | 'grid'
-  quickCat: 'All',
-  quickQuery: '',
-  activeHotspot: 0,
-  selectedZone: SEATING_ZONES[0].id,
-  orderType: 'Dine-In',
-  cart: loadCart(),
-  passFlipped: false
+  activeHero: 0,
+  heroProgress: 0,
+  bookOpen: false,
+  spreadIndex: 0,
+  selectedDishId: MENU_BOOK_SPREADS[0].items[0].id,
+  bag: [],
+  mode: "pickup"
 };
 
-let lenis = null;
-
-function loadCart() {
-  try {
-    return JSON.parse(localStorage.getItem('shree_ram_cafe_cart_v2') || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function saveCart() {
-  try {
-    localStorage.setItem('shree_ram_cafe_cart_v2', JSON.stringify(state.cart));
-  } catch {}
-}
-
-// Flatten all 24 menu items for Quick Grid + Cart lookup
-const ALL_MENU_ITEMS = [];
-MENU_SPREADS.forEach((sp) => {
-  sp.right.items.forEach((it) => {
-    ALL_MENU_ITEMS.push({ ...it, category: sp.category });
-  });
-});
-
-// ==================== ACT 0: ARCHITECTURAL PRELOADER ====================
-function initPreloader() {
-  const preloader = document.getElementById('preloader');
-  if (!preloader) return;
-  const finish = () => {
-    preloader.classList.add('done');
-    runHeroEntrance();
-  };
-  setTimeout(finish, 820);
-}
-
-function runHeroEntrance() {
-  if (window.gsap) {
-    window.gsap.fromTo(
-      '.hero-headline .line-inner',
-      { yPercent: 108, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.1, ease: 'power4.out' }
-    );
-    window.gsap.fromTo(
-      '.reveal-up',
-      { y: 24, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.72, stagger: 0.08, delay: 0.16, ease: 'power3.out' }
-    );
-  }
-}
-
-// ==================== LENIS + GSAP SCROLLTRIGGER ====================
-function initSmoothScroll() {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduced && typeof window.Lenis === 'function') {
-    lenis = new window.Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4
-    });
-
-    const header = document.getElementById('siteHeader');
-    const bar = document.getElementById('scrollProgressBar');
-    let currentSkew = 0;
-
-    lenis.on('scroll', ({ scroll, limit, velocity }) => {
-      if (window.ScrollTrigger) window.ScrollTrigger.update();
-      if (header) header.classList.toggle('scrolled', scroll > 16);
-      if (bar && limit > 0) {
-        bar.style.width = `${Math.min(100, Math.max(0, (scroll / limit) * 100)).toFixed(2)}%`;
-      }
-      // Subtle velocity skew on gallery grid
-      const targetSkew = Math.max(-2.6, Math.min(2.6, velocity * 0.04));
-      currentSkew += (targetSkew - currentSkew) * 0.12;
-      document.querySelectorAll('.scroll-skew').forEach((el) => {
-        el.style.transform = `skewY(${currentSkew.toFixed(2)}deg)`;
-      });
-    });
-
-    if (window.gsap) {
-      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
-      window.gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = (t) => {
-        lenis.raf(t);
-        requestAnimationFrame(raf);
-      };
-      requestAnimationFrame(raf);
-    }
-  } else {
-    window.addEventListener('scroll', () => {
-      const scroll = window.scrollY;
-      const limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const header = document.getElementById('siteHeader');
-      const bar = document.getElementById('scrollProgressBar');
-      if (header) header.classList.toggle('scrolled', scroll > 16);
-      if (bar) bar.style.width = `${Math.min(100, (scroll / limit) * 100).toFixed(2)}%`;
-    }, { passive: true });
-  }
-}
-
-// ==================== THREE.JS WEBGL SUNLIT TEMPLE-GOLD MOTES ====================
-function initWebGLGoldMotes() {
-  const canvas = document.getElementById('webglCanvas');
-  if (!canvas || typeof window.THREE === 'undefined') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  try {
-    const THREE = window.THREE;
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
-    camera.position.z = 14;
-
-    const count = 95;
-    const positions = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-    const speeds = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 26;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
-      scales[i] = 0.6 + Math.random() * 1.9;
-      speeds[i] = 0.25 + Math.random() * 0.65;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
-
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        uTime: { value: 0 },
-        uColor1: { value: new THREE.Color('#F5C518') },
-        uColor2: { value: new THREE.Color('#C89200') }
-      },
-      vertexShader: `
-        attribute float aScale;
-        uniform float uTime;
-        varying float vAlpha;
-        void main() {
-          vec3 p = position;
-          p.y += sin(uTime * 0.45 + p.x * 0.6) * 0.35;
-          p.x += cos(uTime * 0.3 + p.y * 0.4) * 0.25;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_PointSize = aScale * (115.0 / -mv.z);
-          vAlpha = 0.26 + 0.32 * sin(uTime * 0.8 + p.x * 1.3);
-          gl_Position = projectionMatrix * mv;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uColor1;
-        uniform vec3 uColor2;
-        varying float vAlpha;
-        void main() {
-          float d = length(gl_PointCoord - vec2(0.5));
-          if (d > 0.5) discard;
-          float glow = smoothstep(0.5, 0.05, d);
-          vec3 col = mix(uColor2, uColor1, glow);
-          gl_FragColor = vec4(col, glow * vAlpha);
-        }
-      `
-    });
-
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    let targetMx = 0;
-    let targetMy = 0;
-    window.addEventListener('pointermove', (e) => {
-      targetMx = (e.clientX / window.innerWidth - 0.5) * 1.4;
-      targetMy = (e.clientY / window.innerHeight - 0.5) * 0.9;
-    }, { passive: true });
-
-    const resize = () => {
-      const stage = document.getElementById('homeHeroStage');
-      if (!stage) return;
-      const w = stage.clientWidth || window.innerWidth;
-      const h = stage.clientHeight || window.innerHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / Math.max(1, h);
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const clock = new THREE.Clock();
-    const animate = () => {
-      if (state.page === 'home' && window.scrollY < (document.getElementById('homeHeroStage')?.offsetHeight || 1800) + 200) {
-        const elapsed = clock.getElapsedTime();
-        material.uniforms.uTime.value = elapsed;
-        points.rotation.y += (targetMx * 0.14 - points.rotation.y) * 0.04;
-        points.rotation.x += (targetMy * 0.1 - points.rotation.x) * 0.04;
-        renderer.render(scene, camera);
-      }
-      requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-  } catch (err) {
-    // Graceful silent fallback if WebGL context unavailable
-    console.warn('WebGL ambient motes skipped:', err);
-  }
-}
-
-// ==================== CUSTOM MAGNETIC CURSOR & MAGNETIC BUTTONS ====================
-function initCursorAndMagnetics() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-  const cursor = document.getElementById('customCursor');
-  const label = document.getElementById('cursorLabel');
-  if (!cursor || !label) return;
-
-  let mx = -100, my = -100;
-  let cx = -100, cy = -100;
-
-  window.addEventListener('pointermove', (e) => {
-    mx = e.clientX;
-    my = e.clientY;
-    cursor.classList.add('visible');
-
-    const target = e.target.closest('[data-cursor]');
-    if (target) {
-      label.textContent = target.getAttribute('data-cursor') || '';
-      cursor.classList.add('has-label');
-    } else {
-      cursor.classList.remove('has-label');
-    }
-  }, { passive: true });
-
-  document.addEventListener('mouseleave', () => cursor.classList.remove('visible'));
-  window.addEventListener('scroll', () => {
-    cursor.classList.remove('has-label');
-    cursor.classList.remove('visible');
-  }, { passive: true });
-
-  const loop = () => {
-    cx += (mx - cx) * 0.18;
-    cy += (my - cy) * 0.18;
-    const half = cursor.classList.contains('has-label') ? 37 : 9;
-    cursor.style.transform = `translate3d(${(cx - half).toFixed(1)}px, ${(cy - half).toFixed(1)}px, 0)`;
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-
-  // Magnetic pull on interactive buttons
-  document.querySelectorAll('.magnetic-el').forEach((el) => {
-    el.addEventListener('mousemove', (e) => {
-      const r = el.getBoundingClientRect();
-      const dx = (e.clientX - r.left - r.width / 2) * 0.18;
-      const dy = (e.clientY - r.top - r.height / 2) * 0.18;
-      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    });
-    el.addEventListener('mouseleave', () => {
-      el.style.transform = '';
-    });
-  });
-}
-
-// ==================== 3D CARD HOVER TILT WITH SPECULAR GLARE ====================
-function bind3DTilt(selector) {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll(selector).forEach((card) => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const rx = ((y - rect.height / 2) / (rect.height / 2)) * -7;
-      const ry = ((x - rect.width / 2) / (rect.width / 2)) * 7;
-      card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-5px)`;
-      const glare = card.querySelector('.card-glare');
-      if (glare) {
-        glare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(245, 197, 24, 0.22) 0%, transparent 64%)`;
-        glare.style.opacity = '1';
-      }
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-      const glare = card.querySelector('.card-glare');
-      if (glare) glare.style.opacity = '0';
-    });
-  });
-}
-
-// ==================== LIVE BENGALURU IST STATUS INDICATOR ====================
-function updateLiveStatus() {
-  const pill = document.getElementById('liveStatusText');
-  if (!pill) return;
-  try {
-    const now = new Date();
-    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-    const ist = new Date(utc + 5.5 * 3600000);
-    const mins = ist.getHours() * 60 + ist.getMinutes();
-    if (mins >= 360 && mins < 720) {
-      pill.textContent = 'Morning Combo Live · 6AM–12PM';
-    } else if (mins >= 390 && mins <= 1350) {
-      pill.textContent = 'Open Now · Till 10:30 PM';
-    } else {
-      pill.textContent = 'Opens 6:00 AM · Vijayanagar';
-    }
-  } catch {
-    pill.textContent = 'Open · 6:30AM–10:30PM';
-  }
-}
-
-// ==================== PAGE ROUTER ====================
-function navigateTo(page, opts = { updateHash: true }) {
-  const valid = ['home', 'about', 'menu', 'book', 'contact'];
-  const target = valid.includes(page) ? page : 'home';
-  state.page = target;
-
-  document.querySelectorAll('.page-view').forEach((sec) => {
-    sec.classList.toggle('active', sec.dataset.page === target);
-  });
-
-  document.querySelectorAll('[data-nav]').forEach((btn) => {
-    if (btn.classList.contains('nav-btn')) {
-      btn.classList.toggle('active', btn.dataset.nav === target);
-    }
-  });
-
-  const drawer = document.getElementById('mobileDrawer');
-  const menuBtn = document.getElementById('mobileMenuBtn');
-  if (drawer) drawer.classList.remove('open');
-  if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-
-  if (opts.updateHash && window.location.hash !== `#${target}`) {
-    history.replaceState(null, '', `#${target}`);
-  }
-
-  if (lenis) {
-    lenis.scrollTo(0, { immediate: true });
-  } else {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }
-
-  if (target === 'home') {
-    requestAnimationFrame(updateFloatingDosa);
-  }
-}
-
-// ==================== SCROLL-CHOREOGRAPHED FLOATING CONICAL DOSA ====================
-let dosaRaf = null;
-function updateFloatingDosa() {
-  dosaRaf = null;
-  if (state.page !== 'home' || window.innerWidth <= 860) return;
-
-  const stage = document.getElementById('homeHeroStage');
-  const heroAnchor = document.getElementById('heroDosaAnchor');
-  const storyAnchor = document.getElementById('storyDosaAnchor');
-  const floating = document.getElementById('floatingDosa');
-  if (!stage || !heroAnchor || !storyAnchor || !floating) return;
-
-  const stageRect = stage.getBoundingClientRect();
-  const hRect = heroAnchor.getBoundingClientRect();
-  const sRect = storyAnchor.getBoundingClientRect();
-
-  const startX = (hRect.left - stageRect.left) + hRect.width * 0.5 - floating.offsetWidth * 0.5;
-  const startY = (hRect.top - stageRect.top) + hRect.height * 0.48 - floating.offsetHeight * 0.5;
-  const endX = (sRect.left - stageRect.left) + sRect.width * 0.5 - floating.offsetWidth * 0.5;
-  const endY = (sRect.top - stageRect.top) + sRect.height * 0.48 - floating.offsetHeight * 0.5;
-
-  const scrollSpan = Math.max(1, endY - startY);
-  const raw = Math.min(1, Math.max(0, window.scrollY / scrollSpan));
-  const ease = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
-
-  const x = startX + (endX - startX) * ease;
-  const y = startY + (endY - startY) * ease;
-  const rot = Math.sin(ease * Math.PI) * -9 + ease * 6;
-  const scale = 1.02 - Math.sin(ease * Math.PI) * 0.05;
-
-  floating.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-}
-
-function scheduleDosaUpdate() {
-  if (!dosaRaf) dosaRaf = requestAnimationFrame(updateFloatingDosa);
-}
-
-// ==================== ACT 4: INTERACTIVE MORNING COMBO EXPLORER ====================
-function renderComboExplorer() {
-  const layer = document.getElementById('comboHotspotsLayer');
-  const pills = document.getElementById('comboPillSelectors');
-  if (!layer || !pills) return;
-
-  layer.innerHTML = COMBO_HOTSPOTS.map((hs, i) => `
-    <button
-      class="combo-hotspot-btn ${i === state.activeHotspot ? 'active' : ''}"
-      style="left:${hs.x}%; top:${hs.y}%;"
-      data-hs="${i}"
-      aria-label="Inspect ${hs.name}"
-      data-cursor="INSPECT"
-    >${hs.num}</button>
-  `).join('');
-
-  pills.innerHTML = COMBO_HOTSPOTS.map((hs, i) => `
-    <button
-      class="combo-select-pill ${i === state.activeHotspot ? 'active' : ''}"
-      data-hs="${i}"
-    >${hs.num} · ${hs.shortName || hs.name}</button>
-  `).join('');
-
-  const selectHotspot = (idx) => {
-    state.activeHotspot = idx;
-    const hs = COMBO_HOTSPOTS[idx];
-    document.getElementById('comboStepNum').textContent = hs.num;
-    document.getElementById('comboStepTag').textContent = hs.tag;
-    document.getElementById('comboDetailTitle').textContent = hs.name;
-    document.getElementById('comboDetailKn').textContent = hs.kannada;
-    document.getElementById('comboDetailDesc').textContent = hs.desc;
-    document.getElementById('comboDetailAroma').textContent = hs.aroma;
-
-    layer.querySelectorAll('.combo-hotspot-btn').forEach((b) => {
-      b.classList.toggle('active', Number(b.dataset.hs) === idx);
-    });
-    pills.querySelectorAll('.combo-select-pill').forEach((b) => {
-      b.classList.toggle('active', Number(b.dataset.hs) === idx);
-    });
-  };
-
-  layer.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-hs]');
-    if (btn) selectHotspot(Number(btn.dataset.hs));
-  });
-  pills.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-hs]');
-    if (btn) selectHotspot(Number(btn.dataset.hs));
-  });
-
-  selectHotspot(0);
-
-  const addComboBtn = document.getElementById('addComboHotspotBtn');
-  if (addComboBtn) {
-    addComboBtn.addEventListener('click', (e) => {
-      addToCart({ id: 'morning-combo', name: 'Shree Ram Morning Combo', price: 140 }, e.currentTarget);
-    });
-  }
-}
-
-// ==================== ACT 5: MUST TRY PORCELAIN PEDESTALS ====================
-function renderMustTry() {
-  const grid = document.getElementById('mustTryGrid');
-  if (!grid) return;
-  grid.innerHTML = MUST_TRY.map((item) => `
-    <article class="dish-card tilt-card" data-cursor="ADD +">
-      <div class="card-glare"></div>
-      <span class="dish-index">${item.num}</span>
-      <img class="dish-plate" src="${item.image}" alt="${item.name}" loading="lazy" />
-      <div class="dish-price-pill">₹${item.price}</div>
-      <h3 class="dish-name">${item.name}</h3>
-      <div class="dish-kn">${item.kannada}</div>
-      <div class="dish-tag">${item.tag}</div>
-      <p class="dish-desc">${item.desc}</p>
-      <button class="btn-liquid-gold btn-card-add" data-add-item="${item.id}" data-add-name="${item.name}" data-add-price="${item.price}">
-        <span>Add to Order</span>
-      </button>
-    </article>
-  `).join('');
-
-  grid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-add-item]');
-    if (!btn) return;
-    addToCart({
-      id: btn.dataset.addItem,
-      name: btn.dataset.addName,
-      price: Number(btn.dataset.addPrice)
-    }, btn);
-  });
-
-  bind3DTilt('.tilt-card');
-}
-
-// ==================== ACT 6: WATCH US ARCHED REEL GALLERY ====================
-function renderWatchReels() {
-  const grid = document.getElementById('watchGrid');
-  if (!grid) return;
-  grid.innerHTML = WATCH_REELS.map((reel, idx) => `
-    <article class="reel-card ${reel.arched ? 'is-arched' : ''}" data-reel-idx="${idx}" tabindex="0" role="button" aria-label="Preview ${reel.title}" data-cursor="VIEW REEL">
-      <img src="${reel.image}" alt="${reel.title}" loading="lazy" />
-      <div class="reel-overlay">
-        <div class="reel-top-row">
-          <span class="reel-tag">${reel.tag}</span>
-          <span class="reel-play-badge" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </span>
-        </div>
-        <div>
-          <h3 class="reel-title">${reel.title}</h3>
-          <span class="reel-handle">@shree_ram_cafe_06</span>
-        </div>
-      </div>
-    </article>
-  `).join('');
-
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.reel-card');
-    if (card) openReelModal(Number(card.dataset.reelIdx));
-  });
-  grid.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      const card = e.target.closest('.reel-card');
-      if (card) {
-        e.preventDefault();
-        openReelModal(Number(card.dataset.reelIdx));
-      }
-    }
-  });
-}
-
-function openReelModal(idx) {
-  const reel = WATCH_REELS[idx];
-  if (!reel) return;
-  document.getElementById('reelModalImg').src = reel.image;
-  document.getElementById('reelModalImg').alt = reel.title;
-  document.getElementById('reelModalTag').textContent = reel.tag;
-  document.getElementById('reelModalTitle').textContent = reel.title;
-  document.getElementById('reelModalCaption').textContent = reel.caption;
-  document.getElementById('reelModalLink').href = reel.url;
-  document.getElementById('reelModal').classList.add('open');
-}
-
-function closeReelModal() {
-  document.getElementById('reelModal').classList.remove('open');
-}
-
-// ==================== ACT 7: 3D TACTILE GOLDEN PRIVILEGE PASS ====================
-function init3DPrivilegePass() {
-  const stage = document.getElementById('pass3dStage');
-  const card = document.getElementById('pass3dCard');
-  const sheen = document.getElementById('passSheen');
-  const flipBtn = document.getElementById('flipPassBtn');
-  if (!stage || !card) return;
-
-  const applyBaseTransform = () => {
-    card.classList.remove('is-tilting');
-    card.style.transform = state.passFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
-  };
-
-  const toggleFlip = () => {
-    state.passFlipped = !state.passFlipped;
-    applyBaseTransform();
-  };
-
-  card.addEventListener('click', toggleFlip);
-  if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
-
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    stage.addEventListener('mousemove', (e) => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - y) * 18;
-      const ry = (x - 0.5) * 20 + (state.passFlipped ? 180 : 0);
-      card.classList.add('is-tilting');
-      card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      if (sheen) {
-        sheen.style.background = `radial-gradient(circle at ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%, rgba(255,255,255,0.68) 0%, transparent 56%)`;
-      }
-    });
-    stage.addEventListener('mouseleave', applyBaseTransform);
-  }
-}
-
-// ==================== ABOUT PAGE: DAILY RITUALS ====================
-function renderDailyRituals() {
-  const grid = document.getElementById('ritualsGrid');
-  if (!grid) return;
-  grid.innerHTML = DAILY_RITUALS.map((r) => `
-    <article class="ritual-card">
-      <span class="ritual-time">${r.time}</span>
-      <h3>${r.title}</h3>
-      <p>${r.detail}</p>
-    </article>
-  `).join('');
-}
-
-// ==================== MENU PAGE: 3D BOOK + QUICK GRID ====================
-function renderMenuBook(animate = false) {
-  const stage = document.getElementById('menuStage');
-  const book = document.getElementById('menuBook');
-  const leftEl = document.getElementById('bookPageLeft');
-  const rightEl = document.getElementById('bookPageRight');
-  const prevBtn = document.getElementById('bookPrevBtn');
-  const nextBtn = document.getElementById('bookNextBtn');
-  const pagination = document.getElementById('bookPagination');
-
-  const isOpen = state.bookIndex >= 0;
-  stage.classList.toggle('book-open', isOpen);
-  book.classList.toggle('is-open', isOpen);
-
-  prevBtn.disabled = state.bookIndex < 0;
-  nextBtn.disabled = state.bookIndex >= MENU_SPREADS.length - 1;
-
-  if (isOpen) {
-    const spread = MENU_SPREADS[state.bookIndex];
-    leftEl.innerHTML = `
-      <div class="page-left-content">
-        <div>
-          <span class="eyebrow" style="font-size:10px;">${spread.left.badge}</span>
-          <h3 class="page-dish-title">${spread.left.title}</h3>
-          <p class="page-dish-sub">${spread.left.subtitle}</p>
-        </div>
-        <img class="page-dish-img" src="${spread.left.image}" alt="${spread.left.title}" />
-        <button class="page-price-cta" data-add-item="${spread.left.itemId}" data-add-name="${spread.left.title}" data-add-price="${spread.left.price}">
-          ₹${spread.left.price} &nbsp;+ ADD TO ORDER
-        </button>
-      </div>
-    `;
-
-    rightEl.innerHTML = `
-      <div class="page-right-content">
-        <h3 class="page-cat-heading">${spread.right.heading}</h3>
-        <div class="page-cat-note">${spread.right.note}</div>
-        <div class="menu-list">
-          ${spread.right.items.map((item) => `
-            <div class="menu-row">
-              <span class="menu-item-name">${item.name}</span>
-              <div class="menu-item-right">
-                <span class="menu-price-tag">₹${item.price}</span>
-                <button class="menu-add-mini" title="Add ${item.name}" data-add-item="${item.id}" data-add-name="${item.name}" data-add-price="${item.price}">+</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        <div class="page-right-thumb">
-          <img src="${spread.right.image}" alt="${spread.right.heading}" />
-        </div>
-      </div>
-    `;
-
-    if (animate) {
-      leftEl.classList.remove('flip-anim');
-      rightEl.classList.remove('flip-anim');
-      void leftEl.offsetWidth;
-      leftEl.classList.add('flip-anim');
-      rightEl.classList.add('flip-anim');
-    }
-  }
-
-  const labels = ['Cover', ...MENU_SPREADS.map((s) => s.right.heading)];
-  pagination.innerHTML = labels.map((lbl, i) => {
-    const idx = i - 1;
-    return `<button class="page-dot ${state.bookIndex === idx ? 'active' : ''}" data-book-idx="${idx}">${lbl}</button>`;
-  }).join('');
-}
-
-function renderQuickMenuGrid() {
-  const catsEl = document.getElementById('quickCats');
-  const gridEl = document.getElementById('quickMenuGrid');
-  if (!catsEl || !gridEl) return;
-
-  const cats = ['All', ...MENU_SPREADS.map((s) => s.category)];
-  catsEl.innerHTML = cats.map((c) => `
-    <button class="quick-cat-btn ${state.quickCat === c ? 'active' : ''}" data-qcat="${c}">${c}</button>
-  `).join('');
-
-  const q = state.quickQuery.trim().toLowerCase();
-  const filtered = ALL_MENU_ITEMS.filter((it) => {
-    const okCat = state.quickCat === 'All' || it.category === state.quickCat;
-    const okQ = !q || it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q);
-    return okCat && okQ;
-  });
-
-  if (!filtered.length) {
-    gridEl.innerHTML = `<p style="color:var(--ink-muted);grid-column:1/-1;text-align:center;padding:40px 0;">No tiffin items match "${state.quickQuery}". Try "Dosa", "Idli", "Combo", or "Coffee".</p>`;
-    return;
-  }
-
-  gridEl.innerHTML = filtered.map((it) => `
-    <article class="quick-item-card">
-      <div>
-        <span class="qic-cat">${it.category}</span>
-        <h3 class="qic-name">${it.name}</h3>
-        ${it.badge ? `<span class="qic-badge">${it.badge}</span>` : ''}
-      </div>
-      <div class="qic-right">
-        <span class="qic-price">₹${it.price}</span>
-        <button class="btn-outline-ink" style="padding:7px 14px;font-size:11px;" data-add-item="${it.id}" data-add-name="${it.name}" data-add-price="${it.price}">+ Add</button>
-      </div>
-    </article>
-  `).join('');
-}
-
-function initMenuInteractions() {
-  const cover = document.getElementById('bookCover');
-  const openBtn = document.getElementById('openBookBtn');
-  const prevBtn = document.getElementById('bookPrevBtn');
-  const nextBtn = document.getElementById('bookNextBtn');
-  const pagination = document.getElementById('bookPagination');
-  const spreadEl = document.getElementById('bookSpread');
-  const orderBtn = document.getElementById('menuOrderNowBtn');
-  const modeBookBtn = document.getElementById('modeBookBtn');
-  const modeGridBtn = document.getElementById('modeGridBtn');
-  const bookPanel = document.getElementById('menuBookPanel');
-  const gridPanel = document.getElementById('menuGridPanel');
-  const quickCats = document.getElementById('quickCats');
-  const quickGrid = document.getElementById('quickMenuGrid');
-  const searchInput = document.getElementById('menuSearchInput');
-
-  const openBook = () => {
-    state.bookIndex = 0;
-    renderMenuBook(true);
-  };
-
-  cover.addEventListener('click', openBook);
-  cover.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openBook();
-    }
-  });
-  openBtn.addEventListener('click', openBook);
-
-  prevBtn.addEventListener('click', () => {
-    if (state.bookIndex >= 0) {
-      state.bookIndex -= 1;
-      renderMenuBook(true);
-    }
-  });
-
-  nextBtn.addEventListener('click', () => {
-    if (state.bookIndex < MENU_SPREADS.length - 1) {
-      state.bookIndex += 1;
-      renderMenuBook(true);
-    }
-  });
-
-  pagination.addEventListener('click', (e) => {
-    const dot = e.target.closest('.page-dot');
-    if (!dot) return;
-    state.bookIndex = Number(dot.dataset.bookIdx);
-    renderMenuBook(true);
-  });
-
-  spreadEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-add-item]');
-    if (!btn) return;
-    addToCart({
-      id: btn.dataset.addItem,
-      name: btn.dataset.addName,
-      price: Number(btn.dataset.addPrice)
-    }, btn);
-  });
-
-  quickCats.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-qcat]');
-    if (!btn) return;
-    state.quickCat = btn.dataset.qcat;
-    renderQuickMenuGrid();
-  });
-
-  quickGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-add-item]');
-    if (!btn) return;
-    addToCart({
-      id: btn.dataset.addItem,
-      name: btn.dataset.addName,
-      price: Number(btn.dataset.addPrice)
-    }, btn);
-  });
-
-  searchInput.addEventListener('input', (e) => {
-    state.quickQuery = e.target.value;
-    renderQuickMenuGrid();
-  });
-
-  const setMode = (mode) => {
-    state.menuMode = mode;
-    modeBookBtn.classList.toggle('active', mode === 'book');
-    modeGridBtn.classList.toggle('active', mode === 'grid');
-    modeBookBtn.setAttribute('aria-selected', String(mode === 'book'));
-    modeGridBtn.setAttribute('aria-selected', String(mode === 'grid'));
-    bookPanel.hidden = mode !== 'book';
-    gridPanel.hidden = mode !== 'grid';
-  };
-
-  modeBookBtn.addEventListener('click', () => setMode('book'));
-  modeGridBtn.addEventListener('click', () => setMode('grid'));
-  orderBtn.addEventListener('click', openCartDrawer);
-
-  renderMenuBook(false);
-  renderQuickMenuGrid();
-}
-
-// ==================== PARABOLIC FLYING ADD-TO-CART & ORDER BAG ====================
-function flyOrbToBag(sourceEl) {
-  const bag = document.getElementById('cartTrigger');
-  if (!sourceEl || !bag || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const sRect = sourceEl.getBoundingClientRect();
-  const bRect = bag.getBoundingClientRect();
-  const startX = sRect.left + sRect.width / 2;
-  const startY = sRect.top + sRect.height / 2;
-  const endX = bRect.left + bRect.width / 2;
-  const endY = bRect.top + bRect.height / 2;
-
-  const orb = document.createElement('div');
-  orb.className = 'flying-orb';
-  orb.style.left = `${startX}px`;
-  orb.style.top = `${startY}px`;
-  document.body.appendChild(orb);
-
-  const duration = 560;
-  const t0 = performance.now();
-  const arcLift = Math.min(180, Math.abs(startX - endX) * 0.35 + 80);
-
-  const step = (now) => {
-    const t = Math.min(1, (now - t0) / duration);
-    const ease = 1 - Math.pow(1 - t, 3);
-    const x = startX + (endX - startX) * ease;
-    const y = startY + (endY - startY) * ease - Math.sin(t * Math.PI) * arcLift;
-    orb.style.left = `${x}px`;
-    orb.style.top = `${y}px`;
-    orb.style.transform = `scale(${(1 - t * 0.45).toFixed(2)})`;
-    orb.style.opacity = String(1 - t * 0.2);
-
-    if (t < 1) {
-      requestAnimationFrame(step);
-    } else {
-      orb.remove();
-      const badge = document.getElementById('cartBadge');
-      if (badge) {
-        badge.classList.add('pop');
-        setTimeout(() => badge.classList.remove('pop'), 240);
-      }
-    }
-  };
-  requestAnimationFrame(step);
-}
-
-function addToCart(item, sourceEl = null) {
-  const existing = state.cart.find((c) => c.id === item.id);
-  if (existing) existing.qty += 1;
-  else state.cart.push({ ...item, qty: 1 });
-  saveCart();
-  renderCart();
-  if (sourceEl) flyOrbToBag(sourceEl);
-  showToast(`Added ${item.name} (₹${item.price}) to your bag`);
-}
-
-function updateCartQty(id, delta) {
-  const idx = state.cart.findIndex((c) => c.id === id);
-  if (idx === -1) return;
-  state.cart[idx].qty += delta;
-  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-  saveCart();
-  renderCart();
-}
-
-function renderCart() {
-  const badge = document.getElementById('cartBadge');
-  const list = document.getElementById('cartItems');
-  const totalEl = document.getElementById('cartTotal');
-
-  const count = state.cart.reduce((s, c) => s + c.qty, 0);
-  const total = state.cart.reduce((s, c) => s + c.qty * c.price, 0);
-
-  badge.textContent = String(count);
-  totalEl.textContent = `₹${total}`;
-
-  if (!state.cart.length) {
-    list.innerHTML = `<p style="color:var(--ink-muted);text-align:center;margin-top:46px;font-size:14px;">Your order bag is empty.<br />Add crispy Ghee Masala Dosa, Morning Combo, or Filter Coffee from the Royal Menu.</p>`;
-    return;
-  }
-
-  list.innerHTML = state.cart.map((c) => `
-    <div class="cart-row">
-      <div>
-        <div style="font-weight:800;font-size:14px;color:var(--ink);">${c.name}</div>
-        <div style="font-size:12px;color:var(--gold-text);font-weight:700;">₹${c.price} × ${c.qty} = ₹${c.price * c.qty}</div>
-      </div>
-      <div class="qty-controls">
-        <button class="qty-btn" data-qty-id="${c.id}" data-qty-delta="-1" aria-label="Decrease">−</button>
-        <span style="min-width:18px;text-align:center;font-weight:800;">${c.qty}</span>
-        <button class="qty-btn" data-qty-id="${c.id}" data-qty-delta="1" aria-label="Increase">+</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openCartDrawer() {
-  document.getElementById('drawerBackdrop').classList.add('open');
-  document.getElementById('cartDrawer').classList.add('open');
-}
-
-function closeCartDrawer() {
-  document.getElementById('drawerBackdrop').classList.remove('open');
-  document.getElementById('cartDrawer').classList.remove('open');
-}
-
-// ==================== BOOKING, SEATING ZONES & CONTACT FORMS ====================
-function initForms() {
-  // Render interactive seating zone pills
-  const picker = document.getElementById('zonePicker');
-  if (picker) {
-    picker.innerHTML = SEATING_ZONES.map((z) => `
-      <button type="button" class="zone-btn ${z.id === state.selectedZone ? 'active' : ''}" data-zone="${z.id}">
-        <strong>${z.label}</strong>
-        <span>${z.sub}</span>
-      </button>
-    `).join('');
-
-    picker.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-zone]');
-      if (!btn) return;
-      state.selectedZone = btn.dataset.zone;
-      picker.querySelectorAll('.zone-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.zone === state.selectedZone);
-      });
-    });
-  }
-
-  // Default booking date to today
-  const dateInput = document.getElementById('bkDate');
-  if (dateInput && !dateInput.value) {
-    dateInput.value = new Date().toISOString().split('T')[0];
-  }
-
-  // Table booking form
-  const bkForm = document.getElementById('bookingForm');
-  const bkSuccess = document.getElementById('bookingSuccess');
-  bkForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('bkName').value.trim();
-    const phone = document.getElementById('bkPhone').value.trim();
-    const date = document.getElementById('bkDate').value;
-    const time = document.getElementById('bkTime').value;
-    const guests = document.getElementById('bkGuests').value;
-    const notes = document.getElementById('bkNotes').value.trim();
-    const zoneObj = SEATING_ZONES.find((z) => z.id === state.selectedZone) || SEATING_ZONES[0];
-    const refCode = `TBL-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    bkSuccess.hidden = false;
-    bkSuccess.innerHTML = `
-      <div style="font-weight:800;margin-bottom:6px;font-size:15px;">
-        <strong>Digital Table Pass Confirmed (${refCode})</strong> · ಜೈ ಶ್ರೀ ರಾಮ್!
-      </div>
-      We look forward to welcoming <strong>${name}</strong> (${guests}) in our <strong>${zoneObj.label}</strong> on <strong>${date}</strong> at <strong>${time}</strong>.<br />
-      ${notes ? `Special request noted: <em>${notes}</em><br />` : ''}
-      Location: ${CAFE.addressLine1}, ${CAFE.addressLine2}. Contact: ${phone}.
-    `;
-    showToast(`Table reserved (${refCode}) at Shree Ram Cafe!`);
-    bkForm.reset();
-    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
-  });
-
-  // Contact message form
-  const ctForm = document.getElementById('contactForm');
-  const ctSuccess = document.getElementById('contactSuccess');
-  ctForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('ctName').value.trim();
-    ctSuccess.hidden = false;
-    ctSuccess.innerHTML = `
-      <strong>Thank you, ${name}!</strong> Your message has been received by the Shree Ram Cafe concierge in Vijayanagar. We respond swiftly during cafe hours (6:30 AM – 10:30 PM).
-    `;
-    showToast('Message sent to Shree Ram Cafe!');
-    ctForm.reset();
-  });
-
-  // Newsletter form
-  const nlForm = document.getElementById('newsletterForm');
-  nlForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    showToast('Welcome to Shree Ram Cafe festive & combo updates!');
-    nlForm.reset();
-  });
-}
-
-// ==================== TOAST ====================
+let heroScrollTrigger = null;
+let stationsScrollTrigger = null;
 let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+
+// Lookup helper across all 24 menu items & 6 hero dishes
+function findDishById(id) {
+  for (const spread of MENU_BOOK_SPREADS) {
+    const found = spread.items.find((it) => it.id === id);
+    if (found) return found;
+  }
+  const h = HERO_TIFFINS.find((it) => it.id === id);
+  if (h) {
+    return {
+      id: h.id,
+      name: `${h.titleTop} ${h.titleAccent}`,
+      price: h.price,
+      image: h.image
+    };
+  }
+  return null;
 }
 
-// ==================== BOOTSTRAP ====================
-function init() {
-  updateLiveStatus();
-  renderComboExplorer();
-  renderMustTry();
-  renderWatchReels();
-  renderDailyRituals();
-  init3DPrivilegePass();
-  initMenuInteractions();
-  renderCart();
-  initForms();
+// ============================================================================
+// ACT 1: BUILD & SCRUB 6-DISH 3D HERO STAGE
+// ============================================================================
+function initHeroStage() {
+  const layersWrap = document.getElementById("dishLayers");
+  const indexList = document.getElementById("heroIndexList");
+  const mobilePills = document.getElementById("heroMobilePills");
 
-  // Global navigation clicks
-  document.addEventListener('click', (e) => {
-    const navTrigger = e.target.closest('[data-nav]');
-    if (navTrigger) {
-      e.preventDefault();
-      navigateTo(navTrigger.dataset.nav);
-    }
-  });
+  layersWrap.innerHTML = HERO_TIFFINS.map(
+    (d, i) => `
+      <div class="dish-layer" data-dish-index="${i}">
+        <img src="${d.image}" alt="${d.titleTop} ${d.titleAccent}" loading="eager" />
+      </div>
+    `
+  ).join("");
 
-  // Mobile drawer toggle
-  const mobileBtn = document.getElementById('mobileMenuBtn');
-  const mobileDrawer = document.getElementById('mobileDrawer');
-  mobileBtn.addEventListener('click', () => {
-    const open = mobileDrawer.classList.toggle('open');
-    mobileBtn.setAttribute('aria-expanded', String(open));
-  });
+  indexList.innerHTML = HERO_TIFFINS.map(
+    (d, i) => `
+      <li>
+        <button type="button" class="index-item-btn ${i === 0 ? "is-active" : ""}" data-hero-jump="${i}">
+          <span class="idx-num">${d.index}</span>
+          <span class="idx-name">${d.indexLabel}</span>
+        </button>
+      </li>
+    `
+  ).join("");
 
-  // Cart drawer & Dine-In / Self-Pickup mode toggle
-  document.getElementById('cartTrigger').addEventListener('click', openCartDrawer);
-  document.getElementById('closeCartBtn').addEventListener('click', closeCartDrawer);
-  document.getElementById('drawerBackdrop').addEventListener('click', closeCartDrawer);
+  mobilePills.innerHTML = HERO_TIFFINS.map(
+    (d, i) => `
+      <button type="button" class="mobile-dish-pill ${i === 0 ? "is-active" : ""}" data-hero-jump="${i}">
+        ${d.index} · ${d.titleTop}
+      </button>
+    `
+  ).join("");
 
-  document.querySelectorAll('[data-order-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.orderType = btn.dataset.orderType;
-      document.querySelectorAll('[data-order-type]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.orderType === state.orderType);
-      });
+  document.querySelectorAll("[data-hero-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.heroJump);
+      jumpToHeroDish(idx);
     });
   });
 
-  document.getElementById('cartItems').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-qty-id]');
-    if (!btn) return;
-    updateCartQty(btn.dataset.qtyId, Number(btn.dataset.qtyDelta));
+  document.getElementById("heroAddBtn").addEventListener("click", () => {
+    const dish = HERO_TIFFINS[state.activeHero];
+    addToBag({
+      id: dish.id,
+      name: `${dish.titleTop} ${dish.titleAccent}`,
+      price: dish.price,
+      image: dish.image
+    });
   });
 
-  document.getElementById('placeOrderBtn').addEventListener('click', () => {
-    if (!state.cart.length) {
-      showToast('Add a dish first to place your cafe order.');
+  // Subtle 3D tilt-on-hover on desktop center plate
+  const stage = document.getElementById("dish3dStage");
+  if (stage && window.matchMedia("(pointer: fine)").matches) {
+    stage.addEventListener("mousemove", (e) => {
+      const r = stage.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      stage.style.transform = `rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 12).toFixed(2)}deg)`;
+    });
+    stage.addEventListener("mouseleave", () => {
+      stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  }
+
+  renderHeroProgress(0, true);
+}
+
+function renderHeroProgress(progress, immediate = false) {
+  const clamped = Math.max(0, Math.min(1, progress));
+  state.heroProgress = clamped;
+
+  const maxIdx = HERO_TIFFINS.length - 1;
+  const floatIdx = clamped * maxIdx;
+  const layers = document.querySelectorAll(".dish-layer");
+
+  layers.forEach((layer, i) => {
+    const delta = i - floatIdx; // 0 = centered active dish
+    const absD = Math.abs(delta);
+    if (absD > 1.35) {
+      layer.style.opacity = "0";
+      layer.style.transform = `translate3d(${delta > 0 ? 48 : -48}px, ${delta > 0 ? 40 : -40}px, -120px) scale(0.75) rotate(${delta > 0 ? 28 : -28}deg)`;
+      layer.style.filter = "blur(4px)";
       return;
     }
-    const token = `SRC-${Math.floor(1000 + Math.random() * 9000)}`;
-    const total = state.cart.reduce((s, c) => s + c.qty * c.price, 0);
-    state.cart = [];
-    saveCart();
-    renderCart();
-    closeCartDrawer();
-    showToast(`${state.orderType} Order ${token} confirmed (₹${total}) · ಜೈ ಶ್ರೀ ರಾಮ್!`);
+
+    const opacity = Math.max(0, 1 - absD * 1.08);
+    const scale = 1 - absD * 0.16 + (delta > 0 ? absD * 0.08 : 0);
+    const rot = delta * 24;
+    const tx = delta * 34;
+    const ty = delta * 24;
+    const tz = -absD * 90;
+    const blur = absD < 0.08 ? 0 : Math.min(5, absD * 3.8);
+
+    layer.style.opacity = opacity.toFixed(3);
+    layer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+    layer.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : "none";
   });
 
-  // Reel modal close
-  document.getElementById('closeReelBtn').addEventListener('click', closeReelModal);
-  document.getElementById('reelModal').addEventListener('click', (e) => {
-    if (e.target.id === 'reelModal') closeReelModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeReelModal();
-      closeCartDrawer();
+  // Bottom scroll progress bar
+  const fill = document.getElementById("heroScrollFill");
+  if (fill) {
+    const pct = 14 + clamped * 86;
+    fill.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  // Subtle watermark parallax drift
+  const wm = document.getElementById("heroWatermark");
+  if (wm) {
+    const localOffset = (floatIdx - Math.round(floatIdx)) * -42;
+    wm.style.transform = `translate3d(${localOffset.toFixed(1)}px, -2%, 0)`;
+  }
+
+  const nearest = Math.round(floatIdx);
+  if (nearest !== state.activeHero || immediate) {
+    setActiveHeroDish(nearest, immediate);
+  }
+}
+
+function setActiveHeroDish(index, immediate = false) {
+  const dish = HERO_TIFFINS[index];
+  if (!dish) return;
+  state.activeHero = index;
+
+  // Update dynamic CSS theme accent
+  document.documentElement.style.setProperty("--dish-accent", dish.accent);
+  document.documentElement.style.setProperty("--dish-accent-soft", dish.accentSoft);
+
+  const copyEl = document.getElementById("heroDishCopy");
+  const updateCopy = () => {
+    document.getElementById("heroNum").textContent = dish.index;
+    document.getElementById("heroTag").textContent = dish.eyebrow;
+    document.getElementById("heroTitleTop").textContent = dish.titleTop;
+    document.getElementById("heroTitleAccent").textContent = dish.titleAccent;
+    document.getElementById("heroDesc").textContent = dish.desc;
+    document.getElementById("heroPrice").textContent = `₹${dish.price}`;
+    document.getElementById("heroSpecPill").textContent = dish.specPill;
+    document.getElementById("heroWatermark").textContent = dish.watermark;
+
+    const sealText = document.querySelector("#sealTextEl textPath");
+    if (sealText) sealText.textContent = dish.stampText;
+
+    // SVG Metric Ring
+    document.getElementById("ringValue").textContent = dish.ringValue;
+    document.getElementById("ringUnit").textContent = dish.ringUnit;
+    document.getElementById("ringLabel").textContent = dish.ringLabel;
+    const ringCircle = document.getElementById("ringProgress");
+    if (ringCircle) {
+      ringCircle.style.strokeDashoffset = (RING_CIRC * (1 - dish.ringPct)).toFixed(2);
     }
-  });
+  };
 
-  // Hash routing
-  const initialHash = window.location.hash.replace('#', '').toLowerCase();
-  navigateTo(initialHash || 'home', { updateHash: false });
-  window.addEventListener('hashchange', () => {
-    const h = window.location.hash.replace('#', '').toLowerCase();
-    navigateTo(h || 'home', { updateHash: false });
-  });
+  if (immediate || !copyEl) {
+    updateCopy();
+  } else {
+    copyEl.classList.add("is-swapping");
+    window.setTimeout(() => {
+      updateCopy();
+      copyEl.classList.remove("is-swapping");
+    }, 115);
+  }
 
-  // Scroll dosa sync
-  window.addEventListener('scroll', scheduleDosaUpdate, { passive: true });
-  window.addEventListener('resize', scheduleDosaUpdate);
-  window.addEventListener('load', () => {
-    initSmoothScroll();
-    initWebGLGoldMotes();
-    initCursorAndMagnetics();
-    initPreloader();
-    updateFloatingDosa();
+  document.querySelectorAll("[data-hero-jump]").forEach((btn) => {
+    btn.classList.toggle("is-active", Number(btn.dataset.heroJump) === index);
   });
 }
 
-init();
+function jumpToHeroDish(idx) {
+  const targetProgress = idx / (HERO_TIFFINS.length - 1);
+  if (heroScrollTrigger && window.innerWidth > 900) {
+    const targetY = heroScrollTrigger.start + targetProgress * (heroScrollTrigger.end - heroScrollTrigger.start);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  } else {
+    renderHeroProgress(targetProgress, false);
+  }
+}
+
+// ============================================================================
+// ACT 3: SCROLL-ILLUMINATED MANIFESTO WORDS
+// ============================================================================
+function preparePromiseManifesto() {
+  const el = document.getElementById("promiseManifesto");
+  if (!el) return;
+
+  function wrapTextNodes(node) {
+    const children = Array.from(node.childNodes);
+    children.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = child.textContent;
+        if (!text.trim()) return;
+        const frag = document.createDocumentFragment();
+        const parts = text.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.appendChild(document.createTextNode(part));
+          } else {
+            const span = document.createElement("span");
+            span.className = "m-word";
+            span.textContent = part;
+            frag.appendChild(span);
+          }
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === Node.ELEMENT_NODE && !child.classList.contains("inline-dish-chip")) {
+        wrapTextNodes(child);
+      }
+    });
+  }
+
+  wrapTextNodes(el);
+
+  // Light the opening phrase immediately so the section never looks washed out
+  const words = Array.from(el.querySelectorAll(".m-word"));
+  words.slice(0, 8).forEach((w) => w.classList.add("is-lit"));
+}
+
+// ============================================================================
+// ACT 4: DEEP FOREST-EMERALD 5-STATION CRAFT GALLERY
+// ============================================================================
+function initStationsGallery() {
+  const track = document.getElementById("stationsTrack");
+  if (!track) return;
+
+  const cardsHtml = CRAFT_STATIONS.map(
+    (s) => `
+      <article class="station-card">
+        <div class="station-photo-box">
+          <img src="${s.image}" alt="${s.num} ${s.verb} — ${s.kannada}" loading="eager" />
+          <span class="station-fresh-seal">${s.badge}</span>
+        </div>
+        <div class="station-meta">
+          <div class="station-title-row">
+            <span class="station-num-outline">${s.num}</span>
+            <h3 class="station-verb">${s.verb}</h3>
+            <span class="station-kn">${s.kannada}</span>
+          </div>
+          <p class="station-desc">${s.desc}</p>
+        </div>
+      </article>
+    `
+  ).join("");
+
+  track.insertAdjacentHTML("beforeend", cardsHtml);
+
+  const prevBtn = document.getElementById("stationPrevBtn");
+  const nextBtn = document.getElementById("stationNextBtn");
+  const wrap = document.getElementById("stationsTrackWrap");
+
+  const stepGallery = (dir) => {
+    if (stationsScrollTrigger && window.innerWidth > 900) {
+      const span = stationsScrollTrigger.end - stationsScrollTrigger.start;
+      const step = span / 4.2;
+      const target = Math.max(
+        stationsScrollTrigger.start,
+        Math.min(stationsScrollTrigger.end, window.scrollY + dir * step)
+      );
+      window.scrollTo({ top: target, behavior: "smooth" });
+    } else if (wrap) {
+      wrap.scrollBy({ left: dir * 320, behavior: "smooth" });
+    }
+  };
+
+  prevBtn?.addEventListener("click", () => stepGallery(-1));
+  nextBtn?.addEventListener("click", () => stepGallery(1));
+}
+
+// ============================================================================
+// ACT 5: CUSTOM MATCHING 3D FLIP BOOK MENU (24 CRYSTAL-CLEAR DISHES)
+// ============================================================================
+function init3DMenuBook() {
+  const tabsWrap = document.getElementById("bookTabs");
+  tabsWrap.innerHTML = MENU_BOOK_SPREADS.map(
+    (sp, i) => `
+      <button type="button" class="book-tab-btn ${i === 0 ? "is-active" : ""}" data-spread-tab="${i}" role="tab">
+        ${sp.num} · ${sp.tab}
+      </button>
+    `
+  ).join("");
+
+  tabsWrap.querySelectorAll("[data-spread-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextIdx = Number(btn.dataset.spreadTab);
+      if (!state.bookOpen) {
+        openMenuBook(nextIdx);
+      } else if (nextIdx !== state.spreadIndex) {
+        flipToSpread(nextIdx, nextIdx > state.spreadIndex ? "next" : "prev");
+      }
+    });
+  });
+
+  const cover = document.getElementById("bookCover");
+  cover.addEventListener("click", () => openMenuBook(state.spreadIndex));
+  cover.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openMenuBook(state.spreadIndex);
+    }
+  });
+
+  document.getElementById("openBookAsideBtn").addEventListener("click", () => openMenuBook(state.spreadIndex));
+  document.getElementById("bookCloseBtn").addEventListener("click", closeMenuBook);
+
+  document.getElementById("bookPrevBtn").addEventListener("click", () => {
+    const prev = (state.spreadIndex - 1 + MENU_BOOK_SPREADS.length) % MENU_BOOK_SPREADS.length;
+    flipToSpread(prev, "prev");
+  });
+
+  document.getElementById("bookNextBtn").addEventListener("click", () => {
+    const next = (state.spreadIndex + 1) % MENU_BOOK_SPREADS.length;
+    flipToSpread(next, "next");
+  });
+
+  document.getElementById("spotlightAddBtn").addEventListener("click", () => {
+    const dish = findDishById(state.selectedDishId);
+    if (dish) addToBag(dish);
+  });
+
+  renderSpread(0);
+}
+
+function openMenuBook(spreadIdx = 0) {
+  state.bookOpen = true;
+  document.getElementById("bookStage").classList.add("book-open");
+  document.getElementById("book3d").classList.add("is-open");
+  renderSpread(spreadIdx);
+}
+
+function closeMenuBook() {
+  state.bookOpen = false;
+  document.getElementById("bookStage").classList.remove("book-open");
+  document.getElementById("book3d").classList.remove("is-open");
+}
+
+function flipToSpread(nextIdx, dir = "next") {
+  const ghost = document.getElementById("pageFlipGhost");
+  if (ghost) {
+    ghost.classList.remove("is-flipping-next", "is-flipping-prev");
+    void ghost.offsetWidth;
+    ghost.classList.add(dir === "next" ? "is-flipping-next" : "is-flipping-prev");
+  }
+  window.setTimeout(() => renderSpread(nextIdx), 130);
+}
+
+function renderSpread(idx) {
+  state.spreadIndex = idx;
+  const sp = MENU_BOOK_SPREADS[idx];
+  if (!sp) return;
+
+  document.querySelectorAll("[data-spread-tab]").forEach((btn) => {
+    btn.classList.toggle("is-active", Number(btn.dataset.spreadTab) === idx);
+  });
+
+  document.getElementById("spreadNum").textContent = `CHAPTER ${sp.num}`;
+  document.getElementById("spreadNote").textContent = sp.note;
+  document.getElementById("spreadHeading").textContent = sp.heading;
+  document.getElementById("bookPageIndicator").textContent = `Spread ${idx + 1} / ${MENU_BOOK_SPREADS.length}`;
+
+  const list = document.getElementById("bookMenuList");
+  list.innerHTML = sp.items
+    .map(
+      (item, i) => `
+      <li class="menu-row ${i === 0 ? "is-selected" : ""}" data-row-dish="${item.id}">
+        <span class="menu-row-thumb">
+          <img src="${item.image}" alt="${item.name}" loading="eager" />
+        </span>
+        <div class="menu-row-info">
+          <div class="menu-row-title">
+            <span class="menu-row-name">${item.name}</span>
+            <span class="menu-row-tag">${item.badge}</span>
+          </div>
+          <span class="menu-row-kn">${item.kannada}</span>
+        </div>
+        <span class="menu-row-price">₹${item.price}</span>
+        <button type="button" class="menu-row-add" data-quick-add="${item.id}" aria-label="Add ${item.name} to bag">+</button>
+      </li>
+    `
+    )
+    .join("");
+
+  list.querySelectorAll(".menu-row").forEach((row) => {
+    const id = row.dataset.rowDish;
+    row.addEventListener("click", (e) => {
+      if (e.target.closest("[data-quick-add]")) return;
+      selectSpotlightDish(sp, id);
+    });
+    row.addEventListener("mouseenter", () => {
+      if (window.matchMedia("(pointer: fine)").matches) {
+        selectSpotlightDish(sp, id);
+      }
+    });
+  });
+
+  list.querySelectorAll("[data-quick-add]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dish = sp.items.find((it) => it.id === btn.dataset.quickAdd);
+      if (dish) addToBag(dish);
+    });
+  });
+
+  selectSpotlightDish(sp, sp.items[0].id);
+}
+
+function selectSpotlightDish(spread, dishId) {
+  const item = spread.items.find((it) => it.id === dishId) || spread.items[0];
+  if (!item) return;
+  state.selectedDishId = item.id;
+
+  const img = document.getElementById("spotlightImg");
+  img.src = item.image;
+  img.alt = item.name;
+  document.getElementById("spotlightBadge").textContent = item.badge;
+  document.getElementById("spotlightKn").textContent = item.kannada;
+  document.getElementById("spotlightName").textContent = item.name;
+  document.getElementById("spotlightDesc").textContent = item.desc;
+  document.getElementById("spotlightPrice").textContent = `₹${item.price}`;
+
+  document.querySelectorAll(".menu-row").forEach((row) => {
+    row.classList.toggle("is-selected", row.dataset.rowDish === item.id);
+  });
+}
+
+// ============================================================================
+// GSAP SCROLLTRIGGER CHOREOGRAPHY
+// ============================================================================
+function initScrollChoreography() {
+  if (!window.gsap || !window.ScrollTrigger) return;
+  const { gsap, ScrollTrigger } = window;
+  gsap.registerPlugin(ScrollTrigger);
+
+  const mm = gsap.matchMedia();
+
+  // Desktop pinned 3D hero scrub + pinned horizontal 5-station craft gallery
+  mm.add("(min-width: 901px)", () => {
+    heroScrollTrigger = ScrollTrigger.create({
+      trigger: "#hero-stage",
+      pin: "#heroSticky",
+      start: "top top",
+      end: "+=3600",
+      scrub: 0.55,
+      anticipatePin: 1,
+      onUpdate: (self) => {
+        renderHeroProgress(self.progress, false);
+      }
+    });
+
+    const track = document.getElementById("stationsTrack");
+    const viewport = document.getElementById("stationsViewport");
+    if (track && viewport) {
+      const getShift = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+
+      const tween = gsap.to(track, {
+        x: () => -getShift(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#stations",
+          pin: "#stationsViewport",
+          start: "top top",
+          end: () => `+=${Math.max(900, getShift() * 1.15)}`,
+          scrub: 0.65,
+          invalidateOnRefresh: true,
+          anticipatePin: 1
+        }
+      });
+      stationsScrollTrigger = tween.scrollTrigger;
+    }
+
+    return () => {
+      heroScrollTrigger = null;
+      stationsScrollTrigger = null;
+    };
+  });
+
+  // Scroll-illuminated Promise Manifesto (works cleanly on both desktop & mobile)
+  const manifestoEl = document.getElementById("promiseManifesto");
+  if (manifestoEl) {
+    const words = Array.from(manifestoEl.querySelectorAll(".m-word"));
+    ScrollTrigger.create({
+      trigger: manifestoEl,
+      start: "top 82%",
+      end: "bottom 42%",
+      scrub: true,
+      onUpdate: (self) => {
+        const litCount = Math.max(8, Math.round(self.progress * words.length));
+        words.forEach((w, idx) => {
+          w.classList.toggle("is-lit", idx < litCount);
+        });
+      }
+    });
+  }
+
+  // Adaptive dark header tint while gliding through Deep Forest-Emerald Stations
+  const nav = document.getElementById("siteNav");
+  if (nav) {
+    ScrollTrigger.create({
+      trigger: "#stations",
+      start: "top 68px",
+      end: "bottom 68px",
+      onEnter: () => nav.classList.add("is-dark-over"),
+      onLeave: () => nav.classList.remove("is-dark-over"),
+      onEnterBack: () => nav.classList.add("is-dark-over"),
+      onLeaveBack: () => nav.classList.remove("is-dark-over")
+    });
+  }
+}
+
+// ============================================================================
+// ORDER BAG DRAWER & RESERVATION MODAL
+// ============================================================================
+function addToBag(item) {
+  const existing = state.bag.find((b) => b.id === item.id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    state.bag.push({ ...item, qty: 1 });
+  }
+  renderBag();
+  showToast(`Added ${item.name} (₹${item.price}) to your tiffin bag`);
+}
+
+function updateQty(id, delta) {
+  const entry = state.bag.find((b) => b.id === id);
+  if (!entry) return;
+  entry.qty += delta;
+  if (entry.qty <= 0) {
+    state.bag = state.bag.filter((b) => b.id !== id);
+  }
+  renderBag();
+}
+
+function renderBag() {
+  const count = state.bag.reduce((sum, i) => sum + i.qty, 0);
+  const total = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  document.getElementById("navBagCount").textContent = String(count);
+  document.getElementById("bagTotal").textContent = `₹${total}`;
+
+  const wrap = document.getElementById("bagItems");
+  if (!state.bag.length) {
+    wrap.innerHTML = `<div class="bag-empty">Your tiffin bag is empty.<br/>Add any dosa, banana-leaf thali, bonda soup or filter kaapi from the hero or 3D Menu Book.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = state.bag
+    .map(
+      (item) => `
+      <div class="bag-item-row">
+        <img src="${item.image}" alt="${item.name}" />
+        <div>
+          <div class="bag-item-name">${item.name}</div>
+          <div class="bag-item-price">₹${item.price} &times; ${item.qty} = ₹${item.price * item.qty}</div>
+        </div>
+        <div class="qty-control">
+          <button type="button" class="qty-btn" data-qty-dec="${item.id}" aria-label="Decrease quantity">&minus;</button>
+          <span class="qty-val">${item.qty}</span>
+          <button type="button" class="qty-btn" data-qty-inc="${item.id}" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  wrap.querySelectorAll("[data-qty-dec]").forEach((btn) => {
+    btn.addEventListener("click", () => updateQty(btn.dataset.qtyDec, -1));
+  });
+  wrap.querySelectorAll("[data-qty-inc]").forEach((btn) => {
+    btn.addEventListener("click", () => updateQty(btn.dataset.qtyInc, 1));
+  });
+}
+
+function initDrawerAndModal() {
+  const bagDrawer = document.getElementById("bagDrawer");
+  const bagBackdrop = document.getElementById("bagBackdrop");
+
+  const openBag = () => {
+    bagBackdrop.hidden = false;
+    bagDrawer.classList.add("is-open");
+    bagDrawer.setAttribute("aria-hidden", "false");
+  };
+  const closeBag = () => {
+    bagBackdrop.hidden = true;
+    bagDrawer.classList.remove("is-open");
+    bagDrawer.setAttribute("aria-hidden", "true");
+  };
+
+  document.getElementById("openBagBtn").addEventListener("click", openBag);
+  document.getElementById("closeBagBtn").addEventListener("click", closeBag);
+  bagBackdrop.addEventListener("click", closeBag);
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+  });
+
+  document.getElementById("placeOrderBtn").addEventListener("click", () => {
+    if (!state.bag.length) {
+      showToast("Add at least one fresh tiffin item first!");
+      return;
+    }
+    const modeLabel = state.mode === "pickup" ? "Self-Pickup (ready in 10 mins)" : "Fresh Dine-In Table";
+    const total = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+    state.bag = [];
+    renderBag();
+    closeBag();
+    showToast(`Order confirmed (₹${total}) · ${modeLabel} at #772, 8th Cross Rd, Vijayanagar!`);
+  });
+
+  // Reservation Modal
+  const modal = document.getElementById("reserveModal");
+  const openModal = () => { modal.hidden = false; };
+  const closeModal = () => { modal.hidden = true; };
+
+  document.getElementById("openReserveBtn").addEventListener("click", openModal);
+  document.getElementById("footerReserveBtn").addEventListener("click", openModal);
+  document.getElementById("closeReserveBtn").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.getElementById("reserveForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = fd.get("name") || "Guest";
+    const type = fd.get("type") || "Table";
+    e.target.reset();
+    closeModal();
+    showToast(`Thank you, ${name}! Your ${type} request at Shree Ram Cafe Vijayanagar is received.`);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeBag();
+      closeModal();
+    }
+  });
+
+  renderBag();
+}
+
+function showToast(msg) {
+  const banner = document.getElementById("toastBanner");
+  if (!banner) return;
+  banner.textContent = msg;
+  banner.classList.add("is-visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    banner.classList.remove("is-visible");
+  }, 3400);
+}
+
+// Eagerly preload all 3D Flip Book & Hero WebP images on load so every flip is 0ms crystal clear
+function preloadAllImages() {
+  const urls = new Set();
+  HERO_TIFFINS.forEach((d) => urls.add(d.image));
+  CRAFT_STATIONS.forEach((s) => urls.add(s.image));
+  MENU_BOOK_SPREADS.forEach((sp) => sp.items.forEach((it) => urls.add(it.image)));
+  urls.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
+// ============================================================================
+// BOOTSTRAP
+// ============================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  initHeroStage();
+  preparePromiseManifesto();
+  initStationsGallery();
+  init3DMenuBook();
+  initDrawerAndModal();
+  initScrollChoreography();
+});
+
+window.addEventListener("load", () => {
+  preloadAllImages();
+  if (window.ScrollTrigger) {
+    window.ScrollTrigger.refresh();
+  }
+});
