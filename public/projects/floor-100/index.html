@@ -15,16 +15,16 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-7YklwLEF.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-8pyIsq7H.css">
+    <script type="module" crossorigin src="./assets/index-TWP4BFUz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DAV3FZsX.css">
   </head>
   <body>
     <div id="app">
-      <!-- Pure Horizontal 16:9 Fullscreen 2D PS1 Horror Cabinet (ZERO Website Header Bar!) -->
+      <!-- Pure Horizontal 16:9 Fullscreen 2D PS1 Elevator Cabin (Full-Height Lift Doors + Always-Visible Button Column!) -->
       <main id="stage-2d" class="stage-2d">
         <canvas id="view" width="640" height="360"></canvas>
 
-        <!-- Discrete Top-Left Amber LED Floor & Passenger Readout (Shows In-Game) -->
+        <!-- Top-Left Minimal Floor/Mode & Passenger Telemetry Pill -->
         <div id="hud-top-left" class="hud-top-left hidden">
           <div class="led-pill">
             <span class="led-arrow">▼</span>
@@ -38,36 +38,47 @@
               <strong id="dock-rescued">0/30</strong>
             </span>
           </div>
+          <!-- 4-Phase Blackout Siege Gauntlet / Boss HP Strip (Visible ONLY in Blackout Siege!) -->
+          <div id="siege-hud" class="siege-hud hidden">
+            <div class="siege-head">
+              <span id="siege-phase-title">PHASE 1/4 · DEAD SHAFT</span>
+              <span id="siege-extra">PWR 100%</span>
+            </div>
+            <div class="siege-dots">
+              <span class="sdot" data-p="1"></span>
+              <span class="sdot" data-p="2"></span>
+              <span class="sdot" data-p="3"></span>
+              <span class="sdot" data-p="4"></span>
+            </div>
+          </div>
         </div>
 
-        <!-- Discrete Diegetic Micro-Controls Embedded in Top-Right Elevator Bezel (Zero Header Bar!) -->
+        <!-- Top-Right Discrete Micro-Controls (Zero Website Header!) -->
         <div class="hud-top-right">
           <button id="btn-home-micro" class="micro-btn" type="button" title="Title">⌂</button>
-          <button id="btn-how-top" class="micro-btn" type="button" title="How to play">?</button>
-          <button id="btn-sound" class="micro-btn" type="button" aria-pressed="true" title="Toggle sound">🔊</button>
+          <button id="btn-how-top" class="micro-btn" type="button" title="Field Manual">?</button>
+          <button id="btn-sound" class="micro-btn" type="button" aria-pressed="true" title="Toggle Sound">🔊</button>
           <button id="btn-fullscreen" class="micro-btn" type="button" title="Lock Horizontal Fullscreen">⛶</button>
         </div>
 
-        <!-- Checkpoint Auto-Save Toast -->
+        <!-- Checkpoint Toast & Rapid-Tap Pryer / Boss Pressure Bar -->
         <div id="checkpoint-toast" class="checkpoint-toast hidden" aria-live="polite"></div>
-
-        <!-- Rapid-Tap Door-Pryer Pressure Bar -->
         <div id="pryer-bar" class="pryer-bar hidden">
           <div class="pryer-head">
-            <span>⚠ DOOR BREACH — RAPID-TAP SEAL!</span>
+            <span id="pryer-title">⚠ DOOR BREACH — RAPID-TAP SEAL!</span>
             <span id="pryer-taps-left">6 LEFT</span>
           </div>
           <div class="pryer-track"><div id="pryer-fill" class="pryer-fill"></div></div>
         </div>
 
-        <!-- Split-Second Dodge Buttons (Flash ONLY during Shaft Stalker Side-Grate Arm Snatch!) -->
+        <!-- Split-Second Dodge Buttons (Side-Grate Stalker Strikes!) -->
         <button id="btn-dodge-left" class="dodge-btn left hidden" type="button">◄ DODGE</button>
         <button id="btn-dodge-right" class="dodge-btn right hidden" type="button">DODGE ►</button>
 
-        <!-- Subtle In-Game Alert / Hint Strip -->
+        <!-- Subtle Bottom-Center Alert / Objective Strip -->
         <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite"></div>
 
-        <!-- Bottom-Left 360° Cabin Camera View Tabs (Live Danger Badges Flash on Sabotage/Hatch!) -->
+        <!-- Bottom-Left 360° Cabin Camera Tabs -->
         <div id="hud-bottom-left" class="hud-bottom-left hidden" role="tablist" aria-label="Cabin Camera View">
           <button id="tab-left" class="view-tab" type="button" data-view="left">
             <span>◄ FIX</span>
@@ -85,11 +96,15 @@
           </button>
         </div>
 
-        <!-- Bottom-Right Ergonomic Landscape Hardware Controls (⚡ SHOCK + ►◄ CLOSE / SEAL / BOLT!) -->
+        <!-- Bottom-Right Ergonomic Landscape Controls (HOLD BREATH + ⚡ SHOCK + ►◄ CLOSE) -->
         <div id="hud-bottom-right" class="hud-bottom-right hidden">
+          <button id="btn-breath" class="dock-breath-btn" type="button" title="Hold Breath for Silence (Hold B)">
+            <span class="breath-ico">O2</span>
+            <span id="lbl-breath" class="breath-lbl">BREATH</span>
+          </button>
           <button id="btn-shock" class="dock-shock-btn ready" type="button" title="High-Voltage Defense Shock (F)">
             <span class="shock-ico">⚡</span>
-            <span id="lbl-shock" class="shock-lbl">100%</span>
+            <span id="lbl-shock" class="shock-lbl">SHOCK</span>
           </button>
           <button id="btn-close" class="dock-close-btn" type="button" title="Close / Seal Doors (Space)">
             <span class="dock-close-ico">►◄</span>
@@ -97,30 +112,38 @@
           </button>
         </div>
 
-        <!-- Title Overlay (Rendered Cleanly Over Floor 100 Closed Glass Doors) -->
+        <!-- Title Screen Overlay (Cleanly Centered Over Full-Height Lift Doors & Visible Button Column!) -->
         <section id="overlay-title" class="overlay-title">
-          <div class="title-kicker">100 FLOORS · 360° CABIN · SHAFT SIEGE · HORIZONTAL MODE</div>
+          <div class="title-kicker">22 DEADLY MONSTERS &amp; GHOSTS · 4 HORROR MODES · HORIZONTAL MODE</div>
           <h1 class="title-logo">FLOOR 100 <span>Last Descent</span></h1>
           <div class="title-actions">
             <button id="btn-continue" class="btn-cream hidden" type="button" disabled>
               Continue · Floor 90
             </button>
             <button id="btn-start" class="btn-cream" type="button" disabled>
-              Enter the lift (100F)
-            </button>
-            <button id="btn-siege" class="btn-crimson" type="button" disabled>
-              ⚔ Attack Mode: Elevator Siege
+              Enter the Lift (100 Floors)
             </button>
             <div class="title-row-2">
+              <button id="btn-siege" class="btn-crimson" type="button" disabled>
+                ⚔ Blackout Siege (4-Phase Boss)
+              </button>
+              <button id="btn-silent" class="btn-phantom" type="button" disabled>
+                🔇 Silent Breath (20F Protocol)
+              </button>
+            </div>
+            <div class="title-row-3">
+              <button id="btn-endless" class="btn-abyss" type="button" disabled>
+                ∞ Endless Nightmare
+              </button>
               <button id="btn-mode" class="btn-dark" type="button">
-                Mode: Standard (10F Checkpoints)
+                Standard (10F Saves)
               </button>
               <button id="btn-how" class="btn-dark" type="button">
-                Field Manual · How to Survive
+                Field Manual
               </button>
             </div>
           </div>
-          <div id="load-status" class="load-status">Loading wet corridors &amp; animated entities...</div>
+          <div id="load-status" class="load-status">Loading wet corridors, 22 entities &amp; horror audio...</div>
         </section>
 
         <!-- Sepia Autopsy Game Over Overlay -->
@@ -130,8 +153,8 @@
           <h2 id="death-headline" class="res-headline">You let it in</h2>
 
           <div class="autopsy-card">
-            <div id="death-monster" class="autopsy-monster">KILLED BY: THE SHAFT STALKER</div>
-            <div id="death-tell" class="autopsy-tell">Looked human until it reached the threshold.</div>
+            <div id="death-monster" class="autopsy-monster">KILLED BY: THE WEEPING MANNEQUIN</div>
+            <div id="death-tell" class="autopsy-tell">Freezes ONLY while you stare at FRONT!</div>
           </div>
 
           <div class="res-stats-row">
@@ -161,7 +184,8 @@
           <div class="res-actions">
             <button id="btn-vic-again" class="btn-cream" type="button">Ride again (100F)</button>
             <div class="res-sub-links">
-              <button id="btn-vic-siege" class="link-btn accent" type="button">Play Attack Siege</button>
+              <button id="btn-vic-siege" class="link-btn accent" type="button">Play Blackout Siege</button>
+              <button id="btn-vic-silent" class="link-btn accent" type="button">Play Silent Breath</button>
               <button id="btn-vic-title" class="link-btn" type="button">Title</button>
             </div>
           </div>
@@ -178,34 +202,34 @@
             </svg>
           </div>
           <h2>ROTATE TO HORIZONTAL MODE</h2>
-          <p>Floor 100: Last Descent is locked to widescreen Horizontal Landscape mode for full-screen gameplay.</p>
+          <p>Floor 100: Last Descent is locked to widescreen Horizontal Landscape mode for full-height lift gameplay.</p>
           <button id="btn-lock-landscape" class="btn-cream" type="button">⛶ Lock Horizontal Fullscreen</button>
         </section>
       </main>
 
       <!-- How to Play / Survival Field Manual Modal -->
-      <section id="overlay-help" class="help-modal hidden" role="dialog" aria-modal="true" aria-label="How to play">
+      <section id="overlay-help" class="help-modal hidden" role="dialog" aria-modal="true" aria-label="Field Manual">
         <div class="help-card">
           <div class="help-head">
             <div>
-              <div class="help-kicker">FLOOR 100 · SHAFT SIEGE V2.0</div>
+              <div class="help-kicker">FLOOR 100 · 22 MONSTERS · 4 HORROR MODES</div>
               <h2>Elevator Survival Manual</h2>
             </div>
             <button id="btn-help-close" class="btn-dark small" type="button">Close</button>
           </div>
 
           <div class="help-tabs">
-            <button class="help-tab active" data-tab="walk" type="button">Humans</button>
-            <button class="help-tab" data-tab="repair" type="button">◄ Repair</button>
-            <button class="help-tab" data-tab="siege" type="button">⚔ Siege</button>
-            <button class="help-tab" data-tab="lights" type="button">Lights Out</button>
+            <button class="help-tab active" data-tab="ghosts" type="button">New Ghosts</button>
+            <button class="help-tab" data-tab="siege" type="button">⚔ 4-Phase Siege</button>
+            <button class="help-tab" data-tab="silent" type="button">🔇 Silent Breath</button>
+            <button class="help-tab" data-tab="repair" type="button">◄ Repair Wall</button>
           </div>
 
           <div id="help-body" class="help-body"></div>
 
           <div class="help-controls">
-            <div><strong>Touch:</strong> Swipe left/right/down or tap <code>◄ FIX / FRONT / ▲ HATCH / CABIN ►</code>.</div>
-            <div><strong>Desktop:</strong> <code>A/D/W/S</code> look · <code>Space</code> Close/Seal · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>1/2/3</code> Breakers.</div>
+            <div><strong>Direct Lift Panel:</strong> Tap <code>►◄ CLOSE</code>, <code>⚡ SHOCK</code>, or <code>AUX</code> right on the elevator walls!</div>
+            <div><strong>Keys:</strong> <code>A/D/W/S</code> look · <code>Hold B</code> Hold Breath · <code>Space</code> Close/Seal · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>1/2/3</code> Breakers.</div>
           </div>
 
           <button id="btn-help-return" class="btn-cream" type="button">Return to the lift</button>
