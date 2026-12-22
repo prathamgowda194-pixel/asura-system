@@ -8,196 +8,199 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <title>Floor 100: Last Descent</title>
+    <title>Floor 100: Last Descent 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-DcUNw5nK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B-EPciPs.css">
+    <script type="module" crossorigin src="./assets/index-BR7oB5i2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DgB95S_i.css">
   </head>
   <body>
     <div id="app">
-      <!-- Pure Vertical 9:16 Fullscreen Horror Cabinet (ZERO Website Header Bar!) -->
-      <main id="cabinet" class="cabinet">
-        <div id="viewport-wrap" class="viewport-wrap">
-          <canvas id="view" width="360" height="640"></canvas>
+      <!-- Pure Horizontal 16:9 Fullscreen First-Person 3D Elevator Stage (ZERO Website Header!) -->
+      <main id="stage-3d" class="stage-3d">
+        <canvas id="view"></canvas>
 
-          <!-- Discrete Diegetic Micro-Controls Embedded in Top Elevator Bezel (Zero Header Chrome!) -->
-          <div class="bezel-tools">
-            <button id="btn-home-micro" class="micro-btn" type="button" title="Title">⌂</button>
-            <div class="bezel-right">
-              <button id="btn-how-top" class="micro-btn" type="button" title="How to play">?</button>
-              <button id="btn-sound" class="micro-btn" type="button" aria-pressed="true" title="Toggle sound">🔊</button>
-              <button id="btn-fullscreen" class="micro-btn" type="button" title="Fullscreen">⛶</button>
-            </div>
-          </div>
+        <!-- Subtle Horror CRT Scanline & Steam Heat Edge Vignette (pointer-events: none) -->
+        <div id="fx-vignette" class="fx-vignette"></div>
+        <div id="fx-heat" class="fx-heat"></div>
 
-          <!-- Checkpoint Auto-Save Toast -->
-          <div id="checkpoint-toast" class="checkpoint-toast hidden" aria-live="polite"></div>
-
-          <!-- Rapid-Tap Door-Pryer Pressure Bar -->
-          <div id="pryer-bar" class="pryer-bar hidden">
-            <div class="pryer-head">
-              <span>⚠ DOOR BREACH — RAPID-TAP SEAL!</span>
-              <span id="pryer-taps-left">6 LEFT</span>
-            </div>
-            <div class="pryer-track"><div id="pryer-fill" class="pryer-fill"></div></div>
-          </div>
-
-          <!-- Split-Second Dodge Buttons (Flash ONLY during Shaft Stalker Side-Grate Arm Snatch!) -->
-          <button id="btn-dodge-left" class="dodge-btn left hidden" type="button">◄ DODGE</button>
-          <button id="btn-dodge-right" class="dodge-btn right hidden" type="button">DODGE ►</button>
-
-          <!-- Subtle In-Game Alert / Hint Strip -->
-          <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite"></div>
-
-          <!-- Title Overlay (Rendered Cleanly Over Floor 100 Closed Glass Doors) -->
-          <section id="overlay-title" class="overlay-title">
-            <div class="title-kicker">100 FLOORS · 360° CABIN · SHAFT SIEGE</div>
-            <h1 class="title-logo">FLOOR 100<br /><span>Last Descent</span></h1>
-            <div class="title-actions">
-              <button id="btn-continue" class="btn-cream hidden" type="button" disabled>
-                Continue · Floor 90
-              </button>
-              <button id="btn-start" class="btn-cream" type="button" disabled>
-                Enter the lift (100F)
-              </button>
-              <button id="btn-siege" class="btn-crimson" type="button" disabled>
-                ⚔ Attack Mode: Elevator Siege
-              </button>
-              <button id="btn-mode" class="btn-dark" type="button">
-                Mode: Standard (10F Checkpoints)
-              </button>
-              <button id="btn-how" class="btn-dark" type="button">Field Manual · How to Survive</button>
-            </div>
-            <div id="load-status" class="load-status">Loading wet corridors &amp; animated entities...</div>
-          </section>
-
-          <!-- Sepia Autopsy Game Over Overlay -->
-          <section id="overlay-death" class="overlay-result hidden">
-            <div class="res-brand">FLOOR 100: LAST DESCENT</div>
-            <div id="death-floor" class="res-floor">FLOOR 96 · EXECUTIVE GLASS WING</div>
-            <h2 id="death-headline" class="res-headline">You let it in</h2>
-
-            <div class="autopsy-card">
-              <div id="death-monster" class="autopsy-monster">KILLED BY: THE SHAFT STALKER</div>
-              <div id="death-tell" class="autopsy-tell">Looked human until it reached the threshold.</div>
-            </div>
-
-            <div class="res-sub">Passengers alive</div>
-            <div class="res-count"><span id="death-count">0</span><small id="death-total">/30</small></div>
-            <div id="death-pips" class="survivor-pips"></div>
-
-            <div class="res-actions">
-              <button id="btn-retry-cp" class="btn-cream" type="button">Ride again</button>
-              <div class="res-sub-links">
-                <button id="btn-retry-100" class="link-btn" type="button">Restart 100F</button>
-                <button id="btn-save-card" class="link-btn accent" type="button">Save 9:16 Death Card</button>
-                <button id="btn-death-title" class="link-btn" type="button">Title</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- Escape Victory Overlay -->
-          <section id="overlay-victory" class="overlay-result victory hidden">
-            <div class="res-brand">FLOOR 1 · DAWN EXTRACTION LOBBY</div>
-            <h2 id="vic-title" class="res-headline">PERFECT ESCORT</h2>
-            <p id="vic-desc" class="vic-desc"></p>
-            <div class="res-sub">Survivors brought to daylight</div>
-            <div class="res-count"><span id="vic-count">30</span><small id="vic-total">/30</small></div>
-            <div id="vic-pips" class="survivor-pips"></div>
-            <div class="res-actions">
-              <button id="btn-vic-again" class="btn-cream" type="button">Ride again (100F)</button>
-              <div class="res-sub-links">
-                <button id="btn-vic-siege" class="link-btn accent" type="button">Play Attack Siege</button>
-                <button id="btn-vic-title" class="link-btn" type="button">Title</button>
-              </div>
-            </div>
-          </section>
+        <!-- First-Person Poppy-Playtime 3D Crosshair Reticle + GrabPack Target Prompt -->
+        <div id="reticle" class="reticle hidden">
+          <div id="reticle-dot" class="reticle-dot"></div>
+          <div id="reticle-prompt" class="reticle-prompt hidden"></div>
         </div>
 
-        <!-- Riveted Steel Hardware Dock (360° Cabin View Tabs + Floor LED + Shock + CLOSE/SEAL!) -->
-        <section id="control-dock" class="control-dock" aria-label="Elevator Controls">
-          <div class="dock-bolts" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
+        <!-- Top-Left Minimal Amber LED Floor & Passenger Telemetry Pill -->
+        <div id="hud-top-left" class="hud-top-left hidden">
+          <div class="led-pill">
+            <span class="led-arrow">▼</span>
+            <span id="hud-floor" class="led-floor">100</span>
+            <span class="led-sep">|</span>
+            <span id="hud-biome" class="led-biome">EXECUTIVE GLASS WING</span>
+            <span class="led-sep">|</span>
+            <span class="led-surv">👤 <strong id="hud-rescued">0/30</strong></span>
           </div>
+        </div>
 
-          <!-- 360° Cabin Camera Look Tabs (Live Danger Badges Flash When Sabotage or Hatch Attacks Hit!) -->
-          <div class="view-tabs" role="tablist" aria-label="Cabin Camera View">
-            <button id="tab-left" class="view-tab" type="button" data-view="left">
-              <span>◄ FIX</span>
-              <span id="badge-left" class="tab-badge hidden">!</span>
-            </button>
-            <button id="tab-front" class="view-tab active" type="button" data-view="front">
-              <span>FRONT</span>
-            </button>
-            <button id="tab-up" class="view-tab" type="button" data-view="up">
-              <span>▲ HATCH</span>
-              <span id="badge-up" class="tab-badge hidden">!</span>
-            </button>
-            <button id="tab-right" class="view-tab" type="button" data-view="right">
-              <span>CABIN ►</span>
-            </button>
+        <!-- Top-Right Discrete Micro-Icons (Zero Header Bar!) -->
+        <div class="hud-top-right">
+          <button id="btn-home-micro" class="micro-btn" type="button" title="Title">⌂</button>
+          <button id="btn-how-top" class="micro-btn" type="button" title="Field Manual">?</button>
+          <button id="btn-sound" class="micro-btn" type="button" aria-pressed="true" title="Toggle Sound">🔊</button>
+          <button id="btn-fullscreen" class="micro-btn" type="button" title="Lock Horizontal Fullscreen">⛶</button>
+        </div>
+
+        <!-- Checkpoint Toast & Door-Pryer Breach Pressure Bar -->
+        <div id="checkpoint-toast" class="checkpoint-toast hidden" aria-live="polite"></div>
+        <div id="pryer-bar" class="pryer-bar hidden">
+          <div class="pryer-head">
+            <span>⚠ 3D DOOR BREACH — RAPID-TAP SEAL!</span>
+            <span id="pryer-taps-left">6 TAPS LEFT</span>
           </div>
+          <div class="pryer-track"><div id="pryer-fill" class="pryer-fill"></div></div>
+        </div>
 
-          <!-- Tactile Hardware Row: Floor/Passenger LED + Defensive Shock + CLOSE/SEAL -->
-          <div class="dock-main-row">
-            <div class="dock-readout">
-              <div class="dock-floor-row">
-                <span class="dock-arrow">▼</span>
-                <span id="dock-floor" class="dock-floor-num">100</span>
-              </div>
-              <div class="dock-surv-row">
-                <svg class="dock-human-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <circle cx="8" cy="3.5" r="2.2" />
-                  <path d="M4.5 6.8h7v4.4h-1.6V15H8.5v-3.2h-1V15H6.1v-3.8H4.5V6.8z" />
-                </svg>
-                <span id="dock-rescued" class="dock-rescued-num">0/30</span>
-              </div>
+        <!-- Split-Second 3D Side-Vent Dodge Buttons (Flash ONLY during Shaft Stalker Vent Attacks!) -->
+        <button id="btn-dodge-left" class="dodge-btn left hidden" type="button">◄ DODGE</button>
+        <button id="btn-dodge-right" class="dodge-btn right hidden" type="button">DODGE ►</button>
+
+        <!-- Bottom-Center Subtle Hint / Alert Strip -->
+        <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite"></div>
+
+        <!-- Bottom-Left 360° 3D Camera Quick-Snap Controls (+ Free Touch/Mouse Drag Anywhere!) -->
+        <div id="hud-bottom-left" class="hud-bottom-left hidden" role="tablist" aria-label="3D Cabin Camera">
+          <button id="snap-left" class="snap-btn" type="button" data-snap="left">
+            <span>◄ REPAIR</span>
+            <span id="badge-left" class="snap-badge hidden">!</span>
+          </button>
+          <button id="snap-front" class="snap-btn active" type="button" data-snap="front">
+            <span>FRONT</span>
+          </button>
+          <button id="snap-up" class="snap-btn" type="button" data-snap="up">
+            <span>▲ HATCH</span>
+            <span id="badge-up" class="snap-badge hidden">!</span>
+          </button>
+          <button id="snap-right" class="snap-btn" type="button" data-snap="right">
+            <span>PANEL</span>
+          </button>
+          <button id="snap-rear" class="snap-btn" type="button" data-snap="rear">
+            <span>REAR 3D</span>
+          </button>
+        </div>
+
+        <!-- Bottom-Right Ergonomic Landscape Action Controls (⚡ SHOCK + ►◄ CLOSE / SEAL / BOLT) -->
+        <div id="hud-bottom-right" class="hud-bottom-right hidden">
+          <button id="btn-shock" class="action-shock ready" type="button" title="Fire GrabPack Shock (F)">
+            <span class="shock-ico">⚡</span>
+            <span id="lbl-shock" class="shock-lbl">SHOCK</span>
+          </button>
+          <button id="btn-close" class="action-close" type="button" title="Close / Seal Doors (Space)">
+            <span class="close-ico">►◄</span>
+            <span id="lbl-close">CLOSE</span>
+          </button>
+        </div>
+
+        <!-- Title Screen Overlay (Live 3D Elevator Interior Behind It!) -->
+        <section id="overlay-title" class="overlay-title">
+          <div class="title-kicker">FIRST-PERSON 3D HORROR · GRABPACK · 360° CABIN · HORIZONTAL MODE</div>
+          <h1 class="title-logo">FLOOR 100 <span>Last Descent 3D</span></h1>
+          <div class="title-actions">
+            <button id="btn-continue" class="btn-cream hidden" type="button" disabled>Continue · Floor 90</button>
+            <button id="btn-start" class="btn-cream" type="button" disabled>Enter the 3D Lift (100 Floors)</button>
+            <button id="btn-siege" class="btn-crimson" type="button" disabled>⚔ Attack Mode: 3D Elevator Siege</button>
+            <div class="title-row-2">
+              <button id="btn-mode" class="btn-dark" type="button">Mode: Standard (10F Checkpoints)</button>
+              <button id="btn-how" class="btn-dark" type="button">Field Manual · Controls</button>
             </div>
-
-            <button id="btn-shock" class="dock-shock-btn ready" type="button" title="High-Voltage Defense Shock (F)">
-              <span class="shock-ico">⚡</span>
-              <span id="lbl-shock" class="shock-lbl">100%</span>
-            </button>
-
-            <button id="btn-close" class="dock-close-btn" type="button">
-              <span class="dock-close-ico">►◄</span>
-              <span id="lbl-close">CLOSE</span>
-            </button>
           </div>
+          <div id="load-status" class="load-status">Loading 10 rigged 3D models &amp; studio horror audio...</div>
+        </section>
+
+        <!-- Sepia Autopsy Game Over Overlay -->
+        <section id="overlay-death" class="overlay-result hidden">
+          <div class="res-brand">FLOOR 100: LAST DESCENT 3D</div>
+          <div id="death-floor" class="res-floor">FLOOR 45 · 3D ELEVATOR SIEGE SHAFT</div>
+          <h2 id="death-headline" class="res-headline">Torn from the lift</h2>
+
+          <div class="autopsy-card">
+            <div id="death-monster" class="autopsy-monster">KILLED BY: THE SHAFT STALKER</div>
+            <div id="death-tell" class="autopsy-tell">Dodge side vents, bolt the 3D ceiling hatch, and repair the Poppy board!</div>
+          </div>
+
+          <div class="res-stats-row">
+            <div class="res-count"><span id="death-count">0</span><small id="death-total">/30</small></div>
+            <div id="death-pips" class="survivor-pips"></div>
+          </div>
+
+          <div class="res-actions">
+            <button id="btn-retry-cp" class="btn-cream" type="button">Retry Shift</button>
+            <div class="res-sub-links">
+              <button id="btn-retry-100" class="link-btn" type="button">Restart 100F</button>
+              <button id="btn-save-card" class="link-btn accent" type="button">Save 9:16 Death Card</button>
+              <button id="btn-death-title" class="link-btn" type="button">Title</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Escape Victory Overlay -->
+        <section id="overlay-victory" class="overlay-result victory hidden">
+          <div class="res-brand">FLOOR 1 · PRE-DAWN EXTRACTION LOBBY</div>
+          <h2 id="vic-title" class="res-headline">PERFECT 3D ESCORT</h2>
+          <p id="vic-desc" class="vic-desc"></p>
+          <div class="res-stats-row">
+            <div class="res-count"><span id="vic-count">30</span><small id="vic-total">/30</small></div>
+            <div id="vic-pips" class="survivor-pips"></div>
+          </div>
+          <div class="res-actions">
+            <button id="btn-vic-again" class="btn-cream" type="button">Ride again (100F)</button>
+            <div class="res-sub-links">
+              <button id="btn-vic-siege" class="link-btn accent" type="button">Play 3D Attack Siege</button>
+              <button id="btn-vic-title" class="link-btn" type="button">Title</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Horizontal Landscape Orientation Guard (Shows ONLY if device is held vertically!) -->
+        <section id="rotate-guard" class="rotate-guard hidden" role="dialog" aria-modal="true">
+          <div class="rotate-icon" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#e8c882" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="10" y="18" width="44" height="28" rx="4" />
+              <line x1="48" y1="28" x2="48" y2="36" />
+              <path d="M22 10 A18 18 0 0 1 44 10" />
+              <polyline points="40 6 45 10 40 14" />
+            </svg>
+          </div>
+          <h2>ROTATE TO HORIZONTAL MODE</h2>
+          <p>Floor 100: Last Descent 3D is built exclusively for widescreen First-Person 3D Landscape gameplay.</p>
+          <button id="btn-lock-landscape" class="btn-cream" type="button">⛶ Lock Horizontal Fullscreen</button>
         </section>
       </main>
 
-      <!-- How to Play / Survival Field Manual Modal -->
-      <section id="overlay-help" class="help-modal hidden" role="dialog" aria-modal="true" aria-label="How to play">
+      <!-- Field Manual / How to Play Modal -->
+      <section id="overlay-help" class="help-modal hidden" role="dialog" aria-modal="true" aria-label="Field Manual">
         <div class="help-card">
           <div class="help-head">
             <div>
-              <div class="help-kicker">FLOOR 100 · SHAFT SIEGE V2.0</div>
-              <h2>Elevator Survival Manual</h2>
+              <div class="help-kicker">FLOOR 100: LAST DESCENT 3D</div>
+              <h2>First-Person 3D Elevator Manual</h2>
             </div>
             <button id="btn-help-close" class="btn-dark small" type="button">Close</button>
           </div>
-
           <div class="help-tabs">
-            <button class="help-tab active" data-tab="walk" type="button">Humans</button>
-            <button class="help-tab" data-tab="repair" type="button">◄ Repair</button>
-            <button class="help-tab" data-tab="siege" type="button">⚔ Siege</button>
-            <button class="help-tab" data-tab="lights" type="button">Lights Out</button>
+            <button class="help-tab active" data-tab="look" type="button">360° 3D &amp; GrabPack</button>
+            <button class="help-tab" data-tab="repair" type="button">◄ 3D Repair Board</button>
+            <button class="help-tab" data-tab="siege" type="button">⚔ 3D Attack Siege</button>
+            <button class="help-tab" data-tab="lights" type="button">3D Lights Out</button>
           </div>
-
           <div id="help-body" class="help-body"></div>
-
           <div class="help-controls">
-            <div><strong>Touch:</strong> Swipe left/right/down or tap <code>◄ FIX / FRONT / ▲ HATCH / CABIN ►</code>.</div>
-            <div><strong>Desktop:</strong> <code>A/D/W/S</code> look · <code>Space</code> Close/Seal · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>1/2/3</code> Breakers.</div>
+            <strong>Controls:</strong> Drag screen to look 360° · Tap 3D switches/valves/pylons/hatch to fire GrabPack · Quick-snap pills at bottom-left · Keyboard: <code>A/D/W/S/R</code> look · <code>Space</code> Close/Seal · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>1/2/3</code> Breakers.
           </div>
-
-          <button id="btn-help-return" class="btn-cream" type="button">Return to the lift</button>
+          <button id="btn-help-return" class="btn-cream" type="button">Return to the 3D Lift</button>
         </div>
       </section>
     </div>
