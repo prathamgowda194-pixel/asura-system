@@ -3,290 +3,661 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ) — Authentic South Indian Tiffin · Vijayanagar, Bengaluru</title>
-  <meta name="description" content="Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ) in MC Layout, Vijayanagar, Bengaluru. Crispy Ghee Masala Dosa, Morning Combo (6AM–12PM), Soft Idli Sambar Dip, Mangalore Bonda & Bisi Bisi Filter Coffee." />
+  <title>Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ) — Pure South Indian Heritage · Vijayanagar, Bengaluru</title>
+  <meta name="description" content="Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ), Vijayanagar Bengaluru — Artisanal conical ghee masala dosas, 6AM–12PM banana-leaf morning combos, Mangalore bonda & brass-tumbler filter coffee." />
   <link rel="icon" type="image/png" href="./assets/logo-emblem.png" />
+
+  <!-- Refined Awwwards Editorial Typography + Native Kannada -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Kannada:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Noto+Sans+Kannada:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Core Styles -->
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- ==================== ACT 0: ARCHITECTURAL TEMPLE-MARBLE PRELOADER ==================== -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-curtain preloader-top"></div>
+    <div class="preloader-curtain preloader-bottom"></div>
+    <div class="preloader-center">
+      <div class="preloader-ring">
+        <img src="./assets/logo-shree-ram.png" alt="" />
+      </div>
+      <div class="preloader-title">Shree Ram Cafe</div>
+      <div class="preloader-kn">ಶ್ರೀ ರಾಮ್ ಕೆಫೆ · ಜೈ ಶ್ರೀ ರಾಮ್</div>
+    </div>
+  </div>
 
-  <!-- STICKY NAVIGATION -->
-  <header class="site-header">
+  <!-- ==================== CUSTOM MAGNETIC CURSOR (DESKTOP POINTER) ==================== -->
+  <div class="custom-cursor" id="customCursor" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+
+  <!-- ==================== GLOBAL SCROLL PROGRESS HAIRLINE ==================== -->
+  <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+
+  <!-- ==================== STICKY FROSTED-MARBLE HEADER ==================== -->
+  <header class="site-header" id="siteHeader">
     <div class="nav-inner">
-      <a href="#home" class="brand-link" data-nav="home">
-        <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Logo" class="brand-logo" />
-        <div class="brand-copy">
+      <a href="#home" class="brand-link" data-nav="home" aria-label="Shree Ram Cafe Home">
+        <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Emblem" class="brand-logo" />
+        <span class="brand-copy">
           <span class="brand-en">Shree Ram Cafe</span>
           <span class="brand-kn">ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</span>
-        </div>
+        </span>
       </a>
 
-      <nav class="nav-links" aria-label="Main navigation">
+      <nav class="nav-pill" aria-label="Primary Navigation">
         <button class="nav-btn active" data-nav="home">Home</button>
-        <button class="nav-btn" data-nav="about">About</button>
-        <button class="nav-btn" data-nav="menu">Menu</button>
+        <button class="nav-btn" data-nav="about">Our Story</button>
+        <button class="nav-btn" data-nav="menu">Royal Menu</button>
         <button class="nav-btn" data-nav="book">Book Table</button>
         <button class="nav-btn" data-nav="contact">Contact</button>
       </nav>
 
       <div class="nav-actions">
-        <button class="cart-trigger" id="openCartBtn" aria-label="Open order bag">
+        <span class="live-status-pill" id="liveStatusPill" title="Vijayanagar Café Hours">
+          <span class="status-dot"></span>
+          <span id="liveStatusText">Open · 6:30AM–10:30PM</span>
+        </span>
+
+        <button class="cart-trigger magnetic-el" id="cartTrigger" aria-label="Open Order Bag" data-cursor="BAG">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
           <span>Order</span>
-          <span class="cart-badge" id="cartCount">0</span>
+          <span class="cart-badge" id="cartBadge">0</span>
         </button>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">&#9776;</button>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
       </div>
     </div>
 
     <div class="mobile-drawer" id="mobileDrawer">
       <button class="nav-btn active" data-nav="home">Home</button>
-      <button class="nav-btn" data-nav="about">About</button>
-      <button class="nav-btn" data-nav="menu">Menu</button>
+      <button class="nav-btn" data-nav="about">Our Story</button>
+      <button class="nav-btn" data-nav="menu">Royal Menu</button>
       <button class="nav-btn" data-nav="book">Book Table</button>
       <button class="nav-btn" data-nav="contact">Contact</button>
     </div>
   </header>
 
-  <!-- ==================== PAGE 1: HOME ==================== -->
-  <main>
+  <main id="appMain">
+    <!-- ==================== PAGE 1: HOME ==================== -->
     <section class="page-view active" data-page="home">
+      <!-- WebGL Sunlit Gold Dust + Scroll-Gliding Dosa Stage -->
       <div class="home-hero-stage" id="homeHeroStage">
-        <!-- Scroll-choreographed Conical Masala Dosa gliding smoothly from Hero right to Story left -->
+        <canvas class="webgl-hero-canvas" id="webglCanvas" aria-hidden="true"></canvas>
+
+        <!-- Floating Scroll-Choreographed Conical Ghee Masala Dosa (Desktop) -->
         <div class="floating-dosa-layer" aria-hidden="true">
           <div class="floating-dosa-wrap" id="floatingDosa">
-            <img src="./assets/hero-dosa.png" alt="Crispy Conical Ghee Masala Dosa" />
+            <img src="./assets/hero-dosa.png" alt="" />
           </div>
         </div>
 
-        <!-- HERO -->
+        <!-- ACT 1: SUNLIT MARBLE & TEMPLE GOLD EDITORIAL HERO -->
         <div class="hero-section">
           <div class="container hero-grid">
-            <div>
-              <span class="eyebrow">AUTHENTIC SOUTH INDIAN FLAVOURS · VIJAYANAGAR</span>
-              <h1 class="serif-title hero-title">
-                Traditional<br />
-                Taste, <em>Always<br />Fresh</em>
+            <div class="hero-copy">
+              <div class="hero-eyebrow-row reveal-up">
+                <span class="eyebrow-pill">
+                  <span class="gold-diamond">✦</span>
+                  AUTHENTIC SOUTH INDIAN HERITAGE · VIJAYANAGAR
+                </span>
+              </div>
+
+              <h1 class="hero-headline">
+                <span class="line-mask"><span class="line-inner">Traditional</span></span>
+                <span class="line-mask"><span class="line-inner">Taste, <em class="gold-italic">Always</em></span></span>
+                <span class="line-mask"><span class="line-inner"><em class="gold-italic">Fresh.</em></span></span>
               </h1>
-              <p class="hero-desc">
-                Crispy ghee roast dosas, pillowy idlis, Mangalore bonda, morning banana-leaf combos, and frothy filter coffee — prepared fresh every morning with pure ingredients and warm Karnataka hospitality.
+
+              <p class="hero-desc reveal-up">
+                Golden conical ghee roast dosas, pillowy mallige idlis, 6:00 AM banana-leaf morning combos,
+                and frothy Chikmagalur filter kaapi — crafted with sacred devotion in MC Layout, Bengaluru.
               </p>
-              <div class="hero-cta-row">
-                <button class="btn-gold" data-nav="menu">Explore Menu &rarr;</button>
-                <a class="rating-pill" href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener">
-                  <strong>&#9733; 4.7</strong>
-                  <span>Google Maps · MC Layout, Bengaluru</span>
+
+              <div class="hero-cta-row reveal-up">
+                <button class="btn-liquid-gold magnetic-el" data-nav="menu" data-cursor="MENU">
+                  <span>Explore Royal Menu</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+                <button class="btn-outline-ink magnetic-el" data-nav="book" data-cursor="BOOK">
+                  <span>Reserve a Table</span>
+                </button>
+              </div>
+
+              <div class="hero-proof-strip reveal-up">
+                <a class="proof-chip" href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" data-cursor="MAPS">
+                  <span class="proof-star">★ 4.7</span>
+                  <span class="proof-text">Google Maps · 23+ Verified Reviews</span>
                 </a>
+                <span class="proof-divider" aria-hidden="true"></span>
+                <span class="proof-meta">Morning Combo <strong>6AM – 12PM</strong></span>
               </div>
             </div>
 
+            <!-- Right Anchor: Sculpted Sunlit Marble & Rotating Brass Compass Plinth -->
             <div class="hero-dosa-anchor" id="heroDosaAnchor">
-              <img class="mobile-only-dosa" src="./assets/hero-dosa.png" alt="Shree Ram Cafe Crispy Conical Ghee Masala Dosa" />
+              <div class="marble-plinth" aria-hidden="true">
+                <div class="plinth-sun-glow"></div>
+                <svg class="plinth-compass-ring" viewBox="0 0 420 420" fill="none">
+                  <defs>
+                    <path id="plinthCirclePath" d="M 210, 210 m -176, 0 a 176,176 0 1,1 352,0 a 176,176 0 1,1 -352,0" />
+                  </defs>
+                  <circle cx="210" cy="210" r="196" stroke="rgba(181,130,0,0.22)" stroke-width="1" stroke-dasharray="3 6" />
+                  <circle cx="210" cy="210" r="154" stroke="rgba(181,130,0,0.32)" stroke-width="1" />
+                  <text fill="#9E7000" font-size="11.5" font-weight="700" letter-spacing="4.4" font-family="Plus Jakarta Sans, sans-serif">
+                    <textPath href="#plinthCirclePath">SHREE RAM CAFE · VIJAYANAGAR · BENGALURU · PURE GHEE ROAST · 6:30 AM – 10:30 PM · </textPath>
+                  </text>
+                </svg>
+              </div>
+
+              <!-- Static crisp dosa for mobile/tablet where floating glide turns off -->
+              <img src="./assets/hero-dosa.png" alt="Crispy Golden Conical Ghee Masala Dosa with Sambar & Chutney" class="mobile-only-dosa" />
+
+              <!-- Floating Architectural Micro-Tag -->
+              <div class="hero-dish-badge" aria-hidden="true">
+                <span class="hdb-kicker">HOUSE ICON · ₹110</span>
+                <span class="hdb-name">Conical Ghee Masala Dosa</span>
+              </div>
             </div>
+          </div>
+
+          <div class="scroll-cue" aria-hidden="true">
+            <span>Scroll to Taste</span>
+            <span class="scroll-cue-line"></span>
           </div>
         </div>
 
-        <div class="divider-line"></div>
+        <!-- ACT 2: KINETIC SUNLIT GOLD MARQUEE -->
+        <div class="marquee-band" aria-hidden="true">
+          <div class="marquee-track">
+            <span>ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</span><span class="mq-dot">✦</span>
+            <span>PURE GHEE CONICAL DOSA</span><span class="mq-dot">✦</span>
+            <span>6:00 AM MORNING COMBO</span><span class="mq-dot">✦</span>
+            <span>BRASS DAVARA FILTER KAAPI</span><span class="mq-dot">✦</span>
+            <span>ಅನ್ನದಾತ ಸುಖೀಭವ</span><span class="mq-dot">✦</span>
+            <span>MANGALORE BONDA</span><span class="mq-dot">✦</span>
+            <span>VIJAYANAGAR BENGALURU</span><span class="mq-dot">✦</span>
+            <span>ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</span><span class="mq-dot">✦</span>
+            <span>PURE GHEE CONICAL DOSA</span><span class="mq-dot">✦</span>
+            <span>6:00 AM MORNING COMBO</span><span class="mq-dot">✦</span>
+            <span>BRASS DAVARA FILTER KAAPI</span><span class="mq-dot">✦</span>
+            <span>ಅನ್ನದಾತ ಸುಖೀಭವ</span><span class="mq-dot">✦</span>
+            <span>MANGALORE BONDA</span><span class="mq-dot">✦</span>
+            <span>VIJAYANAGAR BENGALURU</span><span class="mq-dot">✦</span>
+          </div>
+        </div>
 
-        <!-- STORY PREVIEW -->
+        <!-- ACT 3: STORY PREVIEW (GLIDING DOSA DOCKS ON LEFT PEDESTAL!) -->
         <div class="story-preview-section">
           <div class="container story-preview-grid">
-            <div class="story-dosa-anchor" id="storyDosaAnchor"></div>
-            <div>
-              <span class="eyebrow">AUTHENTIC SOUTH INDIAN FLAVOURS</span>
-              <h2 class="serif-title story-title">
-                A Taste of South<br />
-                India. <em>Made Fresh.</em>
+            <div class="story-dosa-anchor" id="storyDosaAnchor">
+              <div class="story-marble-pad" aria-hidden="true">
+                <span class="story-pad-ring"></span>
+                <span class="story-pad-tag">EST. MC LAYOUT · VIJAYANAGAR</span>
+              </div>
+              <img src="./assets/hero-dosa.png" alt="Shree Ram Cafe Conical Masala Dosa" class="mobile-only-dosa" />
+            </div>
+
+            <div class="story-preview-copy">
+              <span class="eyebrow">01 / OUR PHILOSOPHY</span>
+              <h2 class="section-serif-title">
+                A Taste of South India.<br />
+                <em class="gold-italic">Made Fresh.</em>
               </h2>
-              <p class="story-copy">
-                At <strong>Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ)</strong>, every morning begins with devotion, fragrant sambar, sizzling ghee dosas, and brass-tumbler degree coffee. From our 6:00 AM Morning Combo platters to golden evening Mangalore bonda, every plate celebrates timeless Bengaluru taste.
+              <p class="story-lead">
+                At <strong>Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ)</strong>, every dawn begins under the sacred
+                blessings of Lord Sri Rama — fragrant lentil sambar, overnight-fermented batter, sizzling
+                pure cow-ghee dosas, and frothy Chikmagalur filter coffee.
               </p>
-              <div class="story-blessing">ಜೈ ಶ್ರೀ ರಾಮ್ &nbsp;·&nbsp; ಅನ್ನದಾತ ಸುಖೀಭವ &nbsp;·&nbsp; ಸರ್ವೇ ಜನಾಃ ಸುಖಿನೋ ಭವಂತು</div>
-              <div class="location-line">
-                <span>&#9679;</span>
+
+              <div class="blessings-plaque">
+                <span>ಜೈ ಶ್ರೀ ರಾಮ್</span>
+                <span class="bp-sep">·</span>
+                <span>ಅನ್ನದಾತ ಸುಖೀಭವ</span>
+                <span class="bp-sep">·</span>
+                <span>ಸರ್ವೇ ಜನಾಃ ಸುಖಿನೋ ಭವಂತು</span>
+              </div>
+
+              <div class="story-location-line">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span>#772, 8th Cross Rd, MC Layout, Vijayanagar, Bengaluru 560040</span>
               </div>
-              <button class="btn-gold" data-nav="about">Read Our Story &rarr;</button>
+
+              <button class="btn-liquid-gold magnetic-el" data-nav="about" data-cursor="STORY">
+                <span>Read Our Heritage Story</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="divider-line"></div>
-
-      <!-- WATCH US (REAL INSTAGRAM REELS SHOWCASE) -->
-      <section class="watch-section">
+      <!-- ACT 4: DELTA CAFÉS-INSPIRED INTERACTIVE MORNING COMBO PLATTER EXPLORER -->
+      <section class="combo-explorer-section">
         <div class="container">
-          <div class="section-heading-center">
-            <span class="eyebrow" style="margin-bottom:8px;">LIVE FROM @SHREE_RAM_CAFE_06</span>
-            <h2 class="display-title">WATCH US</h2>
+          <div class="section-header-split">
+            <div>
+              <span class="eyebrow">02 / INTERACTIVE TASTING · 6:00 AM – 12:00 PM</span>
+              <h2 class="section-serif-title">
+                The Famous <em class="gold-italic">Morning Combo</em>
+              </h2>
+            </div>
+            <p class="header-split-note">
+              Tap any golden marker on our real banana-leaf breakfast platter from Vijayanagar to inspect
+              each freshly made Karnataka classic included in one ₹140 feast.
+            </p>
           </div>
-          <div class="watch-grid" id="watchGrid"></div>
+
+          <div class="combo-stage-grid">
+            <!-- Interactive Hotspot Platter -->
+            <div class="combo-platter-wrap">
+              <div class="combo-platter-frame" id="comboPlatterFrame">
+                <img src="./assets/dish-combo.png" alt="Shree Ram Cafe Real Morning Combo Banana Leaf Platter" class="combo-platter-img" />
+                <div class="combo-hotspots-layer" id="comboHotspotsLayer"></div>
+              </div>
+              <div class="combo-caption-bar">
+                <span>Real kitchen photograph · @shree_ram_cafe_06</span>
+                <strong>Served Daily 6:00 AM – 12:00 PM</strong>
+              </div>
+            </div>
+
+            <!-- Dynamic Porcelain Tasting Card -->
+            <div class="combo-detail-panel" id="comboDetailPanel">
+              <div class="combo-detail-top">
+                <span class="combo-step-num" id="comboStepNum">01</span>
+                <span class="combo-step-tag" id="comboStepTag">CENTERPIECE · FERMENTED 14 HRS</span>
+              </div>
+              <h3 class="combo-detail-title" id="comboDetailTitle">Crispy Ghee Masala Dosa</h3>
+              <div class="combo-detail-kn" id="comboDetailKn">ತುಪ್ಪ ಮಸಾಲೆ ದೋಸೆ</div>
+              <p class="combo-detail-desc" id="comboDetailDesc"></p>
+
+              <div class="combo-aroma-box">
+                <span class="aroma-label">AROMA &amp; CRAFT PROFILE</span>
+                <p id="comboDetailAroma"></p>
+              </div>
+
+              <div class="combo-pill-selectors" id="comboPillSelectors"></div>
+
+              <div class="combo-action-foot">
+                <div class="combo-price-block">
+                  <span class="cpb-label">Complete 6-Item Leaf Platter</span>
+                  <strong class="cpb-price">₹140</strong>
+                </div>
+                <button class="btn-liquid-gold magnetic-el" id="addComboHotspotBtn" data-cursor="ADD +">
+                  <span>Add Morning Combo</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div class="divider-line"></div>
-
-      <!-- MUST TRY 4-CARD DISH SHOWCASE -->
+      <!-- ACT 5: SCULPTURAL PORCELAIN & GOLD "MUST TRY" PEDESTALS -->
       <section class="must-try-section">
         <div class="container">
-          <div class="section-heading-center">
-            <span class="eyebrow" style="margin-bottom:8px;">VIJAYANAGAR FAVOURITES · SERVED ON BANANA LEAF</span>
-            <h2 class="display-title">MUST TRY</h2>
+          <div class="section-header-center">
+            <span class="eyebrow">03 / VIJAYANAGAR FAVOURITES · SERVED ON BANANA LEAF</span>
+            <h2 class="section-serif-title">
+              Signatures You <em class="gold-italic">Must Try</em>
+            </h2>
           </div>
           <div class="must-try-grid" id="mustTryGrid"></div>
         </div>
       </section>
+
+      <!-- ACT 6: AWWWARDS ARCHED "WATCH US" REELS GALLERY -->
+      <section class="watch-section">
+        <div class="container">
+          <div class="section-header-split">
+            <div>
+              <span class="eyebrow">04 / LIVE FROM @SHREE_RAM_CAFE_06</span>
+              <h2 class="section-serif-title">
+                Watch the <em class="gold-italic">Sanctuary</em>
+              </h2>
+            </div>
+            <a href="https://www.instagram.com/shree_ram_cafe_06/" target="_blank" rel="noopener" class="btn-outline-ink magnetic-el" data-cursor="IG">
+              <span>Follow @shree_ram_cafe_06 &rarr;</span>
+            </a>
+          </div>
+          <div class="watch-grid scroll-skew" id="watchGrid"></div>
+        </div>
+      </section>
+
+      <!-- ACT 7: AMRIT PALACE-INSPIRED 3D TACTILE GOLDEN PRIVILEGE & CATERING PASS -->
+      <section class="privilege-section">
+        <div class="container privilege-grid">
+          <div class="privilege-copy">
+            <span class="eyebrow">05 / TEMPLE, FAMILY &amp; BUS CATERING</span>
+            <h2 class="section-serif-title">
+              The Golden <em class="gold-italic">Hospitality</em> Pass
+            </h2>
+            <p class="story-lead">
+              Hosting a temple gathering, morning pilgrim bus group, corporate breakfast, or family celebration
+              in Bengaluru? Tilt our digital temple-gold pass or flip it to view our verified Vijayanagar catering
+              desk details.
+            </p>
+            <div class="privilege-metrics">
+              <div class="pm-item">
+                <strong>10 – 250+</strong>
+                <span>Fresh Banana-Leaf Pax</span>
+              </div>
+              <div class="pm-item">
+                <strong>6:00 AM</strong>
+                <span>Earliest Tiffin Dispatch</span>
+              </div>
+            </div>
+            <div class="hero-cta-row">
+              <button class="btn-liquid-gold magnetic-el" data-nav="book" data-cursor="BOOK">
+                <span>Book Table or Catering</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button class="btn-outline-ink" id="flipPassBtn" type="button" data-cursor="FLIP">
+                <span>Flip 3D Pass &#8635;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pass-3d-stage" id="pass3dStage" data-cursor="3D TILT">
+            <div class="pass-3d-card" id="pass3dCard">
+              <!-- Front Face -->
+              <div class="pass-face pass-front">
+                <div class="pass-sheen" id="passSheen"></div>
+                <div class="pass-inner-border">
+                  <div class="pass-top-row">
+                    <div class="pass-brand">
+                      <img src="./assets/logo-shree-ram.png" alt="" />
+                      <div>
+                        <strong>Shree Ram Cafe</strong>
+                        <span>ಶ್ರೀ ರಾಮ್ ಕೆಫೆ · EST. VIJAYANAGAR</span>
+                      </div>
+                    </div>
+                    <span class="pass-chip">4.7 ★ VERIFIED</span>
+                  </div>
+
+                  <div class="pass-center-title">
+                    <span>ANNADATA SUKHIBHAVA</span>
+                    <h3>ROYAL TIFFIN &amp; CATERING PASS</h3>
+                  </div>
+
+                  <div class="pass-bottom-row">
+                    <div>
+                      <small>LOCATION</small>
+                      <strong>MC Layout, Vijayanagar 560040</strong>
+                    </div>
+                    <div class="pass-right-col">
+                      <small>DAILY RITUAL</small>
+                      <strong>6:30 AM – 10:30 PM</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="pass-face pass-back">
+                <div class="pass-inner-border">
+                  <div class="pass-back-head">
+                    <span>OFFICIAL HOSPITALITY CREDENTIALS</span>
+                    <strong>@shree_ram_cafe_06</strong>
+                  </div>
+                  <div class="pass-back-grid">
+                    <div>
+                      <small>GOOGLE PLUS CODE</small>
+                      <strong>XGGV+G2 Bengaluru</strong>
+                    </div>
+                    <div>
+                      <small>MORNING COMBO</small>
+                      <strong>6:00 AM – 12:00 PM</strong>
+                    </div>
+                    <div>
+                      <small>ADDRESS</small>
+                      <strong>#772, 8th Cross Rd, Govindaraja Nagar</strong>
+                    </div>
+                    <div>
+                      <small>CATERING DESK</small>
+                      <strong>catering@shreeramcafe.in</strong>
+                    </div>
+                  </div>
+                  <div class="pass-back-blessing">ಜೈ ಶ್ರೀ ರಾಮ್ · ಸರ್ವೇ ಜನಾಃ ಸುಖಿನೋ ಭವಂತು</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <!-- ==================== PAGE 2: ABOUT ==================== -->
+    <!-- ==================== PAGE 2: OUR HERITAGE STORY ==================== -->
     <section class="page-view" data-page="about">
       <div class="container about-hero">
         <span class="eyebrow">OUR HERITAGE · ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</span>
-        <h1 class="display-title">
-          <span class="gold-text">THE SHREE RAM</span> STORY
+        <h1 class="page-editorial-title">
+          The Shree Ram <em class="gold-italic">Story</em>
         </h1>
-        <p>
-          A culinary expression rooted in the heart of Vijayanagar, Bengaluru — uniting sacred hospitality, old-Bengaluru tiffin craft, and spotless modern cafe comfort under the blessings of Lord Sri Rama.
+        <p class="page-editorial-sub">
+          A culinary sanctuary in the heart of Vijayanagar, Bengaluru — uniting sacred Karnataka hospitality,
+          timeless darshini tiffin craft, and sunlit modern comfort under the blessings of Lord Sri Rama.
         </p>
       </div>
 
-      <div class="divider-line"></div>
-
-      <div class="tradition-section">
-        <div class="container tradition-grid">
+      <div class="container tradition-section">
+        <div class="tradition-grid">
           <div>
-            <h2 class="display-title tradition-heading">
-              <span class="white">ROOTED IN</span> <span class="gold-text">TRADITION</span>
+            <span class="eyebrow">MC LAYOUT · GOVINDARAJA NAGAR WARD</span>
+            <h2 class="section-serif-title" style="margin-top:10px;">
+              Rooted in <em class="gold-italic">Devotion</em> &amp; Pure Ingredients
             </h2>
-            <p class="tradition-copy">
-              Born in MC Layout, Govindaraja Nagar Ward, Shree Ram Cafe was created with a single vow — <em>Annadata Sukhibhava</em>. Every dosa batter is naturally fermented overnight, every drop of filter coffee is freshly decoction-brewed, and every meal is plated with crisp banana leaves and heartfelt care.
+            <p class="story-lead">
+              Born at #772, 8th Cross Road in Vijayanagar, Shree Ram Cafe was founded on one timeless vow —
+              <em>Annadata Sukhibhava</em>. Every dosa batter is naturally fermented overnight without shortcuts,
+              every decoction drop is slow-brewed from Chikmagalur estates, and every plate is blessed with warm care.
             </p>
-            <p class="tradition-copy">
-              Whether you drop by at 6:00 AM for our famous Morning Combo platter, pause beside our serene golden Sri Rama shrine for hot Mangalore bonda and amber tea, or book catering for family and group journeys, you always leave feeling nourished.
+            <p class="story-lead">
+              Whether you step in at 6:00 AM for our abundant banana-leaf Morning Combo, pause beside our serene
+              golden Sri Rama shrine over steaming Mangalore bonda and amber tea, or book catering for family journeys,
+              you always leave nourished.
             </p>
+
+            <blockquote class="editorial-quote">
+              “ಅನ್ನದಾತ ಸುಖೀಭವ — May those who nourish others with pure food and warmth forever prosper.”
+            </blockquote>
+
             <div class="stats-row">
               <div class="stat-item">
-                <strong>4.7&#9733;</strong>
-                <span>Google Maps Rating</span>
+                <strong>4.7★</strong>
+                <span>Google Maps</span>
               </div>
               <div class="stat-item">
                 <strong>100%</strong>
-                <span>Fresh Daily Ingredients</span>
+                <span>Fresh Daily Craft</span>
               </div>
               <div class="stat-item">
-                <strong>6AM–10:30PM</strong>
+                <strong>16 hrs</strong>
                 <span>Open Every Day</span>
               </div>
             </div>
           </div>
 
-          <div class="about-image-frame">
-            <img src="./assets/about-idli.jpg" alt="Fluffy South Indian Idlis on banana leaf" />
+          <div class="about-arch-frame">
+            <img src="./assets/about-idli.jpg" alt="Freshly steamed South Indian idlis on banana leaf with chutney" />
+            <div class="about-arch-badge">
+              <span>DAWN STEAMING</span>
+              <strong>Mallige Idli &amp; Chutney</strong>
+            </div>
           </div>
         </div>
       </div>
 
+      <!-- Daily Ritual Timeline Band -->
+      <div class="rituals-band">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="eyebrow">SUNRISE TO NIGHTFALL</span>
+            <h2 class="section-serif-title">The Daily <em class="gold-italic">Cafe Rhythm</em></h2>
+          </div>
+          <div class="rituals-grid" id="ritualsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Core Values Porcelain Band -->
       <div class="values-band">
         <div class="container">
-          <div class="section-heading-center">
-            <h2 class="display-title">
-              <span style="color:#fff;">OUR CORE</span> <span class="gold-text">VALUES</span>
-            </h2>
+          <div class="section-header-center">
+            <span class="eyebrow">THREE PILLARS OF SHREE RAM CAFE</span>
+            <h2 class="section-serif-title">Our Core <em class="gold-italic">Values</em></h2>
           </div>
+
           <div class="values-grid">
-            <div class="value-card">
+            <article class="value-card tilt-card">
+              <div class="card-glare"></div>
               <div class="value-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
               </div>
-              <h3>FRESH INGREDIENTS</h3>
-              <p>Farm-fresh coconuts, pure cow ghee, freshly pounded podi, and daily ground batter with zero shortcuts.</p>
-            </div>
-            <div class="value-card">
+              <span class="value-num">01</span>
+              <h3>Pure Ingredients</h3>
+              <p>Farm-fresh coconuts, pure melted cow ghee, freshly pounded podi, and stone-ground overnight batter with zero preservatives.</p>
+            </article>
+
+            <article class="value-card tilt-card">
+              <div class="card-glare"></div>
               <div class="value-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               </div>
-              <h3>MADE WITH DEVOTION</h3>
-              <p>Guided by Annadata Sukhibhava — serving every guest with warmth, spotless hygiene, and joyful speed.</p>
-            </div>
-            <div class="value-card">
+              <span class="value-num">02</span>
+              <h3>Made with Devotion</h3>
+              <p>Guided by <em>Annadata Sukhibhava</em> — greeting every family, student, and pilgrim with serene warmth and spotless hygiene.</p>
+            </article>
+
+            <article class="value-card tilt-card">
+              <div class="card-glare"></div>
               <div class="value-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
               </div>
-              <h3>AUTHENTIC BENGALURU TASTE</h3>
-              <p>Classic Udupi-Bengaluru darshini flavours — from golden ghee roast dosas to steaming brass-tumbler coffee.</p>
-            </div>
+              <span class="value-num">03</span>
+              <h3>Authentic Bengaluru Taste</h3>
+              <p>Heritage Udupi-Bengaluru darshini flavours perfected over roaring cast-iron tawas and gleaming brass filter-coffee davaras.</p>
+            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAGE 3: MENU (INTERACTIVE 3D FLIPPING BOOK) ==================== -->
+    <!-- ==================== PAGE 3: THE ROYAL MENU (3D IVORY BOOK + QUICK GRID) ==================== -->
     <section class="page-view" data-page="menu">
       <div class="container menu-section">
         <div class="menu-topbar">
-          <h1 class="display-title">THE MENU</h1>
-          <button class="btn-gold" id="openBookCta">Order Now &rarr;</button>
-        </div>
-
-        <div class="menu-stage" id="menuStage">
-          <div class="book-shell">
-            <button class="book-arrow" id="bookPrev" aria-label="Previous menu page" disabled>&lsaquo;</button>
-
-            <div class="book-3d" id="book3d">
-              <!-- Closed Hardcover Front -->
-              <div class="book-cover-panel" id="bookCover" role="button" tabindex="0" aria-label="Open Shree Ram Cafe Menu Book">
-                <div class="cover-leaf-tl"></div>
-                <div class="cover-leaf-br"></div>
-                <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Medallion" class="cover-medallion" />
-                <div class="cover-title">Shree Ram Cafe</div>
-                <div class="cover-kn">ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</div>
-                <div class="cover-menu-pill">MENU</div>
-                <div class="cover-hint">Click to Open Book &rarr;</div>
-              </div>
-
-              <!-- Open Double-Page Spread -->
-              <div class="book-spread">
-                <div class="book-page" id="bookPageLeft"></div>
-                <div class="book-page" id="bookPageRight"></div>
-              </div>
-            </div>
-
-            <button class="book-arrow" id="bookNext" aria-label="Next menu page">&rsaquo;</button>
+          <div class="menu-topbar-left">
+            <span class="eyebrow">FRESH FROM OUR TAWA &amp; DAVARA</span>
+            <h1 class="menu-title">The Royal <em class="gold-italic">Menu</em></h1>
           </div>
 
-          <aside class="menu-intro-aside">
-            <span class="eyebrow">&#10022; A CULINARY JOURNEY</span>
-            <h2 class="display-title">CULINARY</h2>
-            <div class="serif-italic">Masterpieces.</div>
-            <p>
-              Flip through our interactive banana-leaf menu book to discover crispy Ghee Masala Dosas, 6AM–12PM Morning Combos, Udupi Idli-Vade classics, and brass davara Filter Coffee — crafted fresh all day.
-            </p>
-            <div class="menu-highlights-grid">
-              <div class="mh-box">
-                <h4>Signature Dosas</h4>
-                <p>Golden crispy ghee roast dosas with spiced potato palya & chutneys.</p>
-              </div>
-              <div class="mh-box">
-                <h4>Morning Combos</h4>
-                <p>Wholesome 6AM–12PM banana-leaf platters with 6 beloved tiffin classics.</p>
-              </div>
-              <div class="mh-box">
-                <h4>Fluffy Idlis &amp; Vades</h4>
-                <p>Steamed idlis, crispy uddina vade & hot Mangalore bonda served piping hot.</p>
-              </div>
-              <div class="mh-box">
-                <h4>Degree Filter Coffee</h4>
-                <p>Strong aromatic brass-tumbler filter kaapi & signature amber tea.</p>
-              </div>
+          <div class="menu-topbar-controls">
+            <div class="view-mode-switch" role="tablist" aria-label="Menu View Mode">
+              <button class="mode-btn active" id="modeBookBtn" role="tab" aria-selected="true">3D Menu Book</button>
+              <button class="mode-btn" id="modeGridBtn" role="tab" aria-selected="false">Quick Order Grid</button>
             </div>
-            <button class="btn-gold" onclick="document.getElementById('bookCover').click()">Flip Open Menu Book &rarr;</button>
-          </aside>
+            <button class="btn-liquid-gold magnetic-el" id="menuOrderNowBtn" data-cursor="BAG">
+              <span>View Order Bag</span>
+            </button>
+          </div>
         </div>
 
-        <div class="book-pagination" id="bookPagination"></div>
+        <!-- MODE A: INTERACTIVE 3D IVORY-PAPER & GOLD-FOIL MENU BOOK -->
+        <div id="menuBookPanel">
+          <div class="menu-stage" id="menuStage">
+            <div class="book-shell">
+              <button class="book-arrow" id="bookPrevBtn" aria-label="Previous Spread" disabled>&#8249;</button>
+
+              <div class="book-3d" id="menuBook" data-cursor="FLIP BOOK">
+                <!-- Closed Royal Gold-Foil Hardcover -->
+                <div class="book-cover-panel" id="bookCover" role="button" tabindex="0" aria-label="Open Shree Ram Cafe Menu Book">
+                  <div class="cover-corner tl"></div>
+                  <div class="cover-corner tr"></div>
+                  <div class="cover-corner bl"></div>
+                  <div class="cover-corner br"></div>
+                  <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Emblem" class="cover-medallion" />
+                  <div class="cover-title">Shree Ram Cafe</div>
+                  <div class="cover-kn">ಶ್ರೀ ರಾಮ್ ಕೆಫೆ</div>
+                  <div class="cover-menu-pill">ROYAL TIFFIN EDITION</div>
+                  <div class="cover-hint">Click to Open Book &rarr;</div>
+                </div>
+
+                <!-- Open 2-Page Ivory Cotton-Paper Spread -->
+                <div class="book-spread" id="bookSpread">
+                  <div class="book-page book-page-left" id="bookPageLeft"></div>
+                  <div class="book-page book-page-right" id="bookPageRight"></div>
+                </div>
+              </div>
+
+              <button class="book-arrow" id="bookNextBtn" aria-label="Next Spread">&#8250;</button>
+            </div>
+
+            <!-- Editorial Intro Aside (visible while cover is closed, smoothly collapses when open) -->
+            <div class="menu-intro-aside" id="menuIntroAside">
+              <span class="eyebrow">✦ CURATED KARNATAKA CULINARY CRAFT</span>
+              <h2 class="section-serif-title" style="margin:10px 0 14px;">
+                Culinary <em class="gold-italic">Masterpieces.</em>
+              </h2>
+              <p class="aside-desc">
+                Open our interactive ivory-and-gold tiffin book to browse crispy conical Ghee Masala Dosas,
+                6AM–12PM Morning Combos, fluffy Udupi idlis, hot Mangalore bonda, and brass davara degree coffee.
+              </p>
+
+              <div class="menu-highlights-grid">
+                <div class="mh-box">
+                  <span>01</span>
+                  <h4>Signature Dosas</h4>
+                  <p>Golden ghee roast &amp; podi dosas crisped on seasoned iron tawas.</p>
+                </div>
+                <div class="mh-box">
+                  <span>02</span>
+                  <h4>Morning Combos</h4>
+                  <p>6AM–12PM banana-leaf platters with 6 beloved classics.</p>
+                </div>
+                <div class="mh-box">
+                  <span>03</span>
+                  <h4>Idlis &amp; Bonda</h4>
+                  <p>Steamed mallige idlis, crispy uddina vade &amp; Mangalore bajji.</p>
+                </div>
+                <div class="mh-box">
+                  <span>04</span>
+                  <h4>Filter Kaapi</h4>
+                  <p>Fresh Chikmagalur decoction pulled frothy in brass davara.</p>
+                </div>
+              </div>
+
+              <button class="btn-liquid-gold magnetic-el" id="openBookBtn" data-cursor="OPEN">
+                <span>Flip Open Menu Book &rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="book-pagination" id="bookPagination"></div>
+        </div>
+
+        <!-- MODE B: QUICK SEARCHABLE & FILTERABLE ORDER GRID -->
+        <div id="menuGridPanel" hidden>
+          <div class="quick-menu-toolbar">
+            <div class="quick-cats" id="quickCats"></div>
+            <div class="quick-search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="menuSearchInput" placeholder="Search dosa, idli, filter coffee, combo..." aria-label="Search menu items" />
+            </div>
+          </div>
+          <div class="quick-menu-grid" id="quickMenuGrid"></div>
+        </div>
       </div>
     </section>
 
@@ -295,16 +666,26 @@
       <div class="container book-section">
         <div class="book-grid">
           <div class="host-showcase">
-            <img src="./assets/book-character.png" alt="Shree Ram Cafe Traditional Karnataka Host holding Menu" />
-            <span class="eyebrow">&#9733; EXPERIENCE CULTURE</span>
-            <div class="host-sub">AUTHENTIC SOUTH INDIAN VIBE</div>
+            <div class="host-sunlit-arch">
+              <img src="./assets/book-character.png" alt="Karnataka Royal Host welcoming guests to Shree Ram Cafe" />
+            </div>
+            <span class="eyebrow" style="margin-top:18px;">★ NAMASKARA · WELCOME HOME</span>
+            <h3 class="host-title">Authentic South Indian Warmth</h3>
+            <p class="host-sub">Walk-in tables, serene shrine-side seating, family feasts &amp; group catering in Vijayanagar.</p>
           </div>
 
-          <div class="book-form-card">
+          <div class="booking-panel">
             <span class="eyebrow">RESERVE YOUR SEAT · VIJAYANAGAR</span>
-            <h1 class="serif-title">Book a <em>Table</em></h1>
+            <h1 class="section-serif-title" style="margin:8px 0 22px;">
+              Book a <em class="gold-italic">Table</em>
+            </h1>
 
-            <form id="bookForm">
+            <form id="bookingForm">
+              <div class="field">
+                <label>Preferred Seating Experience</label>
+                <div class="zone-picker" id="zonePicker"></div>
+              </div>
+
               <div class="form-grid-2">
                 <div class="field">
                   <label for="bkName">Full Name</label>
@@ -328,24 +709,32 @@
                     <option value="09:00 AM" selected>09:00 AM (Morning Combo)</option>
                     <option value="10:30 AM">10:30 AM (Breakfast)</option>
                     <option value="01:00 PM">01:00 PM (Lunch)</option>
-                    <option value="05:00 PM">05:00 PM (Evening Tiffin &amp; Coffee)</option>
-                    <option value="07:30 PM">07:30 PM (Dinner)</option>
-                    <option value="09:00 PM">09:00 PM (Dinner)</option>
+                    <option value="05:00 PM">05:00 PM (Evening Bonda &amp; Kaapi)</option>
+                    <option value="07:30 PM">07:30 PM (Ghee Roast Dinner)</option>
+                    <option value="09:00 PM">09:00 PM (Late Dinner)</option>
                   </select>
                 </div>
               </div>
 
-              <div class="field">
-                <label for="bkGuests">Guests</label>
-                <select id="bkGuests" required>
-                  <option value="2 Guests">2 Guests</option>
-                  <option value="4 Guests" selected>4 Guests</option>
-                  <option value="6 Guests">6 Guests</option>
-                  <option value="8+ Family / Group">8+ Family / Group</option>
-                </select>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="bkGuests">Party Size</label>
+                  <select id="bkGuests" required>
+                    <option value="2 Guests">2 Guests</option>
+                    <option value="4 Guests" selected>4 Guests</option>
+                    <option value="6 Guests">6 Guests</option>
+                    <option value="8+ Family / Group">8+ Family / Group</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bkNotes">Special Request (Optional)</label>
+                  <input id="bkNotes" type="text" placeholder="e.g. Kids high chair, Jain prep, combo pre-order" />
+                </div>
               </div>
 
-              <button type="submit" class="btn-gold" style="width:100%;">Confirm Reservation &rarr;</button>
+              <button type="submit" class="btn-liquid-gold magnetic-el" style="width:100%;" data-cursor="CONFIRM">
+                <span>Confirm Table Reservation &rarr;</span>
+              </button>
             </form>
 
             <div class="booking-success" id="bookingSuccess" hidden></div>
@@ -358,59 +747,95 @@
     <section class="page-view" data-page="contact">
       <div class="container contact-section">
         <div class="contact-hero">
-          <span class="eyebrow">&#9733; WE ARE HERE FOR YOU</span>
-          <h1 class="display-title">
-            <span style="color:#fff;">LET'S</span> <span class="gold-text">TALK</span>
+          <span class="eyebrow">★ WE ARE HERE FOR YOU · VIJAYANAGAR</span>
+          <h1 class="page-editorial-title">
+            Let's <em class="gold-italic">Talk</em>
           </h1>
+          <p class="page-editorial-sub">
+            Visit us in MC Layout, DM us on Instagram for temple or bus catering, or send a direct message below.
+          </p>
         </div>
 
         <div class="contact-grid">
-          <div class="info-list">
-            <div class="info-item">
-              <div class="info-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="contact-left-col">
+            <div class="info-cards-grid">
+              <div class="info-card">
+                <div class="info-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <h3>Visit Us</h3>
+                <p>#772, 8th Cross Rd, Govindaraja Nagar Ward, MC Layout, Vijayanagar, Bengaluru 560040</p>
+                <a href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" class="gold-link">Open Google Maps &rarr;</a>
               </div>
-              <div>
-                <h3>VISIT US</h3>
-                <p>#772, 8th Cross Rd, Govindaraja Nagar Ward<br />MC Layout, Vijayanagar, Bengaluru, Karnataka 560040</p>
-                <a href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700;display:inline-block;margin-top:6px;">Open Directions on Google Maps &rarr;</a>
-              </div>
-            </div>
 
-            <div class="info-item">
-              <div class="info-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              <div class="info-card">
+                <div class="info-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                </div>
+                <h3>Instagram &amp; Direct</h3>
+                <p>DM <strong>@shree_ram_cafe_06</strong> for bulk morning combos, temple festivals &amp; pilgrim bus tiffin packs.</p>
+                <a href="https://www.instagram.com/shree_ram_cafe_06/" target="_blank" rel="noopener" class="gold-link">Message on Instagram &rarr;</a>
               </div>
-              <div>
-                <h3>INSTAGRAM &amp; DIRECT ORDERS</h3>
-                <p><a href="https://www.instagram.com/shree_ram_cafe_06/" target="_blank" rel="noopener">@shree_ram_cafe_06</a><br />DM us for bulk morning combos, temple &amp; bus catering</p>
-              </div>
-            </div>
 
-            <div class="info-item">
-              <div class="info-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              </div>
-              <div>
-                <h3>EMAIL US</h3>
+              <div class="info-card">
+                <div class="info-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <h3>Email Desk</h3>
                 <p>hello@shreeramcafe.in<br />catering@shreeramcafe.in</p>
               </div>
+
+              <div class="info-card">
+                <div class="info-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <h3>Opening Hours</h3>
+                <p>Mon – Sun: 6:30 AM – 10:30 PM<br />Morning Combo: 6:00 AM – 12:00 PM</p>
+              </div>
             </div>
 
-            <div class="info-item">
-              <div class="info-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <!-- Bespoke Architectural White & Gold Vijayanagar Street-Map Card -->
+            <div class="map-embed-card">
+              <div class="map-embed-head">
+                <span>VERIFIED LOCATION · PLUS CODE XGGV+G2</span>
+                <a href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener">Open Google Maps &rarr;</a>
               </div>
-              <div>
-                <h3>OPENING HOURS</h3>
-                <p>Mon – Sun: 6:30 AM – 10:30 PM<br />Morning Combo Special: 6:00 AM – 12:00 PM</p>
-              </div>
+              <a class="architectural-map" href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" aria-label="Open Shree Ram Cafe Directions on Google Maps" data-cursor="MAPS">
+                <svg viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg" class="arch-map-svg">
+                  <rect width="600" height="250" fill="#FFFDF6"/>
+                  <!-- Architectural street grid of MC Layout, Vijayanagar -->
+                  <path d="M0 56 H600 M0 124 H600 M0 192 H600" stroke="#EFE4C4" stroke-width="10"/>
+                  <path d="M110 0 V250 M265 0 V250 M425 0 V250 M535 0 V250" stroke="#EFE4C4" stroke-width="10"/>
+                  <path d="M0 124 H600" stroke="#E5CE89" stroke-width="2" stroke-dasharray="6 6"/>
+                  <path d="M265 0 V250" stroke="#E5CE89" stroke-width="2" stroke-dasharray="6 6"/>
+                  <!-- Subtle park & block fills -->
+                  <rect x="122" y="68" width="131" height="44" rx="6" fill="#FBF4DF" stroke="#EAD9A7" stroke-width="1"/>
+                  <rect x="278" y="136" width="135" height="44" rx="6" fill="#FBF4DF" stroke="#EAD9A7" stroke-width="1"/>
+                  <rect x="438" y="68" width="84" height="44" rx="6" fill="#FBF4DF" stroke="#EAD9A7" stroke-width="1"/>
+                  <!-- Street labels -->
+                  <text x="18" y="51" fill="#8C7B5C" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.4">CHORD ROAD · VIJAYANAGAR</text>
+                  <text x="18" y="118" fill="#8A6200" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.4">8TH CROSS RD · MC LAYOUT</text>
+                  <text x="440" y="218" fill="#8C7B5C" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.2">GOVINDARAJA NAGAR</text>
+                  <!-- Golden Pulse Pin at Shree Ram Cafe -->
+                  <circle cx="265" cy="124" r="34" fill="rgba(245,197,24,0.22)"/>
+                  <circle cx="265" cy="124" r="20" fill="rgba(245,197,24,0.38)"/>
+                  <circle cx="265" cy="124" r="10" fill="#17120A" stroke="#F5C518" stroke-width="3.5"/>
+                </svg>
+                <div class="arch-map-pin-card">
+                  <img src="./assets/logo-shree-ram.png" alt="" />
+                  <div>
+                    <strong>Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ)</strong>
+                    <span>#772, 8th Cross Rd, MC Layout · 4.7 ★ · 12.9764° N, 77.5425° E</span>
+                  </div>
+                </div>
+              </a>
             </div>
           </div>
 
           <div class="contact-form-panel">
-            <h2>SEND A MESSAGE</h2>
-            <p>Have a question, table request, or group catering order? We reply promptly.</p>
+            <span class="eyebrow">DIRECT CONCIERGE</span>
+            <h2>Send a Message</h2>
+            <p class="form-sub">Have a table question, custom breakfast order, or group catering request? We respond promptly during cafe hours.</p>
 
             <form id="contactForm">
               <div class="field">
@@ -422,108 +847,130 @@
                 <input id="ctEmail" type="text" placeholder="your@email.com / +91..." required />
               </div>
               <div class="field">
-                <label for="ctMsg">Message</label>
-                <textarea id="ctMsg" rows="4" placeholder="How can Shree Ram Cafe serve you today?" required></textarea>
+                <label for="ctMessage">Message</label>
+                <textarea id="ctMessage" placeholder="How can Shree Ram Cafe serve you today?" required></textarea>
               </div>
-              <button type="submit" class="btn-gold" style="width:100%;">Send Message &rarr;</button>
+              <button type="submit" class="btn-liquid-gold magnetic-el" style="width:100%;" data-cursor="SEND">
+                <span>Send Message &rarr;</span>
+              </button>
             </form>
 
-            <div class="booking-success" id="contactSuccess" hidden></div>
+            <div class="contact-success" id="contactSuccess" hidden></div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== SHARED DEEP EMERALD FOOTER ==================== -->
+  <!-- ==================== GRAND ESPRESSO-AND-GOLD ARCHITECTURAL FOOTER ==================== -->
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-col-title">Connect With Us</div>
-          <div class="social-row">
-            <a class="social-circle" href="https://www.instagram.com/shree_ram_cafe_06/" target="_blank" rel="noopener" aria-label="Instagram">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-            </a>
-            <a class="social-circle" href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" aria-label="Google Maps">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            </a>
-            <a class="social-circle" href="mailto:hello@shreeramcafe.in" aria-label="Email">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            </a>
-          </div>
-          <div class="footer-col-title">Stay Updated</div>
-          <form class="newsletter-row" id="newsletterForm">
-            <input id="newsletterEmail" type="email" placeholder="Your email address" required />
-            <button type="submit">Join</button>
-          </form>
+    <div class="footer-watermark" aria-hidden="true">SHREE RAM CAFE</div>
+    <div class="container footer-grid">
+      <div class="footer-connect">
+        <span class="footer-kicker">CONNECT WITH US</span>
+        <div class="social-row">
+          <a class="social-btn" href="https://www.instagram.com/shree_ram_cafe_06/" target="_blank" rel="noopener" aria-label="Instagram" data-cursor="IG">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a class="social-btn" href="https://maps.app.goo.gl/uZwueX3aLq29a6AZA?g_st=iw" target="_blank" rel="noopener" aria-label="Google Maps" data-cursor="MAPS">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </a>
+          <a class="social-btn" href="mailto:hello@shreeramcafe.in" aria-label="Email" data-cursor="EMAIL">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
         </div>
 
-        <div class="footer-center">
-          <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Emblem" />
-          <strong>Shree Ram Cafe</strong>
-          <span>ಶ್ರೀ ರಾಮ್ ಕೆಫೆ · ಅನ್ನದಾತ ಸುಖೀಭವ</span>
-        </div>
-
-        <div class="footer-visit">
-          <div class="footer-col-title">Visit Us</div>
-          <p>
-            #772, 8th Cross Rd, Govindaraja Nagar Ward,<br />
-            MC Layout, Vijayanagar, Bengaluru, Karnataka 560040<br />
-            Daily: 6:30 AM – 10:30 PM · Morning Combo: 6AM – 12PM
-          </p>
-          <button class="btn-gold" data-nav="book">Book a Table &rarr;</button>
-        </div>
+        <span class="footer-kicker" style="margin-top:26px;">FESTIVE MENU UPDATES</span>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="Your email address" required />
+          <button type="submit">JOIN</button>
+        </form>
       </div>
 
-      <div class="footer-bottom">
-        <span>&copy; 2026 Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ). All rights reserved.</span>
-        <div class="footer-nav">
-          <button data-nav="home">Home</button>
-          <button data-nav="about">About</button>
-          <button data-nav="menu">Menu</button>
-          <button data-nav="book">Book Table</button>
-          <button data-nav="contact">Contact</button>
-        </div>
+      <div class="footer-center-brand">
+        <img src="./assets/logo-shree-ram.png" alt="Shree Ram Cafe Emblem" />
+        <div class="footer-brand-name">Shree Ram Cafe</div>
+        <div class="footer-brand-kn">ಶ್ರೀ ರಾಮ್ ಕೆಫೆ · ಅನ್ನದಾತ ಸುಖೀಭವ</div>
+      </div>
+
+      <div class="footer-visit">
+        <span class="footer-kicker">VISIT US IN VIJAYANAGAR</span>
+        <p>
+          #772, 8th Cross Rd, Govindaraja Nagar Ward,<br />
+          MC Layout, Vijayanagar, Bengaluru, Karnataka 560040<br />
+          Daily: 6:30 AM – 10:30 PM · Morning Combo: 6AM – 12PM
+        </p>
+        <button class="btn-liquid-gold magnetic-el" data-nav="book" data-cursor="BOOK">
+          <span>Book a Table &rarr;</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Shree Ram Cafe (ಶ್ರೀ ರಾಮ್ ಕೆಫೆ). Crafted with Devotion in Bengaluru.</span>
+      <div class="footer-nav">
+        <button data-nav="home">Home</button>
+        <button data-nav="about">Our Story</button>
+        <button data-nav="menu">Royal Menu</button>
+        <button data-nav="book">Book Table</button>
+        <button data-nav="contact">Contact</button>
       </div>
     </div>
   </footer>
 
-  <!-- ORDER CART DRAWER -->
+  <!-- ==================== SLIDE-OVER ORDER BAG DRAWER ==================== -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Order Bag">
     <div class="drawer-head">
-      <h3>Your Order Bag</h3>
-      <button class="close-icon-btn" id="closeCartBtn" aria-label="Close">&times;</button>
+      <div>
+        <span class="eyebrow" style="font-size:10px;">FRESHLY PREPARED</span>
+        <h3>Your Order Bag</h3>
+      </div>
+      <button class="close-icon-btn" id="closeCartBtn" aria-label="Close Order Bag">&times;</button>
     </div>
+
+    <div class="drawer-mode-bar">
+      <button class="order-type-btn active" data-order-type="Dine-In">Dine-In Table</button>
+      <button class="order-type-btn" data-order-type="Self-Pickup">Self-Pickup (MC Layout)</button>
+    </div>
+
     <div class="cart-items" id="cartItems"></div>
+
     <div class="drawer-foot">
       <div class="total-line">
         <span>Estimated Total</span>
-        <span id="cartTotal">&#8377;0</span>
+        <span id="cartTotal">₹0</span>
       </div>
-      <button class="btn-gold" id="placeOrderBtn" style="width:100%;">Confirm Cafe Order &rarr;</button>
+      <button class="btn-liquid-gold" id="placeOrderBtn" style="width:100%;">Confirm Cafe Order &rarr;</button>
     </div>
   </aside>
 
-  <!-- REEL PREVIEW MODAL -->
-  <div class="reel-modal" id="reelModal" role="dialog" aria-modal="true">
+  <!-- ==================== REEL CINEMA LIGHTBOX MODAL ==================== -->
+  <div class="reel-modal" id="reelModal" role="dialog" aria-modal="true" aria-labelledby="reelModalTitle">
     <div class="reel-modal-card">
-      <img id="reelModalImg" src="" alt="Shree Ram Cafe Reel" />
+      <div class="reel-modal-media">
+        <img id="reelModalImg" src="" alt="" />
+        <button class="reel-modal-x" id="closeReelBtn" aria-label="Close Reel Preview">&times;</button>
+      </div>
       <div class="reel-modal-body">
-        <span class="eyebrow" id="reelModalTag">REEL</span>
-        <h3 id="reelModalTitle">Shree Ram Cafe</h3>
-        <p id="reelModalDesc"></p>
-        <div style="display:flex;gap:10px;">
-          <a id="reelModalLink" class="btn-gold" href="https://www.instagram.com/shree_ram_cafe_06/reels/" target="_blank" rel="noopener" style="flex:1;">Watch on Instagram &rarr;</a>
-          <button class="btn-outline-gold" id="closeReelModal">Close</button>
+        <span class="eyebrow" id="reelModalTag"></span>
+        <h3 id="reelModalTitle"></h3>
+        <p id="reelModalCaption"></p>
+        <div class="reel-modal-actions">
+          <a id="reelModalLink" class="btn-liquid-gold" href="#" target="_blank" rel="noopener" style="flex:1;">Watch on @shree_ram_cafe_06 &rarr;</a>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status"></div>
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Smooth Scroll, GSAP ScrollTrigger & Three.js WebGL (with graceful fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
