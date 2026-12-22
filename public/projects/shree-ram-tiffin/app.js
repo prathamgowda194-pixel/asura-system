@@ -722,7 +722,20 @@ function init() {
     }
   });
 
-  window.addEventListener('load', initSmoothMotion);
+  window.addEventListener('load', () => {
+    initSmoothMotion();
+    // Preload all 3D Menu Book dish photos so every spread opens at 0ms crystal clarity
+    const seen = new Set();
+    MENU_BOOK_SPREADS.forEach((sp) => {
+      sp.items.forEach((it) => {
+        if (!seen.has(it.image)) {
+          seen.add(it.image);
+          const pre = new Image();
+          pre.src = it.image;
+        }
+      });
+    });
+  });
 }
 
 init();
