@@ -1,779 +1,842 @@
+// ============================================================================
+// RAJ'S EVENTS — VARIATION 2 FULL 8-PAGE CHOREOGRAPHY ENGINE
+// Lenis Inertia Scroll + GSAP ScrollTrigger + Three.js WebGL2 FBO Refraction
+// Matches Every Single Approved Storyboard Page (0–7) & Blueprint Animation!
+// ============================================================================
+
 import {
-  CLIENT,
-  WORKS_SHOWCASE,
-  SERVICE_SHOWREELS,
+  CLIENT_INFO,
+  HERO_UPDATES,
+  WORKS_PORTFOLIO,
+  SERVICE_DIVISIONS,
   ALL_SPECIALIZATIONS,
-  REAL_FIELD_REELS
+  FIELD_ARCHIVE
 } from "./events-data.js";
+import { createWebGLEngine } from "./webgl-engine.js";
 
-const state = {
-  workIdx: 0,
-  pointerX: 0,
-  pointerY: 0,
-  targetPX: 0,
-  targetPY: 0,
-  scrollPhase: 0, // 0=heroCobalt, 1=heroWorks, 2=worksCoverflow, 3=emeraldPrism, 4=whiteManifesto, 5=servicesDark, 6=signature, 7=finale
-  prismHeroProgress: 0,
-  soundEnabled: false,
-  audioCtx: null,
-  ambientGain: null
-};
-
-let toastTimer = null;
+let engine = null;
+let lenis = null;
+let activeWorkIndex = 0;
+let activeDivisionIndex = 0;
 let worksScrollTrigger = null;
+let audioCtx = null;
+let masterGain = null;
+let soundEnabled = false;
+let preloaderFinished = false;
+let manifestoTyped = false;
 
 // ============================================================================
-// ACT 0: ARCHITECTURAL PORTAL PRELOADER (Exact f_001 -> f_002)
+// 1. BOOTSTRAP
 // ============================================================================
-function initPreloader() {
-  const el = document.getElementById("portalPreloader");
-  const pctEl = document.getElementById("preloaderPct");
-  const skipBtn = document.getElementById("skipPreloaderBtn");
-  if (!el) return;
+document.addEventListener("DOMContentLoaded", () => {
+  engine = createWebGLEngine(document.getElementById("webglStage"));
 
-  let pct = 0;
-  let closed = false;
+  buildLeftRulerTicks();
+  renderHeroUpdates();
+  renderWorksCoverflow();
+  renderServicesUI();
+  renderFieldArchive();
 
-  const finish = () => {
-    if (closed) return;
-    closed = true;
-    if (pctEl) pctEl.textContent = "100%";
-    el.classList.add("is-opening");
-    document.body.classList.remove("is-intro");
-    window.setTimeout(() => {
-      el.classList.add("is-gone");
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-    }, 820);
+  initPointerGimbal();
+  initAmbientAudio();
+  initModals();
+  initPyroParticles();
+  initLenisAndScrollChoreography();
+  initPreloaderSequence();
+
+  // Single unified requestAnimationFrame / GSAP ticker render loop
+  if (window.gsap) {
+    window.gsap.ticker.add((time) => {
+      if (lenis) lenis.raf(time * 1000);
+      if (engine) engine.renderFrame();
+      syncGimbalVisuals();
+    });
+    window.gsap.ticker.lagSmoothing(0);
+  } else {
+    const loop = (t) => {
+      if (lenis) lenis.raf(t);
+      if (engine) engine.renderFrame();
+      syncGimbalVisuals();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+});
+
+// ============================================================================
+// 2. PAGE 0 — LIQUID-CHROME MERCURY INFINITY -> FISHEYE -> CAUSTIC BURST
+// ============================================================================
+function initPreloaderSequence() {
+  const gate = document.getElementById("preloaderGate");
+  const canvas = document.getElementById("preloaderCanvas");
+  const skipBtn = document.getElementById("preloaderSkipBtn");
+  if (!gate || !canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const resize = () => {
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const start = performance.now();
+  const TOTAL_MS = 1650; // Crisp cinematic sequence: CAD draw -> Mercury Infinity -> Fisheye -> Burst -> Hero Pullback!
+
+  const finishPreloader = () => {
+    if (preloaderFinished) return;
+    preloaderFinished = true;
+    gate.classList.add("is-done");
+    document.body.classList.remove("is-preloading");
+
+    // Trigger Page 1 Z-Axis Dolly Pull-Back Reveal (scale 1.85 -> 1.0!)
+    if (engine && window.gsap) {
+      window.gsap.fromTo(
+        engine.params,
+        { introScale: 1.78, prismScale: 1.24 },
+        { introScale: 1.0, prismScale: 1.0, duration: 0.72, ease: "expo.out" }
+      );
+      window.gsap.fromTo(
+        "#heroUpdatesFeed",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.65, delay: 0.18, ease: "power3.out" }
+      );
+    } else if (engine) {
+      engine.params.introScale = 1.0;
+    }
   };
 
-  skipBtn?.addEventListener("click", finish);
+  skipBtn?.addEventListener("click", finishPreloader);
 
-  const tick = window.setInterval(() => {
-    if (closed) {
-      window.clearInterval(tick);
-      return;
+  function drawFrame(now) {
+    if (preloaderFinished) return;
+    const elapsed = now - start;
+    const p = Math.min(1, elapsed / TOTAL_MS);
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w * 0.5;
+    const cy = h * 0.505;
+    const minSide = Math.min(w, h);
+    ctx.clearRect(0, 0, w, h);
+
+    // Phase A (0.0 -> 0.56): Liquid-Chrome Mercury Infinity Orb (∞) inside glass lens
+    if (p < 0.56) {
+      const a = Math.min(1, p / 0.28);
+      const radius = minSide * (0.048 + a * 0.032);
+
+      // Subtle optical refraction lens sphere behind infinity
+      const lensGrad = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.25, radius * 0.1, cx, cy, radius * 1.45);
+      lensGrad.addColorStop(0, `rgba(255,255,255,${0.26 * a})`);
+      lensGrad.addColorStop(0.55, `rgba(180,200,255,${0.12 * a})`);
+      lensGrad.addColorStop(0.86, `rgba(255,255,255,${0.48 * a})`);
+      lensGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = lensGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chrome infinity figure-eight (∞)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(a, a);
+      const rx = radius * 0.85;
+      const ry = radius * 0.44;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const theta = (i / 80) * Math.PI * 2;
+        const denom = 1 + Math.sin(theta) * Math.sin(theta);
+        const x = (rx * Math.cos(theta)) / denom;
+        const y = (ry * Math.sin(theta) * Math.cos(theta)) / denom;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+
+      // Chromatic fringe under-stroke
+      ctx.strokeStyle = "rgba(80, 120, 255, 0.58)";
+      ctx.lineWidth = Math.max(5, radius * 0.28);
+      ctx.stroke();
+
+      // Metallic liquid-chrome stroke
+      const chromeGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
+      chromeGrad.addColorStop(0, "#FFFFFF");
+      chromeGrad.addColorStop(0.35, "#94A3B8");
+      chromeGrad.addColorStop(0.55, "#FFFFFF");
+      chromeGrad.addColorStop(1, "#CBD5E1");
+      ctx.strokeStyle = chromeGrad;
+      ctx.lineWidth = Math.max(3, radius * 0.16);
+      ctx.stroke();
+      ctx.restore();
     }
-    pct = Math.min(100, pct + Math.floor(Math.random() * 14 + 9));
-    if (pctEl) pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
-    if (pct >= 100) {
-      window.clearInterval(tick);
-      window.setTimeout(finish, 260);
+
+    // Phase B (0.56 -> 0.84): Dark Fisheye Glass Sphere with Warm Halo & RGB Rim Dispersion
+    else if (p < 0.84) {
+      const b = (p - 0.56) / 0.28;
+      const ease = 1 - Math.pow(1 - b, 3);
+      const r = minSide * (0.08 + ease * 0.28);
+
+      // Thick incandescent warm-white specular halo
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(4, 5, 10, 0.94)";
+      ctx.fill();
+
+      ctx.lineWidth = r * 0.16;
+      ctx.strokeStyle = "rgba(255, 248, 244, 0.92)";
+      ctx.shadowColor = "rgba(59, 130, 246, 0.78)";
+      ctx.shadowBlur = r * 0.25;
+      ctx.stroke();
+
+      // Internal crosshair reticle inside dark fisheye glass
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+      ctx.lineWidth = 1.2 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.45, cy);
+      ctx.lineTo(cx + r * 0.45, cy);
+      ctx.moveTo(cx, cy - r * 0.45);
+      ctx.lineTo(cx, cy + r * 0.45);
+      ctx.stroke();
+      ctx.restore();
     }
-  }, 115);
 
-  window.setTimeout(finish, 2400);
-}
-
-// ============================================================================
-// THREE.JS WEBGL2 3D ARCHITECTURAL GRID + REFRACTIVE TRIANGULAR CRYSTAL PRISM
-// ============================================================================
-function initWebGLScene() {
-  const canvas = document.getElementById("webglStage");
-  if (!canvas || !window.THREE) return;
-  const THREE = window.THREE;
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-  } catch {
-    return;
-  }
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
-
-  const scene = new THREE.Scene();
-  const bgColor = new THREE.Color(0x050712);
-  scene.background = bgColor;
-  scene.fog = new THREE.FogExp2(0x050712, 0.045);
-
-  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 0, 9.2);
-
-  // 1. Sculpted Hollow Triangular Crystal Monolith Prism (ALCHE centerpiece!)
-  const prismGroup = new THREE.Group();
-  const outerShape = new THREE.Shape();
-  outerShape.moveTo(0, 2.25);
-  outerShape.lineTo(2.15, -1.65);
-  outerShape.lineTo(-2.15, -1.65);
-  outerShape.closePath();
-
-  const innerHole = new THREE.Path();
-  innerHole.moveTo(0, 0.92);
-  innerHole.lineTo(-1.05, -0.92);
-  innerHole.lineTo(1.05, -0.92);
-  innerHole.closePath();
-  outerShape.holes.push(innerHole);
-
-  const extrudeGeom = new THREE.ExtrudeGeometry(outerShape, {
-    depth: 0.72,
-    bevelEnabled: true,
-    bevelSegments: 5,
-    steps: 1,
-    bevelSize: 0.12,
-    bevelThickness: 0.14
-  });
-  extrudeGeom.center();
-
-  const prismMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdbeafe,
-    metalness: 0.18,
-    roughness: 0.09,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    reflectivity: 1.0,
-    iridescence: 1.0,
-    iridescenceIOR: 1.45,
-    emissive: new THREE.Color(0x162cff),
-    emissiveIntensity: 0.28,
-    transparent: true,
-    opacity: 0.92
-  });
-
-  const prismMesh = new THREE.Mesh(extrudeGeom, prismMat);
-  prismGroup.add(prismMesh);
-
-  // Sharp neon wireframe outline hugging the beveled prism edges
-  const edgesGeom = new THREE.EdgesGeometry(extrudeGeom, 24);
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: 0x93c5fd,
-    transparent: true,
-    opacity: 0.65
-  });
-  const prismWire = new THREE.LineSegments(edgesGeom, edgeMat);
-  prismGroup.add(prismWire);
-
-  // Inner kinetic energy halo
-  const coreGeom = new THREE.TorusGeometry(0.46, 0.045, 16, 48);
-  const coreMat = new THREE.MeshBasicMaterial({
-    color: 0x60a5fa,
-    transparent: true,
-    opacity: 0.65
-  });
-  const coreRing = new THREE.Mesh(coreGeom, coreMat);
-  coreRing.position.set(0, -0.25, 0);
-  prismGroup.add(coreRing);
-
-  scene.add(prismGroup);
-
-  // 2. Architectural 3D Perspective Grid & Crosshair Plus-Marks (Exact f_003/006/020/028!)
-  const gridGroup = new THREE.Group();
-  const gridColor = new THREE.Color(0x2e4575);
-  const gridMat = new THREE.LineBasicMaterial({ color: gridColor, transparent: true, opacity: 0.24 });
-
-  const gridLinesVerts = [];
-  const halfW = 16;
-  const halfH = 10;
-  for (let x = -halfW; x <= halfW; x += 1.6) {
-    gridLinesVerts.push(x, -halfH, -4.5, x, halfH, -4.5);
-  }
-  for (let y = -halfH; y <= halfH; y += 1.6) {
-    gridLinesVerts.push(-halfW, y, -4.5, halfW, y, -4.5);
-  }
-  const gridGeom = new THREE.BufferGeometry();
-  gridGeom.setAttribute("position", new THREE.Float32BufferAttribute(gridLinesVerts, 3));
-  gridGroup.add(new THREE.LineSegments(gridGeom, gridMat));
-
-  // Registration `+` Crosshairs floating in subtle 3D parallax depth
-  const plusVerts = [];
-  const plusSize = 0.14;
-  for (let x = -11.2; x <= 11.2; x += 3.2) {
-    for (let y = -6.4; y <= 6.4; y += 3.2) {
-      const z = -3.8 + ((Math.abs(x * y) % 1.4) - 0.5) * 0.4;
-      plusVerts.push(x - plusSize, y, z, x + plusSize, y, z);
-      plusVerts.push(x, y - plusSize, z, x, y + plusSize, z);
+    // Phase C (0.84 -> 1.0): Chromatic Caustic Burst Punching Straight Into Page 1!
+    else {
+      const c = (p - 0.84) / 0.16;
+      const r = minSide * (0.36 + c * 0.95);
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r);
+      grad.addColorStop(0, `rgba(255,255,255,${(1 - c * 0.35).toFixed(3)})`);
+      grad.addColorStop(0.55, `rgba(216,224,255,${(0.75 * (1 - c * 0.5)).toFixed(3)})`);
+      grad.addColorStop(0.8, `rgba(249,115,22,${(0.45 * (1 - c)).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
     }
-  }
-  const plusGeom = new THREE.BufferGeometry();
-  plusGeom.setAttribute("position", new THREE.Float32BufferAttribute(plusVerts, 3));
-  const plusMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.34 });
-  gridGroup.add(new THREE.LineSegments(plusGeom, plusMat));
 
-  // Diagonal architectural slash beams visible during Hero -> Works morph (f_005/006!)
-  const slashVerts = [];
-  for (let i = -8; i <= 8; i++) {
-    slashVerts.push(i * 1.4 - 6, -9, -2.8, i * 1.4 + 6, 9, -2.8);
-  }
-  const slashGeom = new THREE.BufferGeometry();
-  slashGeom.setAttribute("position", new THREE.Float32BufferAttribute(slashVerts, 3));
-  const slashMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 });
-  const slashMesh = new THREE.LineSegments(slashGeom, slashMat);
-  gridGroup.add(slashMesh);
-
-  scene.add(gridGroup);
-
-  // 3. Dynamic Cinema Lights (Cobalt -> Prismatic Rainbow -> Emerald Matrix -> Deep Indigo)
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
-  scene.add(ambientLight);
-
-  const keyLight = new THREE.PointLight(0x2244ff, 42, 30);
-  keyLight.position.set(2.4, 2.2, 5.2);
-  scene.add(keyLight);
-
-  const rimLightA = new THREE.PointLight(0xff44aa, 24, 26);
-  rimLightA.position.set(-4.5, -1.8, 3.6);
-  scene.add(rimLightA);
-
-  const rimLightB = new THREE.PointLight(0x18e070, 22, 26);
-  rimLightB.position.set(4.5, -2.4, 3.2);
-  scene.add(rimLightB);
-
-  const clock = new THREE.Clock();
-  const targetBg = new THREE.Color(0x050819);
-  const targetEmissive = new THREE.Color(0x1638ff);
-  const targetKey = new THREE.Color(0x2848ff);
-  const targetEdge = new THREE.Color(0x93c5fd);
-
-  function animate() {
-    window.requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
-
-    // Smooth pointer inertia
-    state.pointerX += (state.targetPX - state.pointerX) * 0.08;
-    state.pointerY += (state.targetPY - state.pointerY) * 0.08;
-
-    // Update camera parallax
-    camera.position.x = state.pointerX * 1.15;
-    camera.position.y = -state.pointerY * 0.85;
-    camera.lookAt(0, 0, 0);
-
-    // Phase-driven lighting, prism morph & scale (Exact ALCHE scroll arc!)
-    let targetScale = 1.05;
-    let targetOpacity = 0.94;
-    let targetRotY = t * 0.32 + state.pointerX * 0.55;
-    let targetRotX = Math.sin(t * 0.55) * 0.12 + state.pointerY * 0.35;
-    let slashOpacity = 0.05;
-
-    if (state.scrollPhase === 0) {
-      // Act 1A: Cobalt Sapphire Prism Hero (f_003)
-      targetBg.setHex(0x05081a);
-      targetEmissive.setHex(0x1838ff);
-      targetKey.setHex(0x2448ff);
-      targetEdge.setHex(0x93c5fd);
-      targetScale = 1.12;
-      targetRotY = t * 0.35 + state.prismHeroProgress * 3.1 + state.pointerX * 0.6;
-      slashOpacity = 0.06 + state.prismHeroProgress * 0.14;
-    } else if (state.scrollPhase === 1) {
-      // Act 1B: Prismatic Iridescent WORKS Monolith (f_006)
-      targetBg.setHex(0x07070b);
-      targetEmissive.setHSL((t * 0.16) % 1, 0.72, 0.52);
-      targetKey.setHSL(((t * 0.16) + 0.33) % 1, 0.85, 0.6);
-      targetEdge.setHex(0xffffff);
-      targetScale = 1.18;
-      targetRotY = t * 0.45 + state.prismHeroProgress * 4.2 + state.pointerX * 0.7;
-      slashOpacity = 0.16;
-    } else if (state.scrollPhase === 2) {
-      // Act 2: Works Coverflow — prism recedes gracefully behind floating 3D event cards
-      const w = WORKS_SHOWCASE[state.workIdx] || WORKS_SHOWCASE[0];
-      targetBg.setHex(0x06070c);
-      targetEmissive.set(w.ambientHex);
-      targetKey.set(w.ambientHex);
-      targetEdge.set(w.ambientHex);
-      targetScale = 0.62;
-      targetOpacity = 0.32;
-      slashOpacity = 0.02;
-    } else if (state.scrollPhase === 3) {
-      // Act 3A: Glowing Emerald Matrix Prism Morph (f_019 -> f_020!)
-      targetBg.setHex(0x04120a);
-      targetEmissive.setHex(0x14e06e);
-      targetKey.setHex(0x18f278);
-      targetEdge.setHex(0x86efac);
-      targetScale = 1.32;
-      targetOpacity = 0.96;
-      targetRotY = t * 0.72 + state.pointerX * 0.6;
-      slashOpacity = 0.05;
-    } else if (state.scrollPhase === 4) {
-      // Act 3B: Pure White Gallery Manifesto (canvas softly dims behind white section)
-      targetBg.setHex(0xf3f4f6);
-      targetEmissive.setHex(0xffffff);
-      targetKey.setHex(0xffffff);
-      targetEdge.setHex(0xd1d5db);
-      targetScale = 0.8;
-      targetOpacity = 0.1;
-      slashOpacity = 0;
+    if (p < 1) {
+      requestAnimationFrame(drawFrame);
     } else {
-      // Act 4/5/6: Deep Architectural Obsidian Grid with Indigo Glow
-      targetBg.setHex(0x050609);
-      targetEmissive.setHex(0x1e3aff);
-      targetKey.setHex(0x3b82f6);
-      targetEdge.setHex(0x60a5fa);
-      targetScale = 0.52;
-      targetOpacity = 0.24;
-      slashOpacity = 0.03;
+      finishPreloader();
     }
-
-    bgColor.lerp(targetBg, 0.07);
-    scene.background = bgColor;
-    scene.fog.color.copy(bgColor);
-
-    prismMat.emissive.lerp(targetEmissive, 0.08);
-    keyLight.color.lerp(targetKey, 0.08);
-    edgeMat.color.lerp(targetEdge, 0.08);
-    prismMat.opacity += (targetOpacity - prismMat.opacity) * 0.08;
-    edgeMat.opacity += (targetOpacity * 0.72 - edgeMat.opacity) * 0.08;
-    coreMat.opacity = prismMat.opacity * 0.55;
-    slashMat.opacity += (slashOpacity - slashMat.opacity) * 0.08;
-
-    const mobileFactor = window.innerWidth < 860 ? 0.68 : 1.0;
-    const scaledTarget = targetScale * mobileFactor;
-    const s = prismGroup.scale.x + (scaledTarget - prismGroup.scale.x) * 0.07;
-    prismGroup.scale.set(s, s, s);
-    prismGroup.rotation.y += (targetRotY - prismGroup.rotation.y) * 0.08;
-    prismGroup.rotation.x += (targetRotX - prismGroup.rotation.x) * 0.08;
-    coreRing.rotation.z = -t * 1.1;
-    coreRing.rotation.x = Math.sin(t * 0.8) * 0.6;
-
-    // Gentle orbital drift of key lights
-    keyLight.position.x = Math.cos(t * 0.7) * 3.4;
-    keyLight.position.y = Math.sin(t * 0.5) * 2.2;
-    rimLightA.position.x = Math.sin(t * 0.6) * -4.2;
-
-    renderer.render(scene, camera);
   }
 
-  animate();
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  requestAnimationFrame(drawFrame);
 }
 
 // ============================================================================
-// HUD: POINTER PERSPECTIVE COMPASS + VERTICAL MILLIMETER RULER
+// 3. DOM BUILDERS (RULER, HERO UPDATES, WORKS COVERFLOW, SERVICES, ARCHIVE)
 // ============================================================================
-function initHUDControls() {
-  // Build ruler ticks
-  const ticksWrap = document.getElementById("rulerTicks");
-  if (ticksWrap) {
-    ticksWrap.innerHTML = Array.from({ length: 33 }, (_, i) => {
-      return `<span class="ruler-tick ${i % 4 === 0 ? "is-major" : ""}"></span>`;
-    }).join("");
+function buildLeftRulerTicks() {
+  const container = document.getElementById("rulerTicks");
+  if (!container) return;
+  let html = "";
+  for (let i = 0; i <= 36; i++) {
+    html += `<i class="${i % 6 === 0 ? "is-major" : ""}"></i>`;
   }
-
-  const coordsEl = document.getElementById("compassCoords");
-  const reticle = document.getElementById("dialReticle");
-  const resetBtn = document.getElementById("resetCameraBtn");
-
-  window.addEventListener("mousemove", (e) => {
-    state.targetPX = (e.clientX / window.innerWidth) * 2 - 1;
-    state.targetPY = (e.clientY / window.innerHeight) * 2 - 1;
-    if (coordsEl) {
-      coordsEl.textContent = `X:${state.targetPX.toFixed(2)} Y:${state.targetPY.toFixed(2)}`;
-    }
-    if (reticle) {
-      reticle.style.transform = `translate(${(state.targetPX * 16).toFixed(1)}px, ${(state.targetPY * 16).toFixed(1)}px)`;
-    }
-  });
-
-  resetBtn?.addEventListener("click", () => {
-    state.targetPX = 0;
-    state.targetPY = 0;
-    if (coordsEl) coordsEl.textContent = "X:0.00 Y:0.00";
-    if (reticle) reticle.style.transform = "translate(0px, 0px)";
-    playClickChime(520);
-    showToast("3D Camera orientation centered");
-  });
-
-  // Update left-edge scroll ruler AND ironclad header light/dark HUD contrast continuously!
-  const pointer = document.getElementById("rulerPointer");
-  const label = document.getElementById("rulerLabel");
-  const hudHeader = document.getElementById("hudHeader");
-  const hudCompass = document.getElementById("hudCompass");
-  const hudRuler = document.getElementById("hudRuler");
-  const manifestoSec = document.getElementById("act-manifesto");
-
-  const updateRuler = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    if (pointer) pointer.style.top = `${(ratio * 100).toFixed(2)}%`;
-
-    if (manifestoSec) {
-      const r = manifestoSec.getBoundingClientRect();
-      const onWhite = r.top <= 68 && r.bottom > 68;
-      hudHeader?.classList.toggle("is-light-hud", onWhite);
-      hudCompass?.classList.toggle("is-light-hud", onWhite);
-      hudRuler?.classList.toggle("is-light-hud", onWhite);
-    }
-
-    if (label) {
-      if (ratio < 0.14) label.textContent = "TOP";
-      else if (ratio < 0.38) label.textContent = "WORKS";
-      else if (ratio < 0.56) label.textContent = "ABOUT";
-      else if (ratio < 0.78) label.textContent = "SERVICES";
-      else if (ratio < 0.92) label.textContent = "ENTRY";
-      else label.textContent = "CONTACT";
-    }
-  };
-  window.addEventListener("scroll", updateRuler, { passive: true });
-  updateRuler();
+  container.innerHTML = html;
 }
 
-// ============================================================================
-// REAL WEB AUDIO API AMBIENT SOUND ENGINE (Exact ALCHE Sound Bar!)
-// ============================================================================
-function initSoundEngine() {
-  const enableBtn = document.getElementById("enableSoundBtn");
-  const muteBtn = document.getElementById("muteSoundBtn");
-  const quickBtn = document.getElementById("toggleSoundQuick");
-  const promptEl = document.getElementById("soundPromptText");
-  const actionsEl = document.getElementById("soundBarActions");
-  const triEl = document.getElementById("soundTri");
-  const statePill = document.getElementById("soundStatePill");
-
-  const startAudio = () => {
-    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextCtor) return;
-    if (!state.audioCtx) {
-      const ctx = new AudioContextCtor();
-      const master = ctx.createGain();
-      master.gain.value = 0.0001;
-      master.connect(ctx.destination);
-
-      // Warm subtle crystalline ambient chord pad (A2 + E3 + B3)
-      [110, 164.81, 246.94].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const oscGain = ctx.createGain();
-        osc.type = i === 0 ? "sine" : "triangle";
-        osc.frequency.value = freq;
-        oscGain.gain.value = i === 0 ? 0.032 : 0.014;
-        osc.connect(oscGain);
-        oscGain.connect(master);
-        osc.start();
-      });
-
-      state.audioCtx = ctx;
-      state.ambientGain = master;
-    }
-
-    if (state.audioCtx.state === "suspended") {
-      state.audioCtx.resume();
-    }
-    state.ambientGain.gain.setTargetAtTime(0.42, state.audioCtx.currentTime, 0.35);
-    state.soundEnabled = true;
-    triEl?.classList.add("is-live");
-    if (statePill) statePill.textContent = "ON";
-    if (promptEl) promptEl.textContent = "Ambient soundscape active · Raj's Events 3D Audio";
-    if (actionsEl) actionsEl.style.display = "none";
-    playClickChime(660);
-  };
-
-  const stopAudio = (dismissPrompt = false) => {
-    if (state.ambientGain && state.audioCtx) {
-      state.ambientGain.gain.setTargetAtTime(0.0001, state.audioCtx.currentTime, 0.25);
-    }
-    state.soundEnabled = false;
-    triEl?.classList.remove("is-live");
-    if (statePill) statePill.textContent = "OFF";
-    if (dismissPrompt) {
-      if (promptEl) promptEl.textContent = "Audio muted · Click sound icon anytime to enable";
-      if (actionsEl) actionsEl.style.display = "none";
-    }
-  };
-
-  enableBtn?.addEventListener("click", startAudio);
-  muteBtn?.addEventListener("click", () => stopAudio(true));
-  quickBtn?.addEventListener("click", () => {
-    if (state.soundEnabled) stopAudio(false);
-    else startAudio();
-  });
+function renderHeroUpdates() {
+  const ul = document.getElementById("heroUpdatesList");
+  if (!ul) return;
+  ul.innerHTML = HERO_UPDATES.map(
+    (u) => `
+      <li>
+        <button type="button" data-book-service="${u.service}">
+          <span class="upd-date">${u.date} &mdash;</span>
+          <span>${u.text}</span>
+        </button>
+      </li>
+    `
+  ).join("");
 }
 
-function playClickChime(freq = 580) {
-  if (!state.soundEnabled || !state.audioCtx) return;
-  const ctx = state.audioCtx;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(freq * 1.25, ctx.currentTime + 0.09);
-  g.gain.setValueAtTime(0.05, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
-  osc.connect(g);
-  g.connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + 0.15);
-}
+function renderWorksCoverflow() {
+  const stage = document.getElementById("worksStage3D");
+  if (!stage) return;
 
-// ============================================================================
-// ACT 2: 3D PERSPECTIVE COVERFLOW WORKS GALLERY
-// ============================================================================
-function initWorksCoverflow() {
-  const stage = document.getElementById("coverflowStage");
-  const dotsWrap = document.getElementById("workDots");
-
-  stage.innerHTML = WORKS_SHOWCASE.map(
-    (w, i) => `
-      <article class="cf-card" data-work-idx="${i}" tabindex="0" aria-label="${w.title}">
+  stage.innerHTML = WORKS_PORTFOLIO.map(
+    (w, idx) => `
+      <article class="work-orbital-card ${idx === 0 ? "is-center" : ""}" data-work-idx="${idx}" tabindex="0" role="button" aria-label="View ${w.title}">
         <img src="${w.image}" alt="${w.title}" loading="eager" />
-        <span class="cf-card-chip">0${i + 1} · ${w.badge}</span>
+        <span class="work-flank-caption">${w.shortLabel}</span>
       </article>
     `
   ).join("");
 
-  dotsWrap.innerHTML = WORKS_SHOWCASE.map(
-    (w, i) => `<button type="button" class="cf-dot ${i === 0 ? "is-active" : ""}" data-work-dot="${i}" aria-label="View ${w.title}"></button>`
-  ).join("");
-
-  stage.querySelectorAll(".cf-card").forEach((card) => {
+  stage.querySelectorAll(".work-orbital-card").forEach((card) => {
+    const idx = Number(card.dataset.workIdx);
     card.addEventListener("click", () => {
-      const idx = Number(card.dataset.workIdx);
-      if (idx === state.workIdx) {
-        openProjectModal(WORKS_SHOWCASE[idx]);
+      if (idx === activeWorkIndex) {
+        openProjectModal(WORKS_PORTFOLIO[idx]);
       } else {
         selectWork(idx, true);
       }
     });
   });
 
-  dotsWrap.querySelectorAll("[data-work-dot]").forEach((dot) => {
-    dot.addEventListener("click", () => selectWork(Number(dot.dataset.workDot), true));
+  document.getElementById("worksPrevBtn")?.addEventListener("click", () => {
+    selectWork((activeWorkIndex - 1 + WORKS_PORTFOLIO.length) % WORKS_PORTFOLIO.length, true);
+  });
+  document.getElementById("worksNextBtn")?.addEventListener("click", () => {
+    selectWork((activeWorkIndex + 1) % WORKS_PORTFOLIO.length, true);
   });
 
-  document.getElementById("workPrevBtn").addEventListener("click", () => {
-    selectWork((state.workIdx - 1 + WORKS_SHOWCASE.length) % WORKS_SHOWCASE.length, true);
-  });
-
-  document.getElementById("workNextBtn").addEventListener("click", () => {
-    selectWork((state.workIdx + 1) % WORKS_SHOWCASE.length, true);
-  });
-
-  document.getElementById("inspectWorkBtn").addEventListener("click", () => {
-    openProjectModal(WORKS_SHOWCASE[state.workIdx]);
-  });
-
-  selectWork(0, false, true);
+  layoutWorksCards(0, false);
 }
 
-function selectWork(idx, syncScroll = false, immediate = false) {
-  const total = WORKS_SHOWCASE.length;
-  state.workIdx = idx;
-  const w = WORKS_SHOWCASE[idx];
+function layoutWorksCards(targetIdx, syncScroll = false) {
+  const cards = document.querySelectorAll(".work-orbital-card");
+  const total = cards.length;
+  const isMobile = window.innerWidth <= 960;
+  const spreadX = isMobile ? window.innerWidth * 0.88 : Math.min(window.innerWidth * 0.41, 560);
 
-  const cards = document.querySelectorAll(".cf-card");
   cards.forEach((card, i) => {
-    card.classList.remove("is-center", "is-prev", "is-next", "is-far-left", "is-far-right");
-    const diff = i - idx;
-    const wrapPrev = idx === 0 && i === total - 1;
-    const wrapNext = idx === total - 1 && i === 0;
+    // Circular orbital delta so BOTH left & right flanks always appear symmetrically around active card!
+    let delta = ((i - targetIdx + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
+    const absD = Math.abs(delta);
+    const isCenter = i === targetIdx;
+    card.classList.toggle("is-center", isCenter);
 
-    if (diff === 0) card.classList.add("is-center");
-    else if (diff === -1 || wrapPrev) card.classList.add("is-prev");
-    else if (diff === 1 || wrapNext) card.classList.add("is-next");
-    else if (diff < 0) card.classList.add("is-far-left");
-    else card.classList.add("is-far-right");
+    const tx = delta * spreadX;
+    const tz = isCenter ? 0 : -230 - (absD - 1) * 140;
+    const ry = isCenter ? 0 : delta > 0 ? -30 : 30;
+    const sc = isCenter ? 1 : Math.max(0.58, 0.72 - (absD - 1) * 0.1);
+    const op = absD > 1 ? 0 : isCenter ? 1 : 0.82;
+
+    if (window.gsap) {
+      window.gsap.to(card, {
+        x: tx,
+        z: tz,
+        rotateY: ry,
+        scale: sc,
+        opacity: op,
+        zIndex: 10 - absD,
+        duration: 0.65,
+        ease: "power3.out",
+        overwrite: "auto"
+      });
+    } else {
+      card.style.transform = `translate3d(${tx}px, 0, ${tz}px) rotateY(${ry}deg) scale(${sc})`;
+      card.style.opacity = op;
+      card.style.zIndex = String(10 - absD);
+    }
   });
 
-  // Dynamic ambient stage glow matching active event!
-  const aura = document.getElementById("worksAmbientAura");
-  if (aura) {
-    aura.style.background = `radial-gradient(circle at 50% 45%, rgba(${w.ambientRgb}, 0.30) 0%, rgba(5, 6, 8, 0) 64%)`;
+  const item = WORKS_PORTFOLIO[targetIdx];
+  if (item) {
+    const meta = document.getElementById("worksMetaBlock");
+    if (meta && window.gsap) {
+      window.gsap.fromTo(
+        meta,
+        { y: 14, opacity: 0.15 },
+        { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", overwrite: "auto" }
+      );
+    }
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    set("wmDate", item.date);
+    set("wmTag", item.tag);
+    set("wmTitle", item.title);
+    set("wmSubtitle", item.subtitle);
+    set("worksCounter", `${item.num} / 0${WORKS_PORTFOLIO.length}`);
+
+    if (engine) {
+      engine.params.cardTintHex = item.tintHex;
+    }
   }
 
-  const meta = document.getElementById("worksMetaLeft");
-  const updateMeta = () => {
-    document.getElementById("workDate").textContent = w.date;
-    document.getElementById("workBadge").textContent = w.badge;
-    document.getElementById("workTitle").textContent = w.title;
-    document.getElementById("workSubtitle").textContent = w.subtitle;
-    document.getElementById("workCounter").textContent = `0${idx + 1} / 0${total}`;
-    document.getElementById("workTags").innerHTML = w.tags
-      .map((t) => `<span class="work-tag-pill">${t}</span>`)
-      .join("");
-  };
-
-  if (immediate || !meta) {
-    updateMeta();
-  } else {
-    meta.classList.add("is-swapping");
-    playClickChime(480 + idx * 45);
-    window.setTimeout(() => {
-      updateMeta();
-      meta.classList.remove("is-swapping");
-    }, 115);
-  }
-
-  document.querySelectorAll("[data-work-dot]").forEach((dot) => {
-    dot.classList.toggle("is-active", Number(dot.dataset.workDot) === idx);
-  });
-
-  if (syncScroll && worksScrollTrigger && window.innerWidth > 860) {
-    const p = idx / (total - 1);
-    const targetY = worksScrollTrigger.start + p * (worksScrollTrigger.end - worksScrollTrigger.start);
-    window.scrollTo({ top: targetY, behavior: "smooth" });
+  if (syncScroll && worksScrollTrigger && lenis) {
+    const prog = targetIdx / Math.max(1, WORKS_PORTFOLIO.length - 1);
+    const dest = worksScrollTrigger.start + prog * (worksScrollTrigger.end - worksScrollTrigger.start);
+    lenis.scrollTo(dest, { duration: 0.85 });
   }
 }
 
-// ============================================================================
-// ACT 4: RENDER 4 3D SHOWREELS + ALL 9 SPECIALIZATIONS + REAL @RAJSEVENTS REELS
-// ============================================================================
-function initServicesAndFieldGallery() {
-  const showreelStack = document.getElementById("showreelStack");
-  showreelStack.innerHTML = SERVICE_SHOWREELS.map(
-    (s) => `
-      <article class="showreel-row">
-        <div class="sr-media">
-          <img src="${s.image}" alt="${s.title}" loading="eager" />
-          <span class="sr-num-badge">DIVISION ${s.num}</span>
-        </div>
-        <div class="sr-copy">
-          <span class="mono-kicker">${s.kicker}</span>
-          <h3>${s.title}</h3>
-          <p>${s.desc}</p>
-          <ul class="sr-bullets">
-            ${s.bullets.map((b) => `<li>${b}</li>`).join("")}
-          </ul>
-          <button type="button" class="btn-prism-outline" data-book-service="${s.serviceName}">Book ${s.serviceName} &rarr;</button>
-        </div>
-      </article>
-    `
-  ).join("");
+function selectWork(idx, syncScroll = false) {
+  if (idx === activeWorkIndex && !syncScroll) return;
+  activeWorkIndex = idx;
+  layoutWorksCards(idx, syncScroll);
+  playClickChime(440 + idx * 45);
+}
 
-  const nineGrid = document.getElementById("nineGrid");
-  nineGrid.innerHTML = ALL_SPECIALIZATIONS.map(
-    (s) => `
-      <button type="button" class="nine-card" data-book-service="${s.name}">
-        <div class="nine-card-top">
-          <span>${s.num} //</span>
-          <span class="nine-cat">${s.category}</span>
-        </div>
-        <strong>${s.name}</strong>
-        <p>${s.detail}</p>
-        <span class="nine-book-cta">Request Best Deal &rarr;</span>
-      </button>
-    `
-  ).join("");
+function renderServicesUI() {
+  // All 9 Client Specializations rendered as crisp inline triggers (Exact Storyboard Page 5!)
+  const matrix = document.getElementById("servicesInlineMatrix");
+  if (matrix) {
+    matrix.innerHTML = ALL_SPECIALIZATIONS.map(
+      (s, i) => `
+        <button type="button" class="svc-inline-btn" data-book-service="${s.name}" title="${s.detail}">${s.name}</button>${
+          i < ALL_SPECIALIZATIONS.length - 1 ? `<span class="svc-inline-sep" aria-hidden="true">&middot;</span>` : ""
+        }
+      `
+    ).join("");
+  }
 
-  const fieldGrid = document.getElementById("fieldReelsGrid");
-  fieldGrid.innerHTML = REAL_FIELD_REELS.map(
-    (r) => `
-      <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="field-card">
-        <img src="${r.image}" alt="${r.title}" loading="eager" />
-        <div class="field-card-meta">
-          <span class="field-tag">${r.tag}</span>
-          <strong>${r.title}</strong>
-          <span>${r.caption}</span>
-        </div>
+  // Division switcher dots
+  const dotsWrap = document.getElementById("servicesDivDots");
+  if (dotsWrap) {
+    dotsWrap.innerHTML = SERVICE_DIVISIONS.map(
+      (d, idx) => `
+        <button type="button" class="div-dot-btn ${idx === 0 ? "is-active" : ""}" data-div-idx="${idx}" role="tab" aria-selected="${idx === 0}">
+          <i></i><span>${d.num}</span>
+        </button>
+      `
+    ).join("");
+
+    dotsWrap.querySelectorAll(".div-dot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchServiceDivision(Number(btn.dataset.divIdx)));
+    });
+  }
+}
+
+function switchServiceDivision(idx) {
+  if (idx === activeDivisionIndex || !SERVICE_DIVISIONS[idx]) return;
+  activeDivisionIndex = idx;
+  const d = SERVICE_DIVISIONS[idx];
+
+  const img = document.getElementById("servicesStageImg");
+  const badge = document.getElementById("servicesBadgeText");
+  const heading = document.getElementById("servicesHeading");
+  const ghost = document.getElementById("servicesGhostChar");
+
+  if (img) {
+    img.style.opacity = "0.2";
+    setTimeout(() => {
+      img.src = d.image;
+      img.alt = d.title;
+      img.style.opacity = "1";
+    }, 150);
+  }
+  if (badge) badge.textContent = d.badge;
+  if (heading) heading.textContent = d.title;
+  if (ghost) ghost.textContent = d.ghostChar;
+
+  document.querySelectorAll(".div-dot-btn").forEach((b, i) => {
+    b.classList.toggle("is-active", i === idx);
+    b.setAttribute("aria-selected", String(i === idx));
+  });
+}
+
+function renderFieldArchive() {
+  const grid = document.getElementById("pmArchiveGrid");
+  if (!grid) return;
+  grid.innerHTML = FIELD_ARCHIVE.map(
+    (item) => `
+      <a href="${CLIENT_INFO.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pm-arch-tile" title="${item.title} (${item.tag})">
+        <img src="${item.image}" alt="${item.title}" loading="lazy" />
+        <span>${item.title}</span>
       </a>
     `
   ).join("");
-
-  document.querySelectorAll("[data-book-service]").forEach((btn) => {
-    btn.addEventListener("click", () => openQuoteModal(btn.dataset.bookService));
-  });
 }
 
 // ============================================================================
-// GSAP SCROLLTRIGGER 3D CHOREOGRAPHY (EXACT ALCHE MULTI-ACT SEQUENCE!)
+// 4. LENIS + GSAP SCROLLTRIGGER 8-PAGE CHOREOGRAPHY (EXACT BLUEPRINT!)
 // ============================================================================
-function initScrollChoreography() {
+function initLenisAndScrollChoreography() {
+  if (window.Lenis) {
+    lenis = new window.Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4
+    });
+    if (window.ScrollTrigger) {
+      lenis.on("scroll", window.ScrollTrigger.update);
+    }
+  }
+
+  // Smooth anchor scrolling for top nav links
+  document.querySelectorAll("[data-nav-target]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const sel = link.getAttribute("data-nav-target");
+      const targetEl = sel ? document.querySelector(sel) : null;
+      if (!targetEl) return;
+      if (lenis) lenis.scrollTo(targetEl, { duration: 1.2 });
+      else targetEl.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
   if (!window.gsap || !window.ScrollTrigger) return;
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
 
-  const header = document.getElementById("hudHeader");
-  const compass = document.getElementById("hudCompass");
-  const ruler = document.getElementById("hudRuler");
-  const brandLayer = document.getElementById("heroBrandLayer");
-  const worksLayer = document.getElementById("heroWorksLayer");
-  const rainbowWipe = document.getElementById("rainbowWipe");
-  const portalFrame = document.getElementById("signaturePortal");
+  const hudHeader = document.getElementById("hudHeader");
+  const hudGimbal = document.getElementById("hudGimbal");
+  const hudRuler = document.getElementById("hudRuler");
+  const hudAudio = document.getElementById("hudAudio");
+  const rulerNeedle = document.getElementById("rulerNeedle");
+  const rulerLabel = document.getElementById("rulerLabel");
+  const heroUpdates = document.getElementById("heroUpdatesFeed");
+  const parabolicWipe = document.getElementById("parabolicWipe");
+  const chromaticTear = document.getElementById("chromaticTear");
+  const chromaticSlit = document.getElementById("chromaticSlit");
+  const chromaticSideTag = document.getElementById("chromaticSideTag");
+  const manifestoShell = document.getElementById("manifestoShell");
+  const exposureFlash = document.getElementById("exposureFlash");
+  const entryPortal = document.getElementById("entryPortalFrame");
+  const entryOverlay = document.getElementById("entryContentOverlay");
 
-  const setLightHUD = (isLight) => {
-    header?.classList.toggle("is-light-hud", isLight);
-    compass?.classList.toggle("is-light-hud", isLight);
-    ruler?.classList.toggle("is-light-hud", isLight);
+  // Continuous Scroll Ruler + Atomic HUD Light/Dark Polarity Guard
+  const aboutSec = document.getElementById("page-about");
+  const navLinks = document.querySelectorAll(".hud-nav a");
+
+  const updateHUD = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    if (rulerNeedle) rulerNeedle.style.top = `${(ratio * 100).toFixed(2)}%`;
+
+    // Check exact geometry of Page 4 White Manifesto (plus active Parabolic Wipe overlap!)
+    let isLight = false;
+    if (aboutSec) {
+      const r = aboutSec.getBoundingClientRect();
+      isLight = r.top <= 48 && r.bottom > 48;
+    }
+    hudHeader?.classList.toggle("is-light-hud", isLight);
+    hudRuler?.classList.toggle("is-light-hud", isLight);
+    hudAudio?.classList.toggle("is-light-hud", isLight);
+
+    // Update active section indicator & left ruler label
+    let labelText = "TOP";
+    let activeNav = "hero";
+    if (ratio < 0.16) {
+      labelText = "TOP";
+      activeNav = "hero";
+    } else if (ratio < 0.42) {
+      labelText = "WORKS";
+      activeNav = "works";
+    } else if (ratio < 0.62) {
+      labelText = "ABOUT";
+      activeNav = "about";
+    } else if (ratio < 0.80) {
+      labelText = "SERVICES";
+      activeNav = "works";
+    } else if (ratio < 0.92) {
+      labelText = "ENTRY";
+      activeNav = "entry";
+    } else {
+      labelText = "CLOSE";
+      activeNav = "entry";
+    }
+    if (rulerLabel) rulerLabel.textContent = labelText;
+    navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.section === activeNav));
+
+    // Show Pointer Perspective gimbal on Hero & Works (matches Storyboard Pages 1 & 2!)
+    hudGimbal?.classList.toggle("is-hidden-hud", ratio > 0.40);
+    hudRuler?.classList.toggle("is-hidden-hud", ratio > 0.81);
   };
+  window.addEventListener("scroll", updateHUD, { passive: true });
+  updateHUD();
 
   const mm = gsap.matchMedia();
 
-  // Desktop Pinned 3D Scroll Choreography
-  mm.add("(min-width: 861px)", () => {
-    // ACT 1: Pinned Hero RAJ'S -> WORKS Prismatic Morph (f_002 -> f_006!)
+  // --------------------------------------------------------------------------
+  // DESKTOP PINNED 3D CHOREOGRAPHY (PIN SECTIONS DIRECTLY — ZERO OVERLAP!)
+  // --------------------------------------------------------------------------
+  mm.add("(min-width: 961px)", () => {
+    // PAGE 1: Hero RAJ'S -> WORKS Typographic Dissolve + Prism Iridescent Y-Spin
     ScrollTrigger.create({
-      trigger: "#act-hero",
-      pin: "#heroSticky",
+      trigger: "#page-hero",
+      pin: true,
       start: "top top",
-      end: "+=1400",
-      scrub: 0.55,
+      end: "+=1300",
+      scrub: 0.45,
       anticipatePin: 1,
       onUpdate: (self) => {
         const p = self.progress;
-        state.prismHeroProgress = p;
-        state.scrollPhase = p < 0.52 ? 0 : 1;
+        if (engine) {
+          const ep = engine.params;
+          ep.stripeIntensity = Math.max(0, 1 - p * 1.45);
+          ep.heroTextOpacity = Math.max(0, 1 - p * 2.1);
+          ep.heroTextScale = 1 + p * 0.22;
+          ep.worksTextOpacity = Math.max(0, Math.min(1, (p - 0.36) * 2.4)) * Math.max(0, 1 - (p - 0.78) * 4.5);
+          ep.servicesTextOpacity = 0;
+          ep.emeraldMix = 0;
+          ep.lilacMix = 0;
+          ep.cardGlow = 0;
+          ep.gridOpacity = 1;
 
-        const brandOp = Math.max(0, 1 - p * 2.3);
-        const worksOp = Math.max(0, Math.min(1, (p - 0.42) * 2.4));
-
-        if (brandLayer) {
-          brandLayer.style.opacity = brandOp.toFixed(3);
-          brandLayer.style.transform = `scale(${(1 + p * 0.25).toFixed(3)})`;
+          ep.prismOpacity = 1;
+          ep.prismScale = 1.0 - p * 0.08;
+          ep.prismPosY = -0.06;
+          ep.prismPosZ = 0.55 - p * 0.65;
+          ep.prismRotY = p * Math.PI * 1.15;
+          ep.prismRotX = p * 0.14;
+          ep.prismEmerald = 0;
+          ep.prismDispersion = 0.022 + Math.sin(p * Math.PI) * 0.055;
+          ep.prismTintMix = 0;
         }
-        if (worksLayer) {
-          worksLayer.style.opacity = worksOp.toFixed(3);
-          worksLayer.style.transform = `scale(${(0.84 + worksOp * 0.16).toFixed(3)})`;
+        if (heroUpdates) {
+          heroUpdates.style.opacity = String(Math.max(0, 1 - p * 2.8));
+          heroUpdates.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0)`;
         }
       }
     });
 
-    // ACT 2: Pinned 3D Coverflow Works Runway (f_007 -> f_018!)
+    // PAGE 2: Pinned 3D Cylindrical Coverflow Works Showcase (5 Productions!)
     worksScrollTrigger = ScrollTrigger.create({
-      trigger: "#act-works",
-      pin: "#worksSticky",
+      trigger: "#page-works",
+      pin: true,
       start: "top top",
-      end: "+=2800",
+      end: "+=2400",
       scrub: 0.5,
       anticipatePin: 1,
-      onEnter: () => { state.scrollPhase = 2; },
-      onEnterBack: () => { state.scrollPhase = 2; },
       onUpdate: (self) => {
-        state.scrollPhase = 2;
-        const target = Math.round(self.progress * (WORKS_SHOWCASE.length - 1));
-        if (target !== state.workIdx) {
-          selectWork(target, false, false);
+        const p = self.progress;
+        const targetIdx = Math.min(WORKS_PORTFOLIO.length - 1, Math.round(p * (WORKS_PORTFOLIO.length - 1)));
+        if (targetIdx !== activeWorkIndex) {
+          activeWorkIndex = targetIdx;
+          layoutWorksCards(targetIdx, false);
+        }
+        if (engine) {
+          const ep = engine.params;
+          ep.stripeIntensity = 0;
+          ep.heroTextOpacity = 0;
+          ep.worksTextOpacity = 0;
+          ep.servicesTextOpacity = 0;
+          ep.emeraldMix = 0;
+          ep.lilacMix = 0;
+          ep.cardGlow = 1.0;
+          ep.gridOpacity = 1.0;
+
+          // Crystal prism peeks gracefully right behind the center card apex (Exact Storyboard Page 2!)
+          ep.prismOpacity = 0.96;
+          ep.prismScale = 0.92;
+          ep.prismPosY = 0.44;
+          ep.prismPosZ = -0.55;
+          ep.prismRotY = p * Math.PI * 2.0;
+          ep.prismRotX = 0.08;
+          ep.prismEmerald = 0;
+          ep.prismDispersion = 0.028;
+          ep.prismTintMix = 0.35;
         }
       }
     });
 
-    // ACT 5: Floating 3D Portal -> Full-Bleed Expansion (Exact f_032 -> f_036!)
-    if (portalFrame) {
-      gsap.fromTo(
-        portalFrame,
-        {
-          scale: 0.62,
-          rotateY: -18,
-          rotateX: 6,
-          borderRadius: "20px"
-        },
-        {
-          scale: 1,
-          rotateY: 0,
-          rotateX: 0,
-          borderRadius: "0px",
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#act-signature",
-            pin: "#signatureSticky",
-            start: "top top",
-            end: "+=1100",
-            scrub: 0.6,
-            anticipatePin: 1,
-            onEnter: () => {
-              state.scrollPhase = 6;
-              compass?.classList.add("is-hidden-hud");
-            },
-            onLeave: () => compass?.classList.remove("is-hidden-hud"),
-            onEnterBack: () => {
-              state.scrollPhase = 6;
-              compass?.classList.add("is-hidden-hud");
-            },
-            onLeaveBack: () => compass?.classList.remove("is-hidden-hud")
+    // PAGE 3: Pinned Emerald Matrix Crystal Prism Interlude + Curved Parabolic White Curtain Wipe (3 -> 4!)
+    ScrollTrigger.create({
+      trigger: "#page-emerald",
+      pin: true,
+      start: "top top",
+      end: "+=1200",
+      scrub: 0.45,
+      anticipatePin: 1,
+      onUpdate: (self) => {
+        const p = self.progress;
+        const emIn = Math.min(1, p * 4.5);
+        const fill = document.getElementById("emeraldProgressFill");
+        if (fill) fill.style.width = `${Math.round(p * 100)}%`;
+
+        if (engine) {
+          const ep = engine.params;
+          ep.stripeIntensity = 0;
+          ep.heroTextOpacity = 0;
+          ep.worksTextOpacity = 0;
+          ep.servicesTextOpacity = 0;
+          ep.cardGlow = 0;
+          ep.lilacMix = 0;
+          ep.emeraldMix = emIn;
+          ep.gridOpacity = 1;
+
+          ep.prismOpacity = 1;
+          ep.prismScale = 1.05;
+          ep.prismPosY = 0.0;
+          ep.prismPosZ = 0.45;
+          ep.prismRotY = -0.32 + p * Math.PI * 1.45;
+          ep.prismRotX = -0.10 + Math.sin(p * Math.PI) * 0.22;
+          ep.prismEmerald = emIn;
+          ep.prismDispersion = 0.032;
+          ep.prismTintMix = 0;
+        }
+
+        // Final 28% of Page 3 pin: Curved 3D Parabolic White Curtain sweeps smoothly bottom-up into Page 4!
+        if (parabolicWipe) {
+          if (p > 0.72) {
+            const wp = (p - 0.72) / 0.28;
+            const yPct = 106 - wp * 114;
+            parabolicWipe.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
+          } else {
+            parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
           }
         }
-      );
+      },
+      onLeave: () => {
+        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
+      },
+      onLeaveBack: () => {
+        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
+      }
+    });
+
+    // PAGE 4: Pinned Pure White Black-Box Manifesto -> Blur Dissolve -> Rainbow Crystal Slit Tear (4 -> 5!)
+    ScrollTrigger.create({
+      trigger: "#page-about",
+      pin: true,
+      start: "top top",
+      end: "+=1500",
+      scrub: 0.45,
+      anticipatePin: 1,
+      onEnter: () => {
+        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
+        runManifestoTypewriter();
+      },
+      onEnterBack: () => {
+        runManifestoTypewriter();
+      },
+      onUpdate: (self) => {
+        const p = self.progress;
+        if (engine) {
+          engine.params.prismOpacity = 0;
+          engine.params.emeraldMix = 0;
+        }
+
+        const embossed = document.getElementById("aboutEmbossedPrism");
+        if (embossed) {
+          embossed.style.transform = `translate(-50%, -50%) perspective(800px) rotateY(${(-10 + p * 26).toFixed(1)}deg)`;
+        }
+
+        if (manifestoShell) {
+          if (p > 0.52) {
+            const bp = Math.min(1, (p - 0.52) / 0.16);
+            manifestoShell.style.opacity = String(1 - bp);
+            manifestoShell.style.filter = `blur(${(bp * 12).toFixed(1)}px)`;
+          } else {
+            manifestoShell.style.opacity = "1";
+            manifestoShell.style.filter = "none";
+          }
+        }
+
+        if (chromaticTear && chromaticSlit && chromaticSideTag) {
+          if (p > 0.62 && p < 0.98) {
+            chromaticTear.style.visibility = "visible";
+            const cp = (p - 0.62) / 0.36;
+            if (cp < 0.38) {
+              const sp = cp / 0.38;
+              chromaticTear.style.opacity = String(Math.min(1, sp * 1.4));
+              chromaticSlit.style.transform = `rotate(17deg) scaleX(${(0.35 + sp * 1.4).toFixed(2)})`;
+              chromaticSlit.style.filter = "blur(0.8px) saturate(1.45)";
+              chromaticSideTag.style.opacity = String(Math.sin(sp * Math.PI));
+            } else {
+              const ep = (cp - 0.38) / 0.62;
+              const scaleX = 1.75 + Math.pow(ep, 2.2) * 145;
+              const fadeOut = ep > 0.72 ? 1 - (ep - 0.72) / 0.28 : 1;
+              chromaticTear.style.opacity = String(Math.max(0, fadeOut));
+              chromaticSlit.style.transform = `rotate(${(17 - ep * 12).toFixed(1)}deg) scaleX(${scaleX.toFixed(1)})`;
+              chromaticSlit.style.filter = `blur(${(1 + ep * 18).toFixed(1)}px) saturate(1.85)`;
+              chromaticSideTag.style.opacity = "0";
+            }
+          } else {
+            chromaticTear.style.opacity = "0";
+            chromaticTear.style.visibility = "hidden";
+          }
+        }
+      },
+      onLeave: () => {
+        if (chromaticTear) {
+          chromaticTear.style.opacity = "0";
+          chromaticTear.style.visibility = "hidden";
+        }
+      },
+      onLeaveBack: () => {
+        if (chromaticTear) {
+          chromaticTear.style.opacity = "0";
+          chromaticTear.style.visibility = "hidden";
+        }
+      }
+    });
+
+    // PAGE 5: Pinned Services Giant Marquee + 3D Split-Stage Division Scrub + Exposure Flash (5 -> 6)
+    ScrollTrigger.create({
+      trigger: "#page-services",
+      pin: true,
+      start: "top top",
+      end: "+=1700",
+      scrub: 0.5,
+      anticipatePin: 1,
+      onUpdate: (self) => {
+        const p = self.progress;
+        const targetDiv = Math.min(SERVICE_DIVISIONS.length - 1, Math.floor(p * SERVICE_DIVISIONS.length * 0.99));
+        if (targetDiv !== activeDivisionIndex) {
+          switchServiceDivision(targetDiv);
+        }
+
+        if (engine) {
+          const ep = engine.params;
+          ep.stripeIntensity = 0;
+          ep.heroTextOpacity = 0;
+          ep.worksTextOpacity = 0;
+          ep.emeraldMix = 0;
+          ep.cardGlow = 0;
+          ep.prismOpacity = 0;
+          ep.gridOpacity = 1;
+
+          ep.servicesTextOpacity = 0.16 * (1 - Math.max(0, (p - 0.85) * 6));
+          ep.servicesTextScale = 1.24 - Math.min(1, p * 3.5) * 0.24;
+          ep.servicesTextX = 0.5 - p * 1.6;
+          ep.lilacMix = p > 0.82 ? (p - 0.82) / 0.18 : 0;
+        }
+
+        const plane = document.getElementById("servicesPlane3D");
+        if (plane) {
+          const ry = 15 - p * 11;
+          plane.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(1.5deg)`;
+        }
+
+        if (exposureFlash) {
+          if (p > 0.88) {
+            const fp = (p - 0.88) / 0.12;
+            exposureFlash.style.opacity = String(Math.sin(fp * Math.PI) * 0.62);
+          } else {
+            exposureFlash.style.opacity = "0";
+          }
+        }
+      },
+      onLeave: () => {
+        if (exposureFlash) exposureFlash.style.opacity = "0";
+      }
+    });
+
+    // PAGE 6: Pinned Floating 3D Portal -> 100% Full-Bleed "grand entry" (locks full bleed by p=0.55!)
+    if (entryPortal) {
+      ScrollTrigger.create({
+        trigger: "#page-grand-entry",
+        pin: true,
+        start: "top top",
+        end: "+=1400",
+        scrub: 0.5,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const p = self.progress;
+          // Expand smoothly from p=0 -> p=0.55, then HOLD full-bleed 100% through p=1.0!
+          const exp = Math.min(1, p / 0.55);
+          const ease = 1 - Math.pow(1 - exp, 2.2);
+          const sc = 0.48 + ease * 0.52;
+          const xp = (1 - ease) * 16;
+          const ry = (1 - ease) * -26;
+          const br = (1 - ease) * 14;
+          entryPortal.style.transform = `translate3d(${xp.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(2)}deg)`;
+          entryPortal.style.borderRadius = `${br.toFixed(1)}px`;
+
+          if (engine) {
+            engine.params.servicesTextOpacity = 0;
+            engine.params.prismOpacity = 0;
+            engine.params.lilacMix = Math.max(0, 1 - exp * 1.4);
+          }
+          if (entryOverlay) {
+            const textP = Math.max(0, Math.min(1, (p - 0.36) / 0.24));
+            entryOverlay.style.opacity = String(textP);
+            entryOverlay.style.transform = `translate3d(0, ${((1 - textP) * 22).toFixed(1)}px, 0)`;
+          }
+        }
+      });
     }
 
     return () => {
@@ -781,101 +844,416 @@ function initScrollChoreography() {
     };
   });
 
-  // ACT 3A: Emerald Matrix Prism Phase (f_019 -> f_020!)
-  ScrollTrigger.create({
-    trigger: "#act-emerald",
-    start: "top 70%",
-    end: "bottom 30%",
-    onEnter: () => { state.scrollPhase = 3; },
-    onEnterBack: () => { state.scrollPhase = 3; }
-  });
+  // Mobile fallback triggers — cleanly resets hero WebGL state so zero bleed occurs on mobile!
+  mm.add("(max-width: 960px)", () => {
+    const resetMobileHero = () => {
+      if (!engine) return;
+      const ep = engine.params;
+      ep.stripeIntensity = 1;
+      ep.heroTextOpacity = 1;
+      ep.heroTextScale = 1;
+      ep.worksTextOpacity = 0;
+      ep.servicesTextOpacity = 0;
+      ep.emeraldMix = 0;
+      ep.lilacMix = 0;
+      ep.cardGlow = 0;
+      ep.gridOpacity = 1;
+      ep.prismOpacity = 1;
+      ep.prismScale = 1;
+      ep.prismPosY = -0.04;
+      ep.prismPosZ = 0.45;
+      ep.prismRotY = 0;
+      ep.prismRotX = 0;
+      ep.prismEmerald = 0;
+      ep.prismDispersion = 0.022;
+      ep.prismTintMix = 0;
+    };
+    resetMobileHero();
 
-  // ACT 3B: Pure Gallery White Black-Box Manifesto + Rainbow Chromatic Wipe (f_021 -> f_026!)
-  ScrollTrigger.create({
-    trigger: "#act-manifesto",
-    start: "top 45%",
-    end: "bottom 25%",
-    onEnter: () => { state.scrollPhase = 4; },
-    onLeave: () => { state.scrollPhase = 5; },
-    onEnterBack: () => { state.scrollPhase = 4; },
-    onLeaveBack: () => { state.scrollPhase = 3; }
-  });
-
-  // Mobile non-pinned works phase detection so 3D prism recedes cleanly behind mobile Coverflow
-  mm.add("(max-width: 860px)", () => {
     ScrollTrigger.create({
-      trigger: "#act-works",
+      trigger: "#page-hero",
+      start: "top 60%",
+      end: "bottom 40%",
+      onEnter: resetMobileHero,
+      onEnterBack: resetMobileHero
+    });
+
+    ScrollTrigger.create({
+      trigger: "#page-works",
+      start: "top 60%",
+      end: "bottom 40%",
+      onEnter: () => {
+        if (engine) {
+          engine.params.stripeIntensity = 0;
+          engine.params.heroTextOpacity = 0;
+          engine.params.worksTextOpacity = 0;
+          engine.params.prismPosY = 0.52;
+          engine.params.cardGlow = 0.85;
+        }
+      },
+      onLeaveBack: resetMobileHero
+    });
+
+    ScrollTrigger.create({
+      trigger: "#page-emerald",
       start: "top 65%",
       end: "bottom 35%",
-      onEnter: () => { state.scrollPhase = 2; },
-      onEnterBack: () => { state.scrollPhase = 2; },
-      onLeaveBack: () => { state.scrollPhase = 0; }
+      onEnter: () => {
+        if (engine) {
+          engine.params.emeraldMix = 1;
+          engine.params.prismEmerald = 1;
+          engine.params.prismOpacity = 1;
+          engine.params.prismPosY = 0;
+        }
+      },
+      onLeave: () => {
+        if (engine) {
+          engine.params.emeraldMix = 0;
+          engine.params.prismEmerald = 0;
+          engine.params.prismOpacity = 0;
+        }
+      },
+      onLeaveBack: () => {
+        if (engine) {
+          engine.params.emeraldMix = 0;
+          engine.params.prismEmerald = 0;
+        }
+      }
     });
+
+    ScrollTrigger.create({
+      trigger: "#page-about",
+      start: "top 75%",
+      once: true,
+      onEnter: () => runManifestoTypewriter()
+    });
+
+    if (entryPortal) {
+      entryPortal.style.transform = "none";
+      entryPortal.style.borderRadius = "0px";
+    }
+    if (entryOverlay) {
+      entryOverlay.style.opacity = "1";
+      entryOverlay.style.transform = "none";
+    }
   });
 
-  // Black-box kinetic text reveal inside Act 3B (vertical slide — zero horizontal left-edge clipping!)
-  gsap.from(".m-black-box", {
-    y: 22,
-    opacity: 0,
-    duration: 0.52,
-    stagger: 0.11,
+  // PAGE 7: Obsidian Curtain Finale — Staggered Vertical Curtain Drop + Triangle Glide Lock-In!
+  gsap.from("#finaleCurtainLines i", {
+    scaleY: 0,
+    duration: 0.85,
+    stagger: 0.05,
     ease: "power3.out",
     scrollTrigger: {
-      trigger: "#manifestoBlocks",
-      start: "top 92%",
+      trigger: "#page-finale",
+      start: "top 82%",
       once: true
     }
   });
 
-  // Chromatic Rainbow Prism Wave Wipe sweeping from White Manifesto into Dark Services (f_026!)
-  if (rainbowWipe) {
-    ScrollTrigger.create({
-      trigger: "#act-manifesto",
-      start: "bottom 90%",
-      end: "bottom 15%",
-      scrub: true,
-      onUpdate: (self) => {
-        const p = self.progress;
-        const xPct = -120 + p * 245;
-        const op = Math.sin(p * Math.PI) * 0.88;
-        rainbowWipe.style.opacity = op.toFixed(3);
-        rainbowWipe.style.transform = `translate3d(${xPct.toFixed(1)}%, 0, 0) skewX(-12deg) scale(1.25)`;
-      },
-      onLeave: () => { rainbowWipe.style.opacity = "0"; },
-      onLeaveBack: () => { rainbowWipe.style.opacity = "0"; }
-    });
-  }
+  gsap.from("#finaleTriangle", {
+    xPercent: 45,
+    y: 60,
+    opacity: 0,
+    duration: 0.95,
+    ease: "expo.out",
+    scrollTrigger: {
+      trigger: "#page-finale",
+      start: "top 84%",
+      once: true
+    }
+  });
 
-  // ACT 4 Services Phase
-  ScrollTrigger.create({
-    trigger: "#act-services",
-    start: "top 55%",
-    end: "bottom 40%",
-    onEnter: () => { state.scrollPhase = 5; },
-    onEnterBack: () => { state.scrollPhase = 5; }
+  gsap.from("#finaleCadBackdrop", {
+    opacity: 0,
+    scale: 0.92,
+    duration: 1.0,
+    ease: "power2.out",
+    scrollTrigger: {
+      trigger: "#page-finale",
+      start: "top 80%",
+      once: true
+    }
+  });
+
+  gsap.from("#finaleContactCol > *", {
+    y: 22,
+    duration: 0.72,
+    stagger: 0.08,
+    ease: "power3.out",
+    scrollTrigger: {
+      trigger: "#page-finale",
+      start: "top 84%",
+      once: true
+    }
   });
 }
 
+// Sequential Character-by-Character Terminal Typewriter Inside Growing Black Boxes (Page 4!)
+function runManifestoTypewriter() {
+  if (manifestoTyped) return;
+  manifestoTyped = true;
+
+  const lines = [
+    document.getElementById("mLine1"),
+    document.getElementById("mLine2"),
+    document.getElementById("mLine3")
+  ].filter(Boolean);
+
+  let delay = 60;
+  lines.forEach((el) => {
+    const fullText = el.dataset.text || "";
+    el.textContent = "";
+    for (let c = 1; c <= fullText.length; c++) {
+      const charDelay = delay;
+      setTimeout(() => {
+        el.textContent = fullText.slice(0, c);
+      }, charDelay);
+      delay += 22;
+    }
+    delay += 110;
+  });
+
+  setTimeout(() => {
+    document.getElementById("aboutSubCaption")?.classList.add("is-visible");
+  }, delay + 60);
+}
+
 // ============================================================================
-// MODALS: PROJECT CASE STUDY & WHATSAPP BOOKING FORM
+// 5. POINTER PERSPECTIVE 3D GIMBAL & BACKDROP PARALLAX
 // ============================================================================
+function initPointerGimbal() {
+  window.addEventListener("pointermove", (e) => {
+    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+    const ny = (e.clientY / window.innerHeight) * 2 - 1;
+    if (engine) engine.setPointer(nx, ny);
+
+    // Subtle atmospheric depth parallax on Page 6 Grand Entry dreamscape
+    const entryImg = document.getElementById("entryBackdropImg");
+    if (entryImg) {
+      entryImg.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 9).toFixed(1)}px, 0)`;
+    }
+  });
+
+  document.getElementById("resetGimbalBtn")?.addEventListener("click", () => {
+    if (engine) engine.resetPointer();
+    playClickChime(520);
+    showToast("3D Pointer Perspective centered");
+  });
+}
+
+function syncGimbalVisuals() {
+  if (!engine) return;
+  const { x, y } = engine.getPointer();
+  const cross = document.getElementById("gimbalCrosshair");
+  const eqX = document.getElementById("gimbalEqX");
+  const eqY = document.getElementById("gimbalEqY");
+  if (cross) cross.setAttribute("transform", `translate(${(x * 12).toFixed(1)}, ${(y * 12).toFixed(1)})`);
+  if (eqX) eqX.setAttribute("ry", (11 + Math.abs(y) * 14).toFixed(1));
+  if (eqY) eqY.setAttribute("rx", (11 + Math.abs(x) * 14).toFixed(1));
+}
+
+// ============================================================================
+// 6. PAGE 6 SUBTLE RISING COLD-PYRO SPARKLE PARTICLES
+// ============================================================================
+function initPyroParticles() {
+  const canvas = document.getElementById("pyroParticlesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  const resize = () => {
+    canvas.width = canvas.offsetWidth || window.innerWidth;
+    canvas.height = canvas.offsetHeight || window.innerHeight;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const sparks = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: 0.62 + Math.random() * 0.38,
+    vy: 0.0007 + Math.random() * 0.0014,
+    vx: (Math.random() - 0.5) * 0.00045,
+    size: 1.1 + Math.random() * 2.0,
+    alpha: Math.random()
+  }));
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of sparks) {
+      s.y -= s.vy;
+      s.x += s.vx;
+      s.alpha -= 0.006;
+      if (s.y < 0.45 || s.alpha <= 0) {
+        s.x = 0.14 + Math.random() * 0.72;
+        s.y = 0.88 + Math.random() * 0.12;
+        s.alpha = 0.7 + Math.random() * 0.3;
+      }
+      ctx.fillStyle = `rgba(255, 232, 178, ${(s.alpha * 0.78).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * canvas.width, s.y * canvas.height, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ============================================================================
+// 7. WEB AUDIO API AMBIENT CINEMA SOUND ENGINE
+// ============================================================================
+function initAmbientAudio() {
+  const enableBtn = document.getElementById("enableSoundBtn");
+  const muteBtn = document.getElementById("muteSoundBtn");
+
+  const startSound = () => {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    if (!audioCtx) {
+      audioCtx = new AudioCtor();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioCtx.destination);
+
+      // Subtle architectural crystalline chord pad (D2 + A2 + E3)
+      [73.42, 110.0, 164.81].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.value = freq;
+        g.gain.value = i === 0 ? 0.032 : 0.012;
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+      });
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    masterGain.gain.setTargetAtTime(0.45, audioCtx.currentTime, 0.25);
+    soundEnabled = true;
+    if (enableBtn) {
+      enableBtn.textContent = "Sound ON";
+      enableBtn.classList.add("is-sound-on");
+    }
+    if (muteBtn) muteBtn.textContent = "Mute";
+    playClickChime(580);
+    showToast("Ambient studio audio enabled");
+  };
+
+  const muteSound = () => {
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+    }
+    soundEnabled = false;
+    if (enableBtn) {
+      enableBtn.textContent = "Enable Sound";
+      enableBtn.classList.remove("is-sound-on");
+    }
+    if (muteBtn) muteBtn.textContent = "Continue Muted";
+  };
+
+  enableBtn?.addEventListener("click", () => {
+    if (soundEnabled) muteSound();
+    else startSound();
+  });
+
+  muteBtn?.addEventListener("click", muteSound);
+}
+
+function playClickChime(freq = 520) {
+  if (!soundEnabled || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.2);
+}
+
+// ============================================================================
+// 8. MODALS: CASE STUDY LIGHTBOX & DIRECT WHATSAPP BEST-DEAL QUOTE FORM
+// ============================================================================
+function initModals() {
+  const projectModal = document.getElementById("projectModal");
+  const quoteModal = document.getElementById("quoteModal");
+
+  const closeAll = () => {
+    if (projectModal) projectModal.hidden = true;
+    if (quoteModal) quoteModal.hidden = true;
+    if (lenis) lenis.start();
+  };
+
+  document.getElementById("closeProjectModal")?.addEventListener("click", closeAll);
+  document.getElementById("closeQuoteModal")?.addEventListener("click", closeAll);
+
+  [projectModal, quoteModal].forEach((m) => {
+    m?.addEventListener("click", (e) => {
+      if (e.target === m) closeAll();
+    });
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+  });
+
+  // Global triggers
+  document.getElementById("openQuoteBtn")?.addEventListener("click", () => openQuoteModal());
+  document.getElementById("bookGrandEntryBtn")?.addEventListener("click", () => openQuoteModal("Grand Welcome Entry"));
+  document.getElementById("finaleWhatsAppBtn")?.addEventListener("click", () => openQuoteModal());
+  document.getElementById("openArchiveModalBtn")?.addEventListener("click", () => openProjectModal(WORKS_PORTFOLIO[activeWorkIndex]));
+  document.getElementById("servicesArchiveBtn")?.addEventListener("click", () => openProjectModal(WORKS_PORTFOLIO[3]));
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-book-service]");
+    if (btn) openQuoteModal(btn.dataset.bookService);
+  });
+
+  document.getElementById("quoteForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = String(fd.get("name") || "").trim();
+    const phone = String(fd.get("phone") || "").trim();
+    const service = String(fd.get("service") || "Wedding Planners").trim();
+    const date = String(fd.get("date") || "Flexible Date").trim();
+    const notes = String(fd.get("notes") || "").trim();
+
+    const msg =
+      `Hello RAJ'S EVENTS!%0A` +
+      `Name: ${encodeURIComponent(name)}%0A` +
+      `Phone: ${encodeURIComponent(phone)}%0A` +
+      `Specialization: ${encodeURIComponent(service)}%0A` +
+      `Event Date: ${encodeURIComponent(date)}%0A` +
+      (notes ? `Vision / Details: ${encodeURIComponent(notes)}%0A` : "") +
+      `Please share your best deal!`;
+
+    window.open(`${CLIENT_INFO.whatsappUrl}?text=${msg}`, "_blank", "noopener,noreferrer");
+    closeAll();
+    showToast("Opening WhatsApp chat with Raj's Events (+91 74116 37807)");
+  });
+}
+
 function openProjectModal(work) {
   const modal = document.getElementById("projectModal");
+  if (!modal || !work) return;
   document.getElementById("pmImg").src = work.image;
   document.getElementById("pmImg").alt = work.title;
-  document.getElementById("pmDate").textContent = `${work.date} · ${work.badge}`;
+  document.getElementById("pmKicker").textContent = `${work.date} · ${work.tag}`;
   document.getElementById("pmTitle").textContent = work.title;
   document.getElementById("pmOverview").textContent = work.overview;
   document.getElementById("pmHighlights").innerHTML = work.highlights.map((h) => `<li>${h}</li>`).join("");
 
   const bookBtn = document.getElementById("pmBookBtn");
-  bookBtn.onclick = () => {
-    modal.hidden = true;
-    openQuoteModal(work.serviceMatch);
-  };
-
+  if (bookBtn) {
+    bookBtn.onclick = () => {
+      modal.hidden = true;
+      openQuoteModal(work.service);
+    };
+  }
   modal.hidden = false;
-  playClickChime(620);
+  if (lenis) lenis.stop();
+  playClickChime(600);
 }
 
 function openQuoteModal(presetService = "") {
@@ -889,74 +1267,17 @@ function openQuoteModal(presetService = "") {
       }
     }
   }
-  modal.hidden = false;
+  if (modal) modal.hidden = false;
+  if (lenis) lenis.stop();
   playClickChime(640);
 }
 
-function initModals() {
-  const pm = document.getElementById("projectModal");
-  const qm = document.getElementById("quoteModal");
-
-  document.getElementById("closeProjectModal").addEventListener("click", () => { pm.hidden = true; });
-  document.getElementById("closeQuoteModal").addEventListener("click", () => { qm.hidden = true; });
-  pm.addEventListener("click", (e) => { if (e.target === pm) pm.hidden = true; });
-  qm.addEventListener("click", (e) => { if (e.target === qm) qm.hidden = true; });
-
-  document.getElementById("openQuoteBtn").addEventListener("click", () => openQuoteModal());
-  document.getElementById("servicesQuoteBtn").addEventListener("click", () => openQuoteModal());
-  document.getElementById("footerQuoteBtn").addEventListener("click", () => openQuoteModal());
-
-  document.getElementById("quoteForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const name = fd.get("name") || "Client";
-    const phone = fd.get("phone") || "";
-    const service = fd.get("service") || "Event Planning";
-    const date = fd.get("date") || "Flexible";
-    const notes = fd.get("notes") || "Please share your best deal package.";
-
-    const msg = encodeURIComponent(
-      `Hello RAJ'S EVENTS! I am ${name} (${phone}). Looking for ${service} on ${date}. Details: ${notes}`
-    );
-    const waUrl = `${CLIENT.whatsappBase}?text=${msg}`;
-
-    qm.hidden = true;
-    e.target.reset();
-    showToast(`Inquiry ready for ${service} — opening WhatsApp (+91 74116 37807)!`);
-    window.open(waUrl, "_blank", "noopener,noreferrer");
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      pm.hidden = true;
-      qm.hidden = true;
-    }
-  });
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toastHud");
+let toastTimer = null;
+function showToast(text) {
+  const el = document.getElementById("toastBar");
   if (!el) return;
-  el.textContent = msg;
-  el.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el.classList.remove("is-visible"), 3400);
+  el.textContent = text;
+  el.classList.add("is-shown");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("is-shown"), 2800);
 }
-
-// ============================================================================
-// BOOTSTRAP
-// ============================================================================
-document.addEventListener("DOMContentLoaded", () => {
-  initPreloader();
-  initWebGLScene();
-  initHUDControls();
-  initSoundEngine();
-  initWorksCoverflow();
-  initServicesAndFieldGallery();
-  initModals();
-  initScrollChoreography();
-});
-
-window.addEventListener("load", () => {
-  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-});

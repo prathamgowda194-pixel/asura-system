@@ -3,461 +3,450 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAJ'S EVENTS — Premier Event Management, Wedding Planners &amp; Production · Bengaluru</title>
-  <meta name="description" content="Raj's Events & Entertainment (Organiser @rajsjack · +91 74116 37807). Corporate Events, Wedding Planners, Birthday Party Decorators, Grand Welcome Entry, Chapra Decorators, Photography & Videography, Party Organisers, Lighting & Sound DJ, and Dance Events." />
+  <title>RAJ'S EVENTS — Luxury Event Architecture, Wedding Planners &amp; Live Production · Bengaluru</title>
+  <meta name="description" content="RAJ'S EVENTS (+91 74116 37807 · @rajsevents · Bengaluru). Corporate Events, Wedding Planners, Birthday Party Decorators, Grand Welcome Entry, Chapra Decorators, Photography & Videography, Party Organisers, Lighting & Sound DJ, and Dance Events." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
-<body class="is-intro">
+<body class="is-preloading">
 
   <!-- ========================================================================
-       PERSISTENT FULL-VIEWPORT THREE.JS WEBGL2 3D STAGE
-       (Renders live 3D architectural perspective grid, glowing + crosshairs,
-       sculpted refractive triangular crystal prism monolith & dynamic lighting!)
+       PERSISTENT FULL-VIEWPORT THREE.JS WEBGL2 FBO REFRACTION STAGE
+       Renders concave 3D studio grid, "+" crosshairs, 45° platinum-silver beams,
+       "RAJ'S" / "WORKS" / "SERVICES" typography planes & real FBO-refracting crystal prism!
   ========================================================================= -->
   <canvas id="webglStage" aria-hidden="true"></canvas>
 
-  <!-- Subtle Iridescent Rainbow Prism Wave Overlay (Act 3 White -> Dark Wipe f_026) -->
-  <div class="rainbow-wipe-overlay" id="rainbowWipe" aria-hidden="true"></div>
+  <!-- Transition Overlays: Curved Parabolic White Wipe (3->4), Rainbow Slit Tear (4->5), Exposure Flash (5->6) -->
+  <div class="parabolic-wipe-layer" id="parabolicWipe" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="parabolic-wipe-curve">
+      <path d="M0,158 Q720,4 1440,158 L1440,160 L0,160 Z" fill="#F3F3F3" />
+    </svg>
+    <div class="parabolic-wipe-body"></div>
+  </div>
+
+  <div class="chromatic-tear-layer" id="chromaticTear" aria-hidden="true">
+    <div class="chromatic-slit" id="chromaticSlit"></div>
+    <div class="chromatic-side-tag" id="chromaticSideTag">CRAFTED FOR GRANDEUR</div>
+  </div>
+
+  <div class="exposure-flash-layer" id="exposureFlash" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       ACT 0: ARCHITECTURAL WIREFRAME & LIQUID INFINITY PRELOADER (Exact f_001)
+       PAGE 0 — PRELOADER / LIQUID-GLASS ENTRY GATE (Matches Storyboard Page 0)
   ========================================================================= -->
-  <div class="portal-preloader" id="portalPreloader" aria-label="Loading Raj's Events 3D Portfolio">
-    <svg class="preloader-grid-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-      <g stroke="rgba(255,255,255,0.14)" stroke-width="1">
-        <line x1="0" y1="210" x2="1200" y2="210"/>
-        <line x1="0" y1="510" x2="1200" y2="510"/>
-        <line x1="380" y1="0" x2="380" y2="720"/>
-        <line x1="820" y1="0" x2="820" y2="720"/>
-        <line x1="250" y1="0" x2="950" y2="720"/>
-        <line x1="950" y1="0" x2="250" y2="720"/>
+  <div class="preloader-gate" id="preloaderGate" role="dialog" aria-label="Entering Raj's Events 3D Portfolio">
+    <svg class="cad-blueprint-svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <g class="cad-lines" stroke="rgba(255,255,255,0.16)" stroke-width="1">
+        <!-- 3 Horizontal Architectural Guide Lines -->
+        <line x1="360" y1="205" x2="1080" y2="205" />
+        <line x1="360" y1="405" x2="1080" y2="405" />
+        <line x1="360" y1="538" x2="1080" y2="538" />
+        <!-- Vertical Center Axis -->
+        <line x1="720" y1="80" x2="720" y2="730" />
+        <!-- Steep Intersecting Perspective Diagonals -->
+        <line x1="535" y1="75" x2="905" y2="735" />
+        <line x1="905" y1="75" x2="535" y2="735" />
+        <line x1="455" y1="75" x2="985" y2="735" />
+        <line x1="985" y1="75" x2="455" y2="735" />
+        <!-- Concentric Calibration Rings -->
+        <circle cx="720" cy="405" r="245" />
+        <circle cx="720" cy="405" r="190" stroke-dasharray="2 10" />
+        <circle cx="720" cy="405" r="138" />
+      </g>
+      <!-- Double-Stroked Hollow Equilateral Triangle with Open Bottom Center Notch -->
+      <g class="cad-triangle-group" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="miter">
+        <!-- Outer notched triangle -->
+        <path class="cad-draw-path" d="M704 538 L530 538 L720 205 L910 538 L736 538" />
+        <!-- Inner notched triangle -->
+        <path class="cad-draw-path" d="M704 526 L552 526 L720 232 L888 526 L736 526" stroke-opacity="0.88" />
+        <!-- Open notch connector vertical micro-returns -->
+        <line x1="704" y1="526" x2="704" y2="538" />
+        <line x1="736" y1="526" x2="736" y2="538" />
       </g>
     </svg>
 
-    <div class="preloader-prism-core">
-      <svg viewBox="0 0 260 240" class="preloader-triangle-svg" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="prismEdgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-            <stop offset="48%" stop-color="#60A5FA" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#F472B6" stop-opacity="0.85"/>
-          </linearGradient>
-          <radialGradient id="infGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
-            <stop offset="60%" stop-color="#C7D2FE" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <path d="M130 22 L236 206 Q238 214 228 214 L32 214 Q22 214 24 206 Z" stroke="url(#prismEdgeGrad)" stroke-width="2.2" fill="rgba(255,255,255,0.03)"/>
-        <path d="M130 34 L224 202 L36 202 Z" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
-        <!-- Glowing Liquid Infinity Core (exact f_001 centerpiece!) -->
-        <path class="infinity-ring" d="M130 144 C108 112 72 116 74 144 C76 172 108 176 130 144 C152 112 188 116 186 144 C184 172 152 176 130 144 Z" stroke="url(#infGlow)" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path class="infinity-ring-inner" d="M130 144 C108 112 72 116 74 144 C76 172 108 176 130 144 C152 112 188 116 186 144 C184 172 152 176 130 144 Z" stroke="#FFFFFF" stroke-width="4" fill="none"/>
-      </svg>
-      <div class="preloader-caption">
-        <span class="preloader-brand">RAJ'S EVENTS</span>
-        <span class="preloader-pct" id="preloaderPct">00%</span>
-      </div>
-    </div>
+    <!-- Live Canvas: Liquid-Chrome Mercury Infinity Orb -> Dark Fisheye Lens -> Chromatic Caustic Burst -->
+    <canvas id="preloaderCanvas" aria-hidden="true"></canvas>
 
-    <button type="button" class="preloader-skip" id="skipPreloaderBtn">ENTER EXPERIENCE &rarr;</button>
+    <button type="button" class="preloader-enter-hint" id="preloaderSkipBtn" aria-label="Skip intro">
+      ENTER EXPERIENCE &rarr;
+    </button>
   </div>
 
   <!-- ========================================================================
-       PERSISTENT ALCHE-STYLE TECHNICAL HUD CHROME
+       PERSISTENT FRAMELESS VARIATION 2 SWISS-TECHNICAL HUD
   ========================================================================= -->
   <header class="hud-header" id="hudHeader">
-    <a href="#act-hero" class="hud-brand" aria-label="Raj's Events Home">
-      <svg class="brand-prism-icon" viewBox="0 0 28 24" width="22" height="19" fill="none" aria-hidden="true">
-        <path d="M14 2.5 L25.5 21.5 H2.5 L14 2.5 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <a href="#page-hero" class="hud-brand" data-nav-target="#page-hero" aria-label="RAJ'S EVENTS Home">
+      <svg width="18" height="16" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+        <path d="M12 2.2 L22 19.8 H2 Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" />
       </svg>
-      <span class="brand-name">RAJ'S EVENTS</span>
+      <span>RAJ'S EVENTS</span>
     </a>
 
-    <nav class="hud-nav" aria-label="Primary Navigation">
-      <a href="#act-works">Works</a>
-      <a href="#act-manifesto">About</a>
-      <a href="#act-services">Services</a>
-      <a href="#act-signature">Grand Entry</a>
+    <nav class="hud-nav" aria-label="Primary sections">
+      <a href="#page-hero" data-nav-target="#page-hero" data-section="hero" class="is-active">Events</a>
+      <span class="nav-dot" aria-hidden="true">&middot;</span>
+      <a href="#page-works" data-nav-target="#page-works" data-section="works">Works</a>
+      <span class="nav-dot" aria-hidden="true">&middot;</span>
+      <a href="#page-about" data-nav-target="#page-about" data-section="about">About</a>
+      <span class="nav-dot" aria-hidden="true">&middot;</span>
+      <a href="#page-grand-entry" data-nav-target="#page-grand-entry" data-section="entry">Grand Entry</a>
     </nav>
 
-    <div class="hud-right">
-      <button type="button" class="hud-contact-pill" id="openQuoteBtn">Contact / Book</button>
-      <a href="https://wa.me/917411637807" target="_blank" rel="noopener noreferrer" class="hud-wa-dot" title="WhatsApp +91 74116 37807" aria-label="WhatsApp Raj's Events">WA</a>
+    <div class="hud-cta-cluster">
+      <div class="hud-book-pill">
+        <button type="button" class="hud-book-trigger" id="openQuoteBtn">Contact / Book</button>
+        <a href="https://wa.me/917411637807?text=Hi%20Raj%27s%20Events!%20I%20would%20like%20to%20get%20the%20best%20deal%20for%20an%20upcoming%20event." target="_blank" rel="noopener noreferrer" class="hud-wa-badge" title="WhatsApp Raj's Events (+91 74116 37807)">WA</a>
+      </div>
     </div>
   </header>
 
-  <!-- Top-Right Pointer Perspective 3D Compass Widget (Exact f_006/010/014 HUD!) -->
-  <aside class="hud-compass" id="hudCompass" aria-label="3D Camera Perspective Control">
-    <div class="compass-header">
-      <span class="compass-title">Pointer Perspective</span>
-      <span class="compass-coords" id="compassCoords">X:0.00 Y:0.00</span>
+  <!-- Upper-Right Pointer Perspective 3D Spherical Wireframe Gimbal (Exact Variation 2!) -->
+  <aside class="hud-gimbal" id="hudGimbal" aria-label="3D Pointer Perspective camera gimbal">
+    <span class="gimbal-label">Pointer Perspective</span>
+    <div class="gimbal-sphere-wrap" id="gimbalSphereWrap">
+      <svg class="gimbal-svg" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+        <circle cx="38" cy="38" r="30" stroke="currentColor" stroke-opacity="0.34" stroke-width="1" />
+        <ellipse id="gimbalEqX" cx="38" cy="38" rx="30" ry="11" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+        <ellipse id="gimbalEqY" cx="38" cy="38" rx="11" ry="30" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+        <!-- Dynamic Center Crosshair -->
+        <g id="gimbalCrosshair">
+          <line x1="28" y1="38" x2="48" y2="38" stroke="currentColor" stroke-opacity="0.72" stroke-width="1" />
+          <line x1="38" y1="28" x2="38" y2="48" stroke="currentColor" stroke-opacity="0.72" stroke-width="1" />
+        </g>
+        <!-- 4-Axis Micro RGB Gimbal Dots -->
+        <circle cx="38" cy="6" r="1.9" fill="#FFFFFF" />
+        <circle cx="6" cy="38" r="1.9" fill="#3B82F6" />
+        <circle cx="70" cy="38" r="1.9" fill="#EF4444" />
+        <circle cx="38" cy="70" r="1.9" fill="#22C55E" />
+      </svg>
     </div>
-    <button type="button" class="compass-dial" id="resetCameraBtn" title="Click to reset 3D camera orientation">
-      <span class="dial-axis-h"></span>
-      <span class="dial-axis-v"></span>
-      <span class="dial-ring"></span>
-      <span class="dial-reticle" id="dialReticle"></span>
-    </button>
-    <span class="compass-reset-hint">Reset Orientation</span>
+    <button type="button" class="gimbal-reset-btn" id="resetGimbalBtn">Reset Orientation</button>
   </aside>
 
-  <!-- Left-Edge Vertical Scroll Millimeter Ruler (Exact f_006..f_031 HUD!) -->
+  <!-- Left-Edge Hairline Vertical Millimeter Scroll Ruler -->
   <aside class="hud-ruler" id="hudRuler" aria-hidden="true">
     <div class="ruler-ticks" id="rulerTicks"></div>
-    <div class="ruler-active-pointer" id="rulerPointer">
-      <span class="ruler-bar"></span>
-      <span class="ruler-label" id="rulerLabel">TOP</span>
+    <div class="ruler-needle" id="rulerNeedle">
+      <span class="ruler-needle-bar"></span>
+      <span class="ruler-needle-label" id="rulerLabel">TOP</span>
     </div>
   </aside>
 
-  <!-- Persistent Bottom Audio Bar (Exact f_001..f_038 ALCHE Sound Bar!) -->
-  <div class="hud-sound-bar" id="hudSoundBar">
-    <div class="sound-bar-left">
-      <button type="button" class="sound-status-btn" id="toggleSoundQuick">
-        <span class="sound-tri" id="soundTri">▲</span>
-        <span class="sound-label">sound</span>
-        <span class="sound-state-pill" id="soundStatePill">OFF</span>
-      </button>
-      <span class="sound-prompt-text" id="soundPromptText">This experience includes ambient sound design. Enable audio?</span>
-    </div>
-
-    <div class="sound-bar-actions" id="soundBarActions">
-      <button type="button" class="sound-pill-btn sound-pill-primary" id="enableSoundBtn">Enable Sound</button>
-      <button type="button" class="sound-pill-btn" id="muteSoundBtn">Continue Muted</button>
-    </div>
+  <!-- Bottom-Right Floating Minimal Audio Controls (Shared Seamlessly from Page 0 to Page 7!) -->
+  <div class="hud-audio" id="hudAudio" role="region" aria-label="Ambient audio controls">
+    <button type="button" class="audio-enable-pill" id="enableSoundBtn">Enable Sound</button>
+    <button type="button" class="audio-mute-link" id="muteSoundBtn">Continue Muted</button>
   </div>
 
   <!-- ========================================================================
-       SCROLLABLE MULTI-ACT CINEMATIC PORTFOLIO
+       MAIN 7-PAGE 3D SCROLL EXPERIENCE (PAGES 1 THROUGH 7)
   ========================================================================= -->
-  <main id="mainExperience">
+  <main id="experienceRoot">
 
-    <!-- ====================================================================
-         ACT 1: MONUMENTAL 3D PRISM HERO -> WORKS MORPH (Exact f_002 -> f_006)
-    ===================================================================== -->
-    <section class="act-hero" id="act-hero" aria-label="Raj's Events Hero">
+    <!-- ======================================================================
+         PAGE 1 — VARIATION 2 BRUTALIST MONOCHROME DIAGONAL BEAM HERO
+    ======================================================================= -->
+    <section class="page-section page-hero" id="page-hero" aria-label="RAJ'S EVENTS Hero">
       <div class="hero-sticky" id="heroSticky">
+        <!-- Visually hidden SEO heading (WebGL renders the FBO-refracted RAJ'S wordmark) -->
+        <h1 class="sr-only">RAJ'S EVENTS — Luxury Event Architecture, Wedding Planners, Corporate Events &amp; Live Production in Bengaluru</h1>
 
-        <!-- Stage 1A: Giant Monumental RAJ'S Typography sandwiched with 3D Crystal Prism -->
-        <div class="hero-word-layer hero-word-brand" id="heroBrandLayer">
-          <div class="hero-brand-giant">
-            <span>R</span><span class="prism-gap">A</span><span>J'S</span>
-          </div>
-          <div class="hero-sub-strip">
-            <span class="hero-sub-kicker">EVENTS &amp; ENTERTAINMENT · BENGALURU</span>
-            <div class="hero-news-feed">
-              <div class="news-line"><span>2026.12</span> <strong>13K+ Followers &amp; 446+ Live Productions on @rajsevents</strong></div>
-              <div class="news-line"><span>DIRECT</span> <strong>Call or WhatsApp +91 74116 37807 for Best Event Deals</strong></div>
-              <div class="news-line"><span>CREW</span> <strong>Weddings · Corporate · Grand Welcome · Chapra · Lighting &amp; DJ</strong></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stage 1B: Morphs smoothly into giant WORKS prism banner (exact f_006!) -->
-        <div class="hero-word-layer hero-word-works" id="heroWorksLayer" aria-hidden="true">
-          <div class="hero-works-giant">WORKS</div>
-          <p class="hero-works-sub">SCROLL TO EXPLORE 6 SIGNATURE PRODUCTIONS</p>
-        </div>
-
+        <!-- Lower-Right Borderless Swiss Editorial Micro-Feed (Exact Variation 2!) -->
+        <aside class="hero-updates-feed" id="heroUpdatesFeed" aria-label="Recent bookings and specializations">
+          <div class="updates-head">UPDATES &middot; +91 74116 37807</div>
+          <ul class="updates-list" id="heroUpdatesList"></ul>
+        </aside>
       </div>
     </section>
 
-    <!-- ====================================================================
-         ACT 2: 3D PERSPECTIVE COVERFLOW WORKS GALLERY (Exact f_007 -> f_018)
-    ===================================================================== -->
-    <section class="act-works" id="act-works" aria-label="Featured Event Portfolio Works">
+    <!-- ======================================================================
+         PAGE 2 — WORKS: 3D PERSPECTIVE CYLINDRICAL COVERFLOW SHOWCASE
+    ======================================================================= -->
+    <section class="page-section page-works" id="page-works" aria-label="Featured Event Productions">
       <div class="works-sticky" id="worksSticky">
-
-        <!-- Dynamic Ambient Stage Color Glow Behind Active Event -->
-        <div class="works-ambient-aura" id="worksAmbientAura" aria-hidden="true"></div>
-
-        <!-- 3D Perspective Stage holding Center Card + Angled Left/Right Flanks -->
-        <div class="coverflow-viewport">
-          <div class="coverflow-stage" id="coverflowStage"></div>
+        <div class="works-stage-3d" id="worksStage3D" aria-live="polite">
+          <!-- 5 3D Orbital Coverflow Cards injected dynamically -->
         </div>
 
-        <!-- Bottom Technical Metadata Plate (Exact f_010 / f_014 layout!) -->
-        <div class="works-hud-footer">
-          <div class="works-meta-left" id="worksMetaLeft">
-            <div class="works-date-row">
-              <span class="works-date" id="workDate">2026 · SIGNATURE PRODUCTION</span>
-              <span class="works-badge" id="workBadge">WEDDING PLANNERS</span>
+        <!-- Bottom-Left Slot-Reel Metadata + Lower-Right More Works Link -->
+        <div class="works-footer-hud">
+          <div class="works-meta-block" id="worksMetaBlock">
+            <div class="works-meta-top">
+              <span class="works-date" id="wmDate">2026.12</span>
+              <span class="works-silver-tag" id="wmTag">WEDDING PLANNERS &middot; MANDAPA</span>
             </div>
-            <h2 class="works-title" id="workTitle">Royal South Indian Weddings &amp; Mandapa</h2>
-            <p class="works-subtitle" id="workSubtitle">Full-scale wedding architecture, velvet-and-gold reception stages &amp; chandelier halls</p>
-            <div class="works-tags" id="workTags"></div>
+            <h2 class="works-title" id="wmTitle">ROYAL SOUTH INDIAN WEDDINGS</h2>
+            <p class="works-subtitle" id="wmSubtitle">Turnkey luxury mandapas, Chapra arches &amp; reception architecture in Bengaluru.</p>
           </div>
 
-          <div class="works-meta-right">
-            <div class="works-counter-row">
-              <span class="works-counter" id="workCounter">01 / 06</span>
-              <div class="works-arrows">
-                <button type="button" class="cf-arrow-btn" id="workPrevBtn" aria-label="Previous work">&larr;</button>
-                <button type="button" class="cf-arrow-btn" id="workNextBtn" aria-label="Next work">&rarr;</button>
-              </div>
+          <div class="works-right-controls">
+            <div class="works-nav-arrows">
+              <button type="button" class="works-arrow-btn" id="worksPrevBtn" aria-label="Previous production">&larr;</button>
+              <span class="works-counter" id="worksCounter">01 / 05</span>
+              <button type="button" class="works-arrow-btn" id="worksNextBtn" aria-label="Next production">&rarr;</button>
             </div>
-            <div class="works-dots" id="workDots"></div>
-            <button type="button" class="works-inspect-link" id="inspectWorkBtn">Inspect Production &amp; Book &nearr;</button>
+            <button type="button" class="works-more-link" id="openArchiveModalBtn">More Works &nearr;</button>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- ====================================================================
-         ACT 3: EMERALD PRISM MORPH -> PURE WHITE BLACK-BOX MANIFESTO
-                -> IRIDESCENT RAINBOW PRISM WIPE (Exact f_019 -> f_026!)
-    ===================================================================== -->
-    <section class="act-emerald-bridge" id="act-emerald" aria-label="Vision Transition">
-      <div class="emerald-bridge-inner">
-        <span class="bridge-mono">02 // CREATIVE ENGINEERING · BENGALURU</span>
-        <h2 class="bridge-label">FROM CONCEPT TO SPECTACLE</h2>
+    <!-- ======================================================================
+         PAGE 3 — EMERALD MATRIX CRYSTAL PRISM INTERLUDE
+    ======================================================================= -->
+    <section class="page-section page-emerald" id="page-emerald" aria-label="Emerald Crystal Prism Interlude">
+      <div class="emerald-sticky" id="emeraldSticky">
+        <div class="emerald-bottom-bar" aria-hidden="true">
+          <span class="emerald-index">01 / 04</span>
+          <span class="emerald-line"><i id="emeraldProgressFill"></i></span>
+          <span class="emerald-ticks">:: : :</span>
+        </div>
       </div>
     </section>
 
-    <section class="act-manifesto" id="act-manifesto" aria-label="About Raj's Events">
-      <!-- Recessed Subtle White-on-White 3D Prism Mark (Exact f_023 & f_025!) -->
-      <div class="white-prism-bg" aria-hidden="true">
-        <svg viewBox="0 0 520 460" class="white-prism-svg" fill="none">
-          <defs>
-            <linearGradient id="rainbowEdge" x1="0%" y1="100%" x2="80%" y2="0%">
-              <stop offset="0%" stop-color="#FF3B81"/>
-              <stop offset="28%" stop-color="#FFB800"/>
-              <stop offset="56%" stop-color="#18E070"/>
-              <stop offset="82%" stop-color="#00C2FF"/>
-              <stop offset="100%" stop-color="#7B61FF"/>
-            </linearGradient>
-          </defs>
-          <path d="M260 28 L476 416 H44 L260 28 Z" stroke="rgba(12,14,18,0.06)" stroke-width="22" stroke-linejoin="round"/>
-          <path class="white-prism-rainbow-edge" id="whitePrismEdge" d="M44 416 L260 28" stroke="url(#rainbowEdge)" stroke-width="5" stroke-linecap="round"/>
+    <!-- ======================================================================
+         PAGE 4 — PURE WHITE BLACK-BOX MANIFESTO ("ABOUT")
+    ======================================================================= -->
+    <section class="page-section page-about" id="page-about" aria-label="About Raj's Events Manifesto">
+      <div class="about-sticky" id="aboutSticky">
+        <!-- Whisper-faint embossed pure-white hollow triangle prism drifting behind center -->
+        <svg class="about-embossed-prism" id="aboutEmbossedPrism" viewBox="0 0 420 370" fill="none" aria-hidden="true">
+          <path d="M210 18 L398 344 H22 Z" stroke="#E2E4E9" stroke-width="1.6" />
+          <path d="M210 108 L322 300 H98 Z" stroke="#E6E8ED" stroke-width="1.4" />
+        </svg>
+
+        <div class="about-manifesto-shell" id="manifestoShell">
+          <div class="manifesto-row">
+            <span class="m-black-strip" id="mLine1" data-text="UNFORGETTABLE"></span>
+          </div>
+          <div class="manifesto-row">
+            <span class="m-black-strip" id="mLine2" data-text="IMMERSIVE GRAND-SCALE EVENTS &amp;"></span>
+          </div>
+          <div class="manifesto-row">
+            <span class="m-black-strip" id="mLine3" data-text="CELEBRATIONS"></span>
+          </div>
+
+          <p class="about-sub-caption" id="aboutSubCaption">
+            Engineering luxury weddings, corporate summits, grand welcome entries &amp; live entertainment across Bengaluru &middot; 446+ productions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 5 — SERVICES: GIANT MARQUEE & 3D SPLIT-STAGE DIVISIONS
+    ======================================================================= -->
+    <section class="page-section page-services" id="page-services" aria-label="Event Specializations and Services">
+      <div class="services-sticky" id="servicesSticky">
+        <!-- Ghost architectural background letter drifting across curved grid -->
+        <div class="services-ghost-char" id="servicesGhostChar" aria-hidden="true">S</div>
+
+        <div class="services-split-stage">
+          <!-- Left-to-Center: 3D Tilted Widescreen Production Stage Frame -->
+          <div class="services-media-col">
+            <div class="services-plane-3d" id="servicesPlane3D">
+              <img id="servicesStageImg" src="./assets/work-stage-dmx.webp" alt="Full-Scale Event Stage Production by Raj's Events" />
+              <div class="services-plane-glare" aria-hidden="true"></div>
+            </div>
+            <div class="services-division-dots" id="servicesDivDots" role="tablist" aria-label="Service production divisions"></div>
+          </div>
+
+          <!-- Right Column: Pure Frameless Editorial Typography + All 9 Interactive Specializations -->
+          <div class="services-copy-col" id="servicesCopyCol">
+            <div class="services-badge-row">
+              <svg width="13" height="12" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                <path d="M12 2.2 L22 19.8 H2 Z" stroke="currentColor" stroke-width="2.2" />
+              </svg>
+              <span id="servicesBadgeText">09 SPECIALIZATIONS</span>
+            </div>
+
+            <h2 class="services-heading" id="servicesHeading">Full-Scale Event Architecture</h2>
+
+            <!-- All 9 Client Specializations (Clickable inline triggers — ZERO boxy card slop!) -->
+            <div class="services-inline-matrix" id="servicesInlineMatrix" aria-label="All 9 specializations — select any to book"></div>
+
+            <div class="services-helpline-row">
+              <span>Direct Helpline <a href="tel:+917411637807">+91 74116 37807</a></span>
+              <span class="sep-dot">&middot;</span>
+              <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer">@rajsevents</a>
+              <span class="sep-dot">&middot;</span>
+              <button type="button" class="services-archive-trigger" id="servicesArchiveBtn">Field Photos &nearr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 6 — FLAGSHIP FULL-BLEED SHOWCASE: "grand entry"
+    ======================================================================= -->
+    <section class="page-section page-grand-entry" id="page-grand-entry" aria-label="Signature Grand Welcome Entry Experience">
+      <div class="entry-sticky" id="entrySticky">
+        <div class="entry-portal-frame" id="entryPortalFrame">
+          <img src="./assets/work-grand-entry-twilight.webp" alt="Twilight Grand Welcome Entry with Cold Pyro Sparklers, Dry Ice Mist and Royal Dancers" class="entry-backdrop-img" id="entryBackdropImg" />
+          <div class="entry-atmosphere-scrim" aria-hidden="true"></div>
+          <canvas id="pyroParticlesCanvas" aria-hidden="true"></canvas>
+
+          <div class="entry-content-overlay" id="entryContentOverlay">
+            <div class="entry-title-row">
+              <h2 class="entry-lowercase-title">grand entry</h2>
+              <span class="entry-plus-mark" aria-hidden="true">+</span>
+              <button type="button" class="entry-circle-arrow" id="bookGrandEntryBtn" aria-label="Book Grand Welcome Entry">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+                </svg>
+              </button>
+            </div>
+            <p class="entry-story-blurb">
+              Signature cold-pyro sparkler walkways, low-lying dry-ice clouds,<br />
+              royal welcome dancers &amp; woven Grand Chapra arches.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 7 — OBSIDIAN ARCHITECTURAL CURTAIN FINALE & CONTACT FOOTER
+    ======================================================================= -->
+    <footer class="page-section page-finale" id="page-finale" aria-label="Book Raj's Events Direct">
+      <!-- Vertical Asymmetric 1px Architectural Curtain Lines (scaleY 0 -> 1 staggered!) -->
+      <div class="finale-curtain-lines" id="finaleCurtainLines" aria-hidden="true">
+        <i style="left: 12.5%"></i>
+        <i style="left: 20%"></i>
+        <i style="left: 28%"></i>
+        <i style="left: 46%"></i>
+        <i style="left: 60%"></i>
+        <i style="left: 71.5%"></i>
+        <i style="left: 80%"></i>
+        <i style="left: 91%"></i>
+      </div>
+
+      <!-- Subtle Top Corner Architectural Indices -->
+      <div class="finale-top-meta" aria-hidden="true">
+        <div class="finale-top-left">
+          <span>RAJ'S EVENTS</span>
+          <span>BENGALURU &middot; DIRECT BOOKING SYSTEM</span>
+        </div>
+        <div class="finale-top-right">02 // CLOSE</div>
+      </div>
+
+      <!-- Center-Right Circular Orbital CAD Crosshair Reticle + Subtle Deep Indigo Glow -->
+      <div class="finale-cad-backdrop" id="finaleCadBackdrop" aria-hidden="true">
+        <div class="finale-indigo-glow"></div>
+        <svg viewBox="0 0 640 640" fill="none" class="finale-cad-svg">
+          <rect x="80" y="80" width="480" height="480" stroke="rgba(165,180,252,0.16)" stroke-width="1" />
+          <circle cx="320" cy="320" r="240" stroke="rgba(165,180,252,0.18)" stroke-width="1" />
+          <circle cx="320" cy="320" r="158" stroke="rgba(165,180,252,0.14)" stroke-width="1" />
+          <line x1="60" y1="60" x2="580" y2="580" stroke="rgba(165,180,252,0.11)" stroke-width="1" />
+          <line x1="580" y1="60" x2="60" y2="580" stroke="rgba(165,180,252,0.11)" stroke-width="1" />
+          <line x1="320" y1="45" x2="320" y2="595" stroke="rgba(165,180,252,0.22)" stroke-width="1" />
+          <line x1="45" y1="320" x2="595" y2="320" stroke="rgba(165,180,252,0.22)" stroke-width="1" />
+          <!-- Crosshair Millimeter Ticks -->
+          <line x1="320" y1="90" x2="320" y2="550" stroke="rgba(165,180,252,0.32)" stroke-width="12" stroke-dasharray="1 13" />
+          <line x1="90" y1="320" x2="550" y2="320" stroke="rgba(165,180,252,0.32)" stroke-width="12" stroke-dasharray="1 13" />
         </svg>
       </div>
 
-      <div class="manifesto-shell">
-        <span class="manifesto-eyebrow">ABOUT · RAJ'S EVENTS &amp; ENTERTAINMENT</span>
-
-        <!-- Exact f_023 Black-Box Highlight Kinetic Manifesto Lines -->
-        <div class="manifesto-blocks" id="manifestoBlocks">
-          <div class="m-line-wrap"><span class="m-black-box">Unprecedented celebrations,</span></div>
-          <div class="m-line-wrap"><span class="m-black-box">crafted with grand decor, lighting &amp; live spectacle.</span></div>
-          <div class="m-line-wrap"><span class="m-black-box">Built to own every room.</span></div>
+      <!-- Lower-Left Iconic Solid Pure-White Hollow Triangle Emblem (Rises & Glides Left!) -->
+      <div class="finale-grid-shell">
+        <div class="finale-emblem-col">
+          <svg class="finale-solid-triangle" id="finaleTriangle" viewBox="0 0 280 248" fill="none" aria-label="RAJ'S EVENTS Prism Emblem">
+            <path d="M140 16 L264 232 H16 Z" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="miter" />
+          </svg>
         </div>
 
-        <p class="manifesto-en-sub">
-          Led by organiser <strong>@rajsjack</strong> with over <strong>13,000+ followers</strong> and <strong>446+ live productions</strong> across Bengaluru &amp; Karnataka — Raj's Events unites architectural wedding mandapas, traditional chapra craftsmanship, corporate staging, concert sound &amp; DJ rigs, dance choreography, and 4K cinema crews under one roof.
-        </p>
+        <!-- Right-Side Frameless Direct Booking Block -->
+        <div class="finale-contact-col" id="finaleContactCol">
+          <span class="finale-kicker">BOOK YOUR EVENT &middot; BEST DEAL DIRECT</span>
+          <a href="tel:+917411637807" class="finale-phone-giant">+91 74116 37807</a>
 
-        <div class="manifesto-metrics">
-          <div class="mm-item">
-            <strong>446+</strong>
-            <span>Live Events Delivered</span>
+          <div class="finale-links-row">
+            <button type="button" class="finale-action-link" id="finaleWhatsAppBtn">WhatsApp Direct &nearr;</button>
+            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="finale-action-link">Instagram @rajsevents &nearr;</a>
           </div>
-          <div class="mm-item">
-            <strong>13K+</strong>
-            <span>@rajsevents Community</span>
-          </div>
-          <div class="mm-item">
-            <strong>09</strong>
-            <span>In-House Event Divisions</span>
-          </div>
-          <div class="mm-item">
-            <strong>24/7</strong>
-            <span>Direct Helpline · 7411637807</span>
-          </div>
+
+          <p class="finale-services-strip">
+            Bengaluru &middot; Corporate &middot; Weddings &middot; Birthdays &middot; Grand Entry &middot; Chapra &middot; Photo &amp; Video &middot; Parties &middot; Lighting DJ &middot; Dance
+          </p>
         </div>
       </div>
-    </section>
-
-    <!-- ====================================================================
-         ACT 4: "SERVICES" 3D PERSPECTIVE SHOWREELS (Exact f_027 -> f_031)
-                + ALL 9 SPECIALIZATIONS + REAL @RAJSEVENTS FIELD GALLERY
-    ===================================================================== -->
-    <section class="act-services" id="act-services" aria-label="Event Specializations">
-      <!-- Giant Kinetic Services Header (Exact f_027!) -->
-      <div class="services-giant-marquee" aria-hidden="true">
-        <div class="sgm-track">
-          <span>SERVICES</span><span class="sgm-outline">CORPORATE · WEDDINGS · GRAND ENTRY</span>
-          <span>SERVICES</span><span class="sgm-outline">CHAPRA · DJ SOUND · DANCE EVENTS</span>
-        </div>
-      </div>
-
-      <div class="services-shell">
-        <div class="services-intro-bar">
-          <div>
-            <span class="mono-kicker">03 // SPECIALISED PRODUCTION DIVISIONS</span>
-            <h2 class="services-heading">Engineered for scale, ritual &amp; pure adrenaline.</h2>
-          </div>
-          <button type="button" class="btn-prism-outline" id="servicesQuoteBtn">Get Best Deal Quote &rarr;</button>
-        </div>
-
-        <!-- 4 Deep-Dive 3D Perspective Showreel Cards (Exact f_028 & f_031 layout!) -->
-        <div class="showreel-stack" id="showreelStack"></div>
-
-        <!-- Complete 9 Specializations Interactive Matrix (Every single client service!) -->
-        <div class="all-nine-wrap">
-          <div class="all-nine-header">
-            <span class="mono-kicker">COMPLETE SERVICE INDEX · ALL 9 SPECIALIZATIONS</span>
-            <h3>Tap any specialization for an instant custom deal on WhatsApp</h3>
-          </div>
-          <div class="nine-grid" id="nineGrid"></div>
-        </div>
-
-        <!-- Authentic Field Portfolio from @rajsevents & WhatsApp Business -->
-        <div class="field-reels-wrap">
-          <div class="field-reels-header">
-            <div>
-              <span class="mono-kicker">DIRECT FROM @RAJSEVENTS &amp; WHATSAPP BUSINESS</span>
-              <h3>Real On-Ground Productions Across Bengaluru</h3>
-            </div>
-            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="btn-prism-outline">View All 446+ Posts on Instagram &nearr;</a>
-          </div>
-          <div class="field-reels-grid" id="fieldReelsGrid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         ACT 5: FLOATING 3D PORTAL -> FULL-BLEED CINEMATIC SIGNATURE BANNER
-                (Exact f_032 -> f_036 stellla Expansion Climax!)
-    ===================================================================== -->
-    <section class="act-signature" id="act-signature" aria-label="Grand Welcome Entry Signature Experience">
-      <div class="signature-sticky" id="signatureSticky">
-        <div class="signature-portal-frame" id="signaturePortal">
-          <img src="./assets/work-grand-entry-dream.webp" alt="Royal Indian Grand Welcome Entry with cold pyro sparklers and dry ice fog" class="signature-bg-img" />
-          <div class="signature-scrim" aria-hidden="true"></div>
-
-          <!-- Corner architectural hairlines matching f_036 -->
-          <span class="portal-corner pc-tl" aria-hidden="true">+</span>
-          <span class="portal-corner pc-tr" aria-hidden="true">+</span>
-          <span class="portal-corner pc-bl" aria-hidden="true">+</span>
-          <span class="portal-corner pc-br" aria-hidden="true">+</span>
-
-          <div class="signature-content">
-            <div class="signature-title-row">
-              <h2 class="signature-wordmark">grand entry</h2>
-              <span class="signature-sparkle" aria-hidden="true">✦</span>
-              <a href="https://wa.me/917411637807?text=Hi%20Raj%27s%20Events%2C%20I%20would%20like%20to%20book%20a%20Grand%20Welcome%20Entry%20and%20Event%20Package!" target="_blank" rel="noopener noreferrer" class="signature-ext" aria-label="Book Grand Welcome Entry on WhatsApp">(&nearr;)</a>
-            </div>
-
-            <div class="signature-cols">
-              <p>
-                From synchronized cold-pyro sparkler walkways and swirling dry-ice carpets to royal wedding mandapas, floral chapras, live DJ sound arrays, and viral dance spectacles — Raj's Events orchestrates Bengaluru's most talked-about celebrations.
-              </p>
-              <div class="signature-actions">
-                <a href="https://wa.me/917411637807?text=Hello%20Raj%27s%20Events!%20Please%20share%20your%20best%20deal%20for%20our%20upcoming%20event." target="_blank" rel="noopener noreferrer" class="btn-white-solid">WhatsApp +91 74116 37807 &rarr;</a>
-                <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="btn-glass-white">Follow @rajsevents &nearr;</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    </footer>
   </main>
 
   <!-- ========================================================================
-       ACT 6: PITCH-BLACK VERTICAL CURTAIN LINES & LUMINOUS PRISM FINALE
-              (Exact f_037 -> f_038 ALCHE Ending!)
-  ========================================================================= -->
-  <footer class="act-finale" id="act-finale">
-    <div class="finale-vertical-lines" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
-    <div class="finale-blue-horizon" aria-hidden="true"></div>
-
-    <div class="finale-shell">
-      <div class="finale-top-grid">
-        <div class="finale-emblem-col">
-          <svg class="finale-big-triangle" viewBox="0 0 120 108" fill="none" aria-hidden="true">
-            <path d="M60 12 L108 96 H12 L60 12 Z" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="miter"/>
-          </svg>
-          <div class="finale-brand-lockup">
-            <h3>RAJ'S EVENTS &amp; ENTERTAINMENT</h3>
-            <p>Organiser <strong>@rajsjack</strong> · Bengaluru, Karnataka</p>
-          </div>
-        </div>
-
-        <div class="finale-contact-col">
-          <span class="mono-kicker">READY FOR THE BEST DEAL?</span>
-          <a href="tel:+917411637807" class="finale-big-phone">+91 74116 37807</a>
-          <div class="finale-cta-row">
-            <button type="button" class="btn-white-solid" id="footerQuoteBtn">Request Custom Event Quote &rarr;</button>
-            <a href="https://wa.me/917411637807" target="_blank" rel="noopener noreferrer" class="btn-prism-outline">Chat on WhatsApp &nearr;</a>
-            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="btn-prism-outline">Instagram @rajsevents &nearr;</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="finale-bottom-bar">
-        <span>© 2026 Raj's Events &amp; Entertainment · Corporate · Weddings · Grand Welcome · Chapra · DJ &amp; Dance</span>
-        <span>13K+ Followers · 446+ Live Productions · Direct Booking: 7411637807</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ========================================================================
-       PROJECT CASE STUDY LIGHTBOX MODAL
+       WORKS CASE STUDY & REAL @RAJSEVENTS ARCHIVE LIGHTBOX MODAL
   ========================================================================= -->
   <div class="modal-backdrop" id="projectModal" hidden>
     <div class="modal-panel modal-project" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-      <button type="button" class="modal-close-btn" id="closeProjectModal" aria-label="Close project details">&times;</button>
-      <div class="pm-media">
-        <img id="pmImg" src="./assets/work-wedding-mandap.webp" alt="Event preview" />
-      </div>
-      <div class="pm-body">
-        <span class="mono-kicker" id="pmDate">2026 · SIGNATURE PRODUCTION</span>
-        <h3 id="pmTitle">Royal South Indian Weddings &amp; Mandapa</h3>
-        <p id="pmOverview"></p>
-        <ul class="pm-highlights" id="pmHighlights"></ul>
-        <div class="pm-actions">
-          <button type="button" class="btn-white-solid" id="pmBookBtn">Book Similar Production &rarr;</button>
-          <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="btn-prism-outline">See Reels on @rajsevents &nearr;</a>
+      <button type="button" class="modal-close-btn" id="closeProjectModal" aria-label="Close details">&times;</button>
+      <div class="pm-split">
+        <div class="pm-media">
+          <img id="pmImg" src="./assets/work-wedding-mandap.webp" alt="Event preview" />
         </div>
+        <div class="pm-copy">
+          <span class="pm-kicker" id="pmKicker">2026.12 &middot; WEDDING PLANNERS</span>
+          <h3 id="pmTitle">ROYAL SOUTH INDIAN WEDDINGS</h3>
+          <p id="pmOverview"></p>
+          <ul class="pm-highlights" id="pmHighlights"></ul>
+          <div class="pm-actions">
+            <button type="button" class="btn-solid-white" id="pmBookBtn">Book Similar Production &rarr;</button>
+            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="btn-hairline">Watch Reels on @rajsevents &nearr;</a>
+          </div>
+        </div>
+      </div>
+      <!-- Real On-Ground @rajsevents & WhatsApp Field Archive Strip -->
+      <div class="pm-archive-strip">
+        <div class="pm-archive-head">
+          <span>ON-GROUND EXECUTIONS &middot; @RAJSEVENTS &amp; WHATSAPP ARCHIVE</span>
+          <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer">446+ Posts &nearr;</a>
+        </div>
+        <div class="pm-archive-grid" id="pmArchiveGrid"></div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       INTERACTIVE EVENT BOOKING & WHATSAPP BEST-DEAL MODAL
+       DIRECT WHATSAPP BEST-DEAL BOOKING MODAL (+91 74116 37807)
   ========================================================================= -->
   <div class="modal-backdrop" id="quoteModal" hidden>
     <div class="modal-panel modal-quote" role="dialog" aria-modal="true" aria-labelledby="qmTitle">
       <button type="button" class="modal-close-btn" id="closeQuoteModal" aria-label="Close booking form">&times;</button>
-      <span class="mono-kicker">RAJ'S EVENTS · DIRECT HELPLINE +91 74116 37807</span>
-      <h3 id="qmTitle">Book Your Event · Get the Best Deal</h3>
-      <p class="qm-sub">Select your celebration type and date — sends your inquiry straight to Raj's Events on WhatsApp (+91 74116 37807).</p>
+      <span class="pm-kicker">RAJ'S EVENTS &middot; DIRECT HELPLINE +91 74116 37807</span>
+      <h3 id="qmTitle">Book Your Event &middot; Best Deal Direct</h3>
+      <p class="qm-sub">Choose your specialization and date &mdash; sends your structured brief straight to Raj's Events on WhatsApp (+91 74116 37807).</p>
 
       <form id="quoteForm" class="quote-form">
-        <div class="qf-row">
+        <div class="qf-grid">
           <label>
             <span>Your Name</span>
             <input type="text" name="name" required placeholder="e.g. Karthik Reddy" />
           </label>
           <label>
-            <span>Your Phone / WhatsApp</span>
+            <span>Phone / WhatsApp</span>
             <input type="tel" name="phone" required placeholder="+91 98XXX XXXXX" />
           </label>
         </div>
-
-        <div class="qf-row">
+        <div class="qf-grid">
           <label>
             <span>Event Specialization</span>
             <select name="service" id="quoteServiceSelect">
-              <option value="Wedding Planners">Wedding Planners</option>
-              <option value="Corporate Events">Corporate Events</option>
-              <option value="Birthday Party Decorators">Birthday Party Decorators</option>
-              <option value="Grand Welcome Entry">Grand Welcome Entry</option>
-              <option value="Chapra Decorators">Chapra Decorators</option>
-              <option value="Photography & Videography">Photography &amp; Videography</option>
-              <option value="Party Organisers">Party Organisers</option>
-              <option value="Lighting & Sound DJ">Lighting &amp; Sound DJ</option>
-              <option value="Dance Events">Dance Events</option>
+              <option value="Wedding Planners">01 · Wedding Planners</option>
+              <option value="Corporate Events">02 · Corporate Events</option>
+              <option value="Birthday Party Decorators">03 · Birthday Party Decorators</option>
+              <option value="Grand Welcome Entry">04 · Grand Welcome Entry</option>
+              <option value="Chapra Decorators">05 · Chapra Decorators</option>
+              <option value="Photography & Videography">06 · Photography &amp; Videography</option>
+              <option value="Party Organisers">07 · Party Organisers</option>
+              <option value="Lighting & Sound DJ">08 · Lighting &amp; Sound DJ</option>
+              <option value="Dance Events">09 · Dance Events</option>
             </select>
           </label>
           <label>
@@ -465,27 +454,26 @@
             <input type="date" name="date" />
           </label>
         </div>
-
         <label>
           <span>Venue / Guest Count / Vision</span>
-          <input type="text" name="notes" placeholder="e.g. 500 guests in Bengaluru · Grand Chapra + Cold Pyro Welcome + Marriage DJ" />
+          <input type="text" name="notes" placeholder="e.g. 600 guests in Bengaluru · Royal Mandapa + Cold Pyro Welcome + DMX DJ" />
         </label>
-
-        <div class="qf-submit-row">
-          <button type="submit" class="btn-white-solid">Send to WhatsApp (7411637807) &rarr;</button>
-          <a href="tel:+917411637807" class="btn-prism-outline">Call Direct</a>
+        <div class="qf-actions">
+          <button type="submit" class="btn-solid-white">Send to WhatsApp (+91 74116 37807) &rarr;</button>
+          <a href="tel:+917411637807" class="btn-hairline">Call Direct</a>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Live Toast -->
-  <div class="toast-hud" id="toastHud" role="status" aria-live="polite"></div>
+  <!-- Minimal Architectural Toast -->
+  <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
 
-  <!-- Three.js + GSAP + ScrollTrigger -->
+  <!-- Core 3D & Kinetic Motion Stack: Three.js + Lenis + GSAP + ScrollTrigger -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
