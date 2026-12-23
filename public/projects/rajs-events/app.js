@@ -378,13 +378,26 @@ function initHUDControls() {
     showToast("3D Camera orientation centered");
   });
 
-  // Update left-edge scroll ruler continuously
+  // Update left-edge scroll ruler AND ironclad header light/dark HUD contrast continuously!
   const pointer = document.getElementById("rulerPointer");
   const label = document.getElementById("rulerLabel");
+  const hudHeader = document.getElementById("hudHeader");
+  const hudCompass = document.getElementById("hudCompass");
+  const hudRuler = document.getElementById("hudRuler");
+  const manifestoSec = document.getElementById("act-manifesto");
+
   const updateRuler = () => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     if (pointer) pointer.style.top = `${(ratio * 100).toFixed(2)}%`;
+
+    if (manifestoSec) {
+      const r = manifestoSec.getBoundingClientRect();
+      const onWhite = r.top <= 68 && r.bottom > 68;
+      hudHeader?.classList.toggle("is-light-hud", onWhite);
+      hudCompass?.classList.toggle("is-light-hud", onWhite);
+      hudRuler?.classList.toggle("is-light-hud", onWhite);
+    }
 
     if (label) {
       if (ratio < 0.14) label.textContent = "TOP";
@@ -773,8 +786,8 @@ function initScrollChoreography() {
     trigger: "#act-emerald",
     start: "top 70%",
     end: "bottom 30%",
-    onEnter: () => { state.scrollPhase = 3; setLightHUD(false); },
-    onEnterBack: () => { state.scrollPhase = 3; setLightHUD(false); }
+    onEnter: () => { state.scrollPhase = 3; },
+    onEnterBack: () => { state.scrollPhase = 3; }
   });
 
   // ACT 3B: Pure Gallery White Black-Box Manifesto + Rainbow Chromatic Wipe (f_021 -> f_026!)
@@ -782,10 +795,10 @@ function initScrollChoreography() {
     trigger: "#act-manifesto",
     start: "top 45%",
     end: "bottom 25%",
-    onEnter: () => { state.scrollPhase = 4; setLightHUD(true); },
-    onLeave: () => { state.scrollPhase = 5; setLightHUD(false); },
-    onEnterBack: () => { state.scrollPhase = 4; setLightHUD(true); },
-    onLeaveBack: () => { state.scrollPhase = 3; setLightHUD(false); }
+    onEnter: () => { state.scrollPhase = 4; },
+    onLeave: () => { state.scrollPhase = 5; },
+    onEnterBack: () => { state.scrollPhase = 4; },
+    onLeaveBack: () => { state.scrollPhase = 3; }
   });
 
   // Mobile non-pinned works phase detection so 3D prism recedes cleanly behind mobile Coverflow
@@ -838,8 +851,8 @@ function initScrollChoreography() {
     trigger: "#act-services",
     start: "top 55%",
     end: "bottom 40%",
-    onEnter: () => { state.scrollPhase = 5; setLightHUD(false); },
-    onEnterBack: () => { state.scrollPhase = 5; setLightHUD(false); }
+    onEnter: () => { state.scrollPhase = 5; },
+    onEnterBack: () => { state.scrollPhase = 5; }
   });
 }
 
