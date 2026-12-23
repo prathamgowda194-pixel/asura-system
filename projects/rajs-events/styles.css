@@ -32,13 +32,13 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   background: var(--bg-obsidian);
   color: var(--ink-white);
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 
@@ -92,8 +92,10 @@ button {
   inset: 0;
   z-index: 45;
   pointer-events: none;
-  transform: translate3d(0, 106%, 0);
-  will-change: transform;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 110%, 0);
+  will-change: transform, opacity;
   display: flex;
   flex-direction: column;
 }
@@ -170,6 +172,7 @@ button {
   pointer-events: none;
   background: radial-gradient(circle at 50% 50%, #FFF7ED 0%, #E9D5FF 55%, rgba(255, 255, 255, 0) 100%);
   opacity: 0;
+  visibility: hidden;
 }
 
 /* ==========================================================================
@@ -1002,15 +1005,22 @@ button {
   transform-origin: left center;
   box-shadow: 0 42px 96px rgba(0, 0, 0, 0.72);
   will-change: transform;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.services-plane-3d img {
+.svc-stage-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: opacity 0.28s ease, transform 0.6s ease;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.svc-stage-img.is-active {
+  opacity: 1;
 }
 
 .services-plane-glare {
@@ -1290,7 +1300,21 @@ button {
   width: 1px;
   background: rgba(255, 255, 255, 0.13);
   transform-origin: top center;
+  transform: scaleY(0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.page-finale.is-revealed .finale-curtain-lines i {
+  transform: scaleY(1);
+}
+
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(2) { transition-delay: 0.05s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(3) { transition-delay: 0.10s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(4) { transition-delay: 0.15s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(5) { transition-delay: 0.20s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(6) { transition-delay: 0.25s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(7) { transition-delay: 0.30s; }
+.page-finale.is-revealed .finale-curtain-lines i:nth-child(8) { transition-delay: 0.35s; }
 
 .finale-top-meta {
   position: absolute;
@@ -1358,8 +1382,40 @@ button {
   width: clamp(160px, 22vw, 290px);
   height: auto;
   display: block;
+  transform: translate3d(38%, 42px, 0);
+  opacity: 0.15;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
   will-change: transform, opacity;
 }
+
+.page-finale.is-revealed .finale-solid-triangle {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.finale-cad-backdrop {
+  opacity: 0.25;
+  transition: opacity 0.95s ease;
+}
+
+.page-finale.is-revealed .finale-cad-backdrop {
+  opacity: 1;
+}
+
+.finale-contact-col > * {
+  transform: translate3d(0, 18px, 0);
+  opacity: 0.2;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+.page-finale.is-revealed .finale-contact-col > * {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.page-finale.is-revealed .finale-contact-col > *:nth-child(2) { transition-delay: 0.08s; }
+.page-finale.is-revealed .finale-contact-col > *:nth-child(3) { transition-delay: 0.16s; }
+.page-finale.is-revealed .finale-contact-col > *:nth-child(4) { transition-delay: 0.24s; }
 
 .finale-contact-col {
   display: flex;
@@ -1712,7 +1768,7 @@ button {
 }
 
 /* ==========================================================================
-   RESPONSIVE MOBILE & TABLET POLISH (ZERO OVERFLOW, ZERO TEXT CLIPPING)
+   RESPONSIVE MOBILE & TABLET — NATIVE 60FPS STICKY SCROLL ANIMATIONS (ZERO LAG!)
    ========================================================================== */
 @media (max-width: 960px) {
   .hud-nav,
@@ -1722,8 +1778,20 @@ button {
   }
 
   .hud-header {
-    height: 64px;
-    padding: 0 18px;
+    height: 62px;
+    padding: 0 16px;
+  }
+
+  /* Avoid expensive backdrop-filter compositing lag on mobile GPUs */
+  .hud-book-pill,
+  .audio-enable-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(5, 6, 9, 0.78);
+  }
+
+  .hud-header.is-light-hud .hud-book-pill {
+    background: rgba(243, 243, 243, 0.92);
   }
 
   .hud-audio {
@@ -1732,25 +1800,48 @@ button {
     gap: 10px;
   }
 
+  /* Silky native sticky scroll heights on mobile — smooth continuous 3D scroll without pin traps! */
+  .page-hero {
+    height: 155svh;
+  }
+
+  .hero-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
   .hero-updates-feed {
-    left: 18px;
-    right: 18px;
+    left: 16px;
+    right: 16px;
     width: auto;
-    bottom: 72px;
+    bottom: 68px;
+  }
+
+  .page-works {
+    height: 112svh;
   }
 
   .works-sticky {
-    padding: 80px 18px 74px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 72px 16px 70px;
+  }
+
+  .works-stage-3d {
+    touch-action: pan-y;
   }
 
   .work-orbital-card {
-    width: 86vw;
+    width: 84vw;
+    max-height: 44svh;
   }
 
   .works-footer-hud {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
   }
 
   .works-right-controls {
@@ -1760,8 +1851,26 @@ button {
     justify-content: space-between;
   }
 
+  .page-emerald {
+    height: 145svh;
+  }
+
+  .emerald-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-bottom: 72px;
+  }
+
+  .page-about {
+    height: 155svh;
+  }
+
   .about-sticky {
-    padding: 0 22px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0 20px;
   }
 
   .m-black-strip {
@@ -1769,19 +1878,45 @@ button {
     font-size: clamp(1.3rem, 6.2vw, 2.2rem);
   }
 
+  .page-services {
+    height: 165svh;
+  }
+
   .services-sticky {
-    padding: 78px 20px 76px;
-    height: auto;
-    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 72px 18px 68px;
   }
 
   .services-split-stage {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 20px;
   }
 
   .services-plane-3d {
-    transform: none;
+    transform: rotateY(4deg);
+    transform-origin: center center;
+  }
+
+  .services-heading {
+    font-size: clamp(1.45rem, 6.4vw, 2.1rem);
+  }
+
+  .services-inline-matrix,
+  .svc-inline-btn {
+    font-size: 0.70rem;
+    line-height: 1.65;
+  }
+
+  .page-grand-entry {
+    height: 150svh;
+  }
+
+  .entry-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
   }
 
   .entry-content-overlay {
@@ -1793,6 +1928,7 @@ button {
   }
 
   .page-finale {
+    min-height: 100svh;
     padding: 96px 22px 92px;
   }
 
@@ -1808,7 +1944,7 @@ button {
   }
 
   .finale-emblem-col {
-    padding-top: 24px;
+    padding-top: 20px;
   }
 
   .finale-solid-triangle {

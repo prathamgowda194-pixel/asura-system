@@ -1,7 +1,10 @@
 // ============================================================================
-// RAJ'S EVENTS — VARIATION 2 FULL 8-PAGE CHOREOGRAPHY ENGINE
-// Lenis Inertia Scroll + GSAP ScrollTrigger + Three.js WebGL2 FBO Refraction
-// Matches Every Single Approved Storyboard Page (0–7) & Blueprint Animation!
+// RAJ'S EVENTS — HARDENED VARIATION 2 FULL 8-PAGE CHOREOGRAPHY ENGINE
+// Single-Source-of-Truth Deterministic State Machine:
+//  - Zero stuck transition overlays (strict progress-window gating every frame!)
+//  - Full continuous silky scroll animations on BOTH Mobile (native 60Hz sticky)
+//    & Desktop (Lenis + GSAP ScrollTrigger pins)
+//  - Preloaded zero-flash images + swipeable mobile Coverflow + zero memory leaks
 // ============================================================================
 
 import {
@@ -16,19 +19,33 @@ import { createWebGLEngine } from "./webgl-engine.js";
 
 let engine = null;
 let lenis = null;
+let isDesktopPinned = false;
 let activeWorkIndex = 0;
 let activeDivisionIndex = 0;
-let worksScrollTrigger = null;
+
+// Desktop ScrollTrigger refs (used purely as read-only progress sensors!)
+const triggers = {
+  hero: null,
+  works: null,
+  emerald: null,
+  about: null,
+  services: null,
+  entry: null
+};
+
 let audioCtx = null;
 let masterGain = null;
 let soundEnabled = false;
 let preloaderFinished = false;
-let manifestoTyped = false;
+let manifestoState = "idle"; // "idle" | "typing" | "done"
+let pyroVisible = false;
 
 // ============================================================================
 // 1. BOOTSTRAP
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
+  preloadAllPortfolioImages();
+
   engine = createWebGLEngine(document.getElementById("webglStage"));
 
   buildLeftRulerTicks();
@@ -41,22 +58,26 @@ document.addEventListener("DOMContentLoaded", () => {
   initAmbientAudio();
   initModals();
   initPyroParticles();
-  initLenisAndScrollChoreography();
+  initFinaleReveal();
+  initScrollEngine();
   initPreloaderSequence();
 
-  // Single unified requestAnimationFrame / GSAP ticker render loop
+  // Single unified requestAnimationFrame / GSAP ticker loop
+  const frameTick = (timeSec) => {
+    if (lenis && isDesktopPinned) {
+      lenis.raf(timeSec * 1000);
+    }
+    syncAllVisualStates();
+    if (engine) engine.renderFrame();
+    syncGimbalVisuals();
+  };
+
   if (window.gsap) {
-    window.gsap.ticker.add((time) => {
-      if (lenis) lenis.raf(time * 1000);
-      if (engine) engine.renderFrame();
-      syncGimbalVisuals();
-    });
+    window.gsap.ticker.add(frameTick);
     window.gsap.ticker.lagSmoothing(0);
   } else {
-    const loop = (t) => {
-      if (lenis) lenis.raf(t);
-      if (engine) engine.renderFrame();
-      syncGimbalVisuals();
+    const loop = (ms) => {
+      frameTick(ms / 1000);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -64,7 +85,42 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================================
-// 2. PAGE 0 — LIQUID-CHROME MERCURY INFINITY -> FISHEYE -> CAUSTIC BURST
+// 2. RESILIENT IMAGE PRELOADER (ZERO MISSING / BLANK IMAGES ON 4G MOBILE!)
+// ============================================================================
+function preloadAllPortfolioImages() {
+  const urls = new Set([
+    "./assets/work-grand-entry-twilight.webp",
+    ...WORKS_PORTFOLIO.map((w) => w.image),
+    ...SERVICE_DIVISIONS.map((d) => d.image),
+    ...FIELD_ARCHIVE.map((a) => a.image)
+  ]);
+
+  urls.forEach((url) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    if (img.decode) {
+      img.decode().catch(() => {});
+    }
+  });
+
+  // Auto-retry any <img> once with cache-bust if a flaky mobile connection drops a frame
+  document.addEventListener(
+    "error",
+    (e) => {
+      const el = e.target;
+      if (el && el.tagName === "IMG" && !el.dataset.retried) {
+        el.dataset.retried = "1";
+        const base = el.src.split("?")[0];
+        el.src = `${base}?retry=1`;
+      }
+    },
+    true
+  );
+}
+
+// ============================================================================
+// 3. PAGE 0 — FAST, ZERO-LAG, ZERO-LEAK PRELOADER (0.95s MOBILE / 1.15s DESKTOP)
 // ============================================================================
 function initPreloaderSequence() {
   const gate = document.getElementById("preloaderGate");
@@ -72,18 +128,20 @@ function initPreloaderSequence() {
   const skipBtn = document.getElementById("preloaderSkipBtn");
   if (!gate || !canvas) return;
 
+  const isMobile = window.innerWidth <= 960;
   const ctx = canvas.getContext("2d");
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+  // 1x DPR for ultra-fast smooth 60fps preloader with zero mobile GPU spike
   const resize = () => {
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    if (preloaderFinished) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
   };
   resize();
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", resize, { passive: true });
 
   const start = performance.now();
-  const TOTAL_MS = 1650; // Crisp cinematic sequence: CAD draw -> Mercury Infinity -> Fisheye -> Burst -> Hero Pullback!
+  const TOTAL_MS = isMobile ? 960 : 1180;
 
   const finishPreloader = () => {
     if (preloaderFinished) return;
@@ -91,29 +149,36 @@ function initPreloaderSequence() {
     gate.classList.add("is-done");
     document.body.classList.remove("is-preloading");
 
-    // Trigger Page 1 Z-Axis Dolly Pull-Back Reveal (scale 1.85 -> 1.0!)
+    // Clean up preloader listeners & release canvas buffer memory immediately!
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("wheel", finishPreloader);
+    window.removeEventListener("touchstart", finishPreloader);
+    canvas.width = 1;
+    canvas.height = 1;
+
+    // Trigger crisp Page 1 Z-Axis Dolly Pull-Back Reveal
     if (engine && window.gsap) {
       window.gsap.fromTo(
         engine.params,
-        { introScale: 1.78, prismScale: 1.24 },
-        { introScale: 1.0, prismScale: 1.0, duration: 0.72, ease: "expo.out" }
-      );
-      window.gsap.fromTo(
-        "#heroUpdatesFeed",
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.65, delay: 0.18, ease: "power3.out" }
+        { introScale: isMobile ? 1.38 : 1.65 },
+        { introScale: 1.0, duration: 0.62, ease: "expo.out" }
       );
     } else if (engine) {
       engine.params.introScale = 1.0;
     }
   };
 
+  // Any intentional user input skips preloader instantaneously without ever trapping scroll
   skipBtn?.addEventListener("click", finishPreloader);
+  window.addEventListener("wheel", finishPreloader, { once: true, passive: true });
+  window.addEventListener("touchstart", finishPreloader, { once: true, passive: true });
+
+  // Hard failsafe so preloader can NEVER hang even on throttled devices
+  setTimeout(finishPreloader, TOTAL_MS + 350);
 
   function drawFrame(now) {
     if (preloaderFinished) return;
-    const elapsed = now - start;
-    const p = Math.min(1, elapsed / TOTAL_MS);
+    const p = Math.min(1, (now - start) / TOTAL_MS);
 
     const w = canvas.width;
     const h = canvas.height;
@@ -122,12 +187,11 @@ function initPreloaderSequence() {
     const minSide = Math.min(w, h);
     ctx.clearRect(0, 0, w, h);
 
-    // Phase A (0.0 -> 0.56): Liquid-Chrome Mercury Infinity Orb (∞) inside glass lens
-    if (p < 0.56) {
+    if (p < 0.54) {
+      // Phase A: Liquid-Chrome Mercury Infinity Orb (∞)
       const a = Math.min(1, p / 0.28);
       const radius = minSide * (0.048 + a * 0.032);
 
-      // Subtle optical refraction lens sphere behind infinity
       const lensGrad = ctx.createRadialGradient(cx - radius * 0.25, cy - radius * 0.25, radius * 0.1, cx, cy, radius * 1.45);
       lensGrad.addColorStop(0, `rgba(255,255,255,${0.26 * a})`);
       lensGrad.addColorStop(0.55, `rgba(180,200,255,${0.12 * a})`);
@@ -138,15 +202,14 @@ function initPreloaderSequence() {
       ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
       ctx.fill();
 
-      // Chrome infinity figure-eight (∞)
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(a, a);
       const rx = radius * 0.85;
       const ry = radius * 0.44;
       ctx.beginPath();
-      for (let i = 0; i <= 80; i++) {
-        const theta = (i / 80) * Math.PI * 2;
+      for (let i = 0; i <= 64; i++) {
+        const theta = (i / 64) * Math.PI * 2;
         const denom = 1 + Math.sin(theta) * Math.sin(theta);
         const x = (rx * Math.cos(theta)) / denom;
         const y = (ry * Math.sin(theta) * Math.cos(theta)) / denom;
@@ -155,46 +218,37 @@ function initPreloaderSequence() {
       }
       ctx.closePath();
 
-      // Chromatic fringe under-stroke
-      ctx.strokeStyle = "rgba(80, 120, 255, 0.58)";
-      ctx.lineWidth = Math.max(5, radius * 0.28);
+      ctx.strokeStyle = "rgba(80, 120, 255, 0.55)";
+      ctx.lineWidth = Math.max(4, radius * 0.26);
       ctx.stroke();
 
-      // Metallic liquid-chrome stroke
       const chromeGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
       chromeGrad.addColorStop(0, "#FFFFFF");
-      chromeGrad.addColorStop(0.35, "#94A3B8");
-      chromeGrad.addColorStop(0.55, "#FFFFFF");
+      chromeGrad.addColorStop(0.4, "#94A3B8");
+      chromeGrad.addColorStop(0.6, "#FFFFFF");
       chromeGrad.addColorStop(1, "#CBD5E1");
       ctx.strokeStyle = chromeGrad;
-      ctx.lineWidth = Math.max(3, radius * 0.16);
+      ctx.lineWidth = Math.max(2.5, radius * 0.15);
       ctx.stroke();
       ctx.restore();
-    }
-
-    // Phase B (0.56 -> 0.84): Dark Fisheye Glass Sphere with Warm Halo & RGB Rim Dispersion
-    else if (p < 0.84) {
-      const b = (p - 0.56) / 0.28;
+    } else if (p < 0.82) {
+      // Phase B: Dark Fisheye Optical Lens Sphere
+      const b = (p - 0.54) / 0.28;
       const ease = 1 - Math.pow(1 - b, 3);
       const r = minSide * (0.08 + ease * 0.28);
 
-      // Thick incandescent warm-white specular halo
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(4, 5, 10, 0.94)";
       ctx.fill();
 
-      ctx.lineWidth = r * 0.16;
+      ctx.lineWidth = r * 0.15;
       ctx.strokeStyle = "rgba(255, 248, 244, 0.92)";
-      ctx.shadowColor = "rgba(59, 130, 246, 0.78)";
-      ctx.shadowBlur = r * 0.25;
       ctx.stroke();
 
-      // Internal crosshair reticle inside dark fisheye glass
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
-      ctx.lineWidth = 1.2 * dpr;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(cx - r * 0.45, cy);
       ctx.lineTo(cx + r * 0.45, cy);
@@ -202,12 +256,10 @@ function initPreloaderSequence() {
       ctx.lineTo(cx, cy + r * 0.45);
       ctx.stroke();
       ctx.restore();
-    }
-
-    // Phase C (0.84 -> 1.0): Chromatic Caustic Burst Punching Straight Into Page 1!
-    else {
-      const c = (p - 0.84) / 0.16;
-      const r = minSide * (0.36 + c * 0.95);
+    } else {
+      // Phase C: Chromatic Caustic Burst
+      const c = (p - 0.82) / 0.18;
+      const r = minSide * (0.36 + c * 0.92);
       const grad = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r);
       grad.addColorStop(0, `rgba(255,255,255,${(1 - c * 0.35).toFixed(3)})`);
       grad.addColorStop(0.55, `rgba(216,224,255,${(0.75 * (1 - c * 0.5)).toFixed(3)})`);
@@ -217,18 +269,15 @@ function initPreloaderSequence() {
       ctx.fillRect(0, 0, w, h);
     }
 
-    if (p < 1) {
-      requestAnimationFrame(drawFrame);
-    } else {
-      finishPreloader();
-    }
+    if (p < 1) requestAnimationFrame(drawFrame);
+    else finishPreloader();
   }
 
   requestAnimationFrame(drawFrame);
 }
 
 // ============================================================================
-// 3. DOM BUILDERS (RULER, HERO UPDATES, WORKS COVERFLOW, SERVICES, ARCHIVE)
+// 4. DOM BUILDERS & SWIPEABLE COVERFLOW
 // ============================================================================
 function buildLeftRulerTicks() {
   const container = document.getElementById("rulerTicks");
@@ -262,7 +311,7 @@ function renderWorksCoverflow() {
   stage.innerHTML = WORKS_PORTFOLIO.map(
     (w, idx) => `
       <article class="work-orbital-card ${idx === 0 ? "is-center" : ""}" data-work-idx="${idx}" tabindex="0" role="button" aria-label="View ${w.title}">
-        <img src="${w.image}" alt="${w.title}" loading="eager" />
+        <img src="${w.image}" alt="${w.title}" decoding="async" />
         <span class="work-flank-caption">${w.shortLabel}</span>
       </article>
     `
@@ -271,19 +320,42 @@ function renderWorksCoverflow() {
   stage.querySelectorAll(".work-orbital-card").forEach((card) => {
     const idx = Number(card.dataset.workIdx);
     card.addEventListener("click", () => {
-      if (idx === activeWorkIndex) {
-        openProjectModal(WORKS_PORTFOLIO[idx]);
-      } else {
-        selectWork(idx, true);
-      }
+      if (idx === activeWorkIndex) openProjectModal(WORKS_PORTFOLIO[idx]);
+      else selectWork(idx, isDesktopPinned);
     });
   });
 
+  // Smooth horizontal touch swipe on mobile Coverflow!
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!e.touches[0]) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  stage.addEventListener(
+    "touchend",
+    (e) => {
+      if (!e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if (dx < 0) selectWork((activeWorkIndex + 1) % WORKS_PORTFOLIO.length, false);
+        else selectWork((activeWorkIndex - 1 + WORKS_PORTFOLIO.length) % WORKS_PORTFOLIO.length, false);
+      }
+    },
+    { passive: true }
+  );
+
   document.getElementById("worksPrevBtn")?.addEventListener("click", () => {
-    selectWork((activeWorkIndex - 1 + WORKS_PORTFOLIO.length) % WORKS_PORTFOLIO.length, true);
+    selectWork((activeWorkIndex - 1 + WORKS_PORTFOLIO.length) % WORKS_PORTFOLIO.length, isDesktopPinned);
   });
   document.getElementById("worksNextBtn")?.addEventListener("click", () => {
-    selectWork((activeWorkIndex + 1) % WORKS_PORTFOLIO.length, true);
+    selectWork((activeWorkIndex + 1) % WORKS_PORTFOLIO.length, isDesktopPinned);
   });
 
   layoutWorksCards(0, false);
@@ -293,19 +365,18 @@ function layoutWorksCards(targetIdx, syncScroll = false) {
   const cards = document.querySelectorAll(".work-orbital-card");
   const total = cards.length;
   const isMobile = window.innerWidth <= 960;
-  const spreadX = isMobile ? window.innerWidth * 0.88 : Math.min(window.innerWidth * 0.41, 560);
+  const spreadX = isMobile ? window.innerWidth * 0.86 : Math.min(window.innerWidth * 0.41, 560);
 
   cards.forEach((card, i) => {
-    // Circular orbital delta so BOTH left & right flanks always appear symmetrically around active card!
-    let delta = ((i - targetIdx + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
+    const delta = ((i - targetIdx + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
     const absD = Math.abs(delta);
     const isCenter = i === targetIdx;
     card.classList.toggle("is-center", isCenter);
 
     const tx = delta * spreadX;
-    const tz = isCenter ? 0 : -230 - (absD - 1) * 140;
-    const ry = isCenter ? 0 : delta > 0 ? -30 : 30;
-    const sc = isCenter ? 1 : Math.max(0.58, 0.72 - (absD - 1) * 0.1);
+    const tz = isCenter ? 0 : -220 - (absD - 1) * 120;
+    const ry = isCenter ? 0 : delta > 0 ? -28 : 28;
+    const sc = isCenter ? 1 : Math.max(0.6, 0.74 - (absD - 1) * 0.1);
     const op = absD > 1 ? 0 : isCenter ? 1 : 0.82;
 
     if (window.gsap) {
@@ -316,13 +387,13 @@ function layoutWorksCards(targetIdx, syncScroll = false) {
         scale: sc,
         opacity: op,
         zIndex: 10 - absD,
-        duration: 0.65,
+        duration: 0.58,
         ease: "power3.out",
         overwrite: "auto"
       });
     } else {
       card.style.transform = `translate3d(${tx}px, 0, ${tz}px) rotateY(${ry}deg) scale(${sc})`;
-      card.style.opacity = op;
+      card.style.opacity = String(op);
       card.style.zIndex = String(10 - absD);
     }
   });
@@ -333,8 +404,8 @@ function layoutWorksCards(targetIdx, syncScroll = false) {
     if (meta && window.gsap) {
       window.gsap.fromTo(
         meta,
-        { y: 14, opacity: 0.15 },
-        { y: 0, opacity: 1, duration: 0.42, ease: "power3.out", overwrite: "auto" }
+        { y: 12, opacity: 0.2 },
+        { y: 0, opacity: 1, duration: 0.36, ease: "power3.out", overwrite: "auto" }
       );
     }
     const set = (id, val) => {
@@ -346,16 +417,12 @@ function layoutWorksCards(targetIdx, syncScroll = false) {
     set("wmTitle", item.title);
     set("wmSubtitle", item.subtitle);
     set("worksCounter", `${item.num} / 0${WORKS_PORTFOLIO.length}`);
-
-    if (engine) {
-      engine.params.cardTintHex = item.tintHex;
-    }
   }
 
-  if (syncScroll && worksScrollTrigger && lenis) {
+  if (syncScroll && triggers.works && lenis) {
     const prog = targetIdx / Math.max(1, WORKS_PORTFOLIO.length - 1);
-    const dest = worksScrollTrigger.start + prog * (worksScrollTrigger.end - worksScrollTrigger.start);
-    lenis.scrollTo(dest, { duration: 0.85 });
+    const dest = triggers.works.start + prog * (triggers.works.end - triggers.works.start);
+    lenis.scrollTo(dest, { duration: 0.78 });
   }
 }
 
@@ -367,7 +434,6 @@ function selectWork(idx, syncScroll = false) {
 }
 
 function renderServicesUI() {
-  // All 9 Client Specializations rendered as crisp inline triggers (Exact Storyboard Page 5!)
   const matrix = document.getElementById("servicesInlineMatrix");
   if (matrix) {
     matrix.innerHTML = ALL_SPECIALIZATIONS.map(
@@ -379,7 +445,6 @@ function renderServicesUI() {
     ).join("");
   }
 
-  // Division switcher dots
   const dotsWrap = document.getElementById("servicesDivDots");
   if (dotsWrap) {
     dotsWrap.innerHTML = SERVICE_DIVISIONS.map(
@@ -401,19 +466,14 @@ function switchServiceDivision(idx) {
   activeDivisionIndex = idx;
   const d = SERVICE_DIVISIONS[idx];
 
-  const img = document.getElementById("servicesStageImg");
+  // Instant 0ms GPU opacity crossfade between pre-mounted images (ZERO blank network flash!)
+  document.querySelectorAll(".svc-stage-img").forEach((imgEl) => {
+    imgEl.classList.toggle("is-active", Number(imgEl.dataset.divImg) === idx);
+  });
+
   const badge = document.getElementById("servicesBadgeText");
   const heading = document.getElementById("servicesHeading");
   const ghost = document.getElementById("servicesGhostChar");
-
-  if (img) {
-    img.style.opacity = "0.2";
-    setTimeout(() => {
-      img.src = d.image;
-      img.alt = d.title;
-      img.style.opacity = "1";
-    }, 150);
-  }
   if (badge) badge.textContent = d.badge;
   if (heading) heading.textContent = d.title;
   if (ghost) ghost.textContent = d.ghostChar;
@@ -430,7 +490,7 @@ function renderFieldArchive() {
   grid.innerHTML = FIELD_ARCHIVE.map(
     (item) => `
       <a href="${CLIENT_INFO.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pm-arch-tile" title="${item.title} (${item.tag})">
-        <img src="${item.image}" alt="${item.title}" loading="lazy" />
+        <img src="${item.image}" alt="${item.title}" decoding="async" />
         <span>${item.title}</span>
       </a>
     `
@@ -438,29 +498,48 @@ function renderFieldArchive() {
 }
 
 // ============================================================================
-// 4. LENIS + GSAP SCROLLTRIGGER 8-PAGE CHOREOGRAPHY (EXACT BLUEPRINT!)
+// 5. SCROLL ENGINE SETUP (DESKTOP LENIS+PIN vs MOBILE NATIVE 60HZ STICKY!)
 // ============================================================================
-function initLenisAndScrollChoreography() {
-  if (window.Lenis) {
+function initScrollEngine() {
+  const isFineDesktop = window.innerWidth > 960 && (!window.matchMedia || window.matchMedia("(pointer: fine)").matches);
+
+  // Only enable Lenis smoothWheel on desktop fine-pointer mice; keep native 120Hz OS touch inertia on mobile!
+  if (window.Lenis && isFineDesktop) {
     lenis = new window.Lenis({
-      duration: 1.15,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4
+      smoothTouch: false
     });
     if (window.ScrollTrigger) {
       lenis.on("scroll", window.ScrollTrigger.update);
     }
   }
 
-  // Smooth anchor scrolling for top nav links
+  // Precision anchor scrolling: lands cleanly at exact trigger start (0 for Events, full-bleed for Grand Entry!)
   document.querySelectorAll("[data-nav-target]").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const sel = link.getAttribute("data-nav-target");
-      const targetEl = sel ? document.querySelector(sel) : null;
+      if (!sel) return;
+      let dest = null;
+      if (sel === "#page-hero") {
+        dest = 0;
+      } else if (isDesktopPinned) {
+        if (sel === "#page-works" && triggers.works) dest = triggers.works.start;
+        else if (sel === "#page-about" && triggers.about) dest = triggers.about.start + 120;
+        else if (sel === "#page-grand-entry" && triggers.entry) {
+          dest = triggers.entry.start + (triggers.entry.end - triggers.entry.start) * 0.62;
+        }
+      }
+      if (dest !== null) {
+        if (lenis && isDesktopPinned) lenis.scrollTo(dest, { duration: 0.9 });
+        else window.scrollTo({ top: dest, behavior: "smooth" });
+        return;
+      }
+      const targetEl = document.querySelector(sel);
       if (!targetEl) return;
-      if (lenis) lenis.scrollTo(targetEl, { duration: 1.2 });
+      if (lenis && isDesktopPinned) lenis.scrollTo(targetEl, { duration: 0.9 });
       else targetEl.scrollIntoView({ behavior: "smooth" });
     });
   });
@@ -468,531 +547,387 @@ function initLenisAndScrollChoreography() {
   if (!window.gsap || !window.ScrollTrigger) return;
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
-
-  const hudHeader = document.getElementById("hudHeader");
-  const hudGimbal = document.getElementById("hudGimbal");
-  const hudRuler = document.getElementById("hudRuler");
-  const hudAudio = document.getElementById("hudAudio");
-  const rulerNeedle = document.getElementById("rulerNeedle");
-  const rulerLabel = document.getElementById("rulerLabel");
-  const heroUpdates = document.getElementById("heroUpdatesFeed");
-  const parabolicWipe = document.getElementById("parabolicWipe");
-  const chromaticTear = document.getElementById("chromaticTear");
-  const chromaticSlit = document.getElementById("chromaticSlit");
-  const chromaticSideTag = document.getElementById("chromaticSideTag");
-  const manifestoShell = document.getElementById("manifestoShell");
-  const exposureFlash = document.getElementById("exposureFlash");
-  const entryPortal = document.getElementById("entryPortalFrame");
-  const entryOverlay = document.getElementById("entryContentOverlay");
-
-  // Continuous Scroll Ruler + Atomic HUD Light/Dark Polarity Guard
-  const aboutSec = document.getElementById("page-about");
-  const navLinks = document.querySelectorAll(".hud-nav a");
-
-  const updateHUD = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    if (rulerNeedle) rulerNeedle.style.top = `${(ratio * 100).toFixed(2)}%`;
-
-    // Check exact geometry of Page 4 White Manifesto (plus active Parabolic Wipe overlap!)
-    let isLight = false;
-    if (aboutSec) {
-      const r = aboutSec.getBoundingClientRect();
-      isLight = r.top <= 48 && r.bottom > 48;
-    }
-    hudHeader?.classList.toggle("is-light-hud", isLight);
-    hudRuler?.classList.toggle("is-light-hud", isLight);
-    hudAudio?.classList.toggle("is-light-hud", isLight);
-
-    // Update active section indicator & left ruler label
-    let labelText = "TOP";
-    let activeNav = "hero";
-    if (ratio < 0.16) {
-      labelText = "TOP";
-      activeNav = "hero";
-    } else if (ratio < 0.42) {
-      labelText = "WORKS";
-      activeNav = "works";
-    } else if (ratio < 0.62) {
-      labelText = "ABOUT";
-      activeNav = "about";
-    } else if (ratio < 0.80) {
-      labelText = "SERVICES";
-      activeNav = "works";
-    } else if (ratio < 0.92) {
-      labelText = "ENTRY";
-      activeNav = "entry";
-    } else {
-      labelText = "CLOSE";
-      activeNav = "entry";
-    }
-    if (rulerLabel) rulerLabel.textContent = labelText;
-    navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.section === activeNav));
-
-    // Show Pointer Perspective gimbal on Hero & Works (matches Storyboard Pages 1 & 2!)
-    hudGimbal?.classList.toggle("is-hidden-hud", ratio > 0.40);
-    hudRuler?.classList.toggle("is-hidden-hud", ratio > 0.81);
-  };
-  window.addEventListener("scroll", updateHUD, { passive: true });
-  updateHUD();
+  ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
 
   const mm = gsap.matchMedia();
 
-  // --------------------------------------------------------------------------
-  // DESKTOP PINNED 3D CHOREOGRAPHY (PIN SECTIONS DIRECTLY — ZERO OVERLAP!)
-  // --------------------------------------------------------------------------
+  // Desktop (>= 961px): Clean GSAP Section Pins acting purely as progress sensors!
   mm.add("(min-width: 961px)", () => {
-    // PAGE 1: Hero RAJ'S -> WORKS Typographic Dissolve + Prism Iridescent Y-Spin
-    ScrollTrigger.create({
-      trigger: "#page-hero",
-      pin: true,
-      start: "top top",
-      end: "+=1300",
-      scrub: 0.45,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const p = self.progress;
-        if (engine) {
-          const ep = engine.params;
-          ep.stripeIntensity = Math.max(0, 1 - p * 1.45);
-          ep.heroTextOpacity = Math.max(0, 1 - p * 2.1);
-          ep.heroTextScale = 1 + p * 0.22;
-          ep.worksTextOpacity = Math.max(0, Math.min(1, (p - 0.36) * 2.4)) * Math.max(0, 1 - (p - 0.78) * 4.5);
-          ep.servicesTextOpacity = 0;
-          ep.emeraldMix = 0;
-          ep.lilacMix = 0;
-          ep.cardGlow = 0;
-          ep.gridOpacity = 1;
+    isDesktopPinned = true;
+    triggers.hero = ScrollTrigger.create({ trigger: "#page-hero", pin: true, start: "top top", end: "+=1250", anticipatePin: 1 });
+    triggers.works = ScrollTrigger.create({ trigger: "#page-works", pin: true, start: "top top", end: "+=2300", anticipatePin: 1 });
+    triggers.emerald = ScrollTrigger.create({ trigger: "#page-emerald", pin: true, start: "top top", end: "+=1150", anticipatePin: 1 });
+    triggers.about = ScrollTrigger.create({ trigger: "#page-about", pin: true, start: "top top", end: "+=1450", anticipatePin: 1 });
+    triggers.services = ScrollTrigger.create({ trigger: "#page-services", pin: true, start: "top top", end: "+=1600", anticipatePin: 1 });
+    triggers.entry = ScrollTrigger.create({ trigger: "#page-grand-entry", pin: true, start: "top top", end: "+=1300", anticipatePin: 1 });
 
-          ep.prismOpacity = 1;
-          ep.prismScale = 1.0 - p * 0.08;
-          ep.prismPosY = -0.06;
-          ep.prismPosZ = 0.55 - p * 0.65;
-          ep.prismRotY = p * Math.PI * 1.15;
-          ep.prismRotX = p * 0.14;
-          ep.prismEmerald = 0;
-          ep.prismDispersion = 0.022 + Math.sin(p * Math.PI) * 0.055;
-          ep.prismTintMix = 0;
-        }
-        if (heroUpdates) {
-          heroUpdates.style.opacity = String(Math.max(0, 1 - p * 2.8));
-          heroUpdates.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0)`;
-        }
-      }
-    });
+    return () => {
+      isDesktopPinned = false;
+      Object.keys(triggers).forEach((k) => (triggers[k] = null));
+    };
+  });
 
-    // PAGE 2: Pinned 3D Cylindrical Coverflow Works Showcase (5 Productions!)
-    worksScrollTrigger = ScrollTrigger.create({
-      trigger: "#page-works",
-      pin: true,
-      start: "top top",
-      end: "+=2400",
-      scrub: 0.5,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const p = self.progress;
+  // Mobile (<= 960px): Native 60fps CSS sticky progress — zero pin lag, 100% continuous animations!
+  mm.add("(max-width: 960px)", () => {
+    isDesktopPinned = false;
+    Object.keys(triggers).forEach((k) => (triggers[k] = null));
+  });
+}
+
+// ============================================================================
+// 6. PURE DETERMINISTIC SINGLE-SOURCE-OF-TRUTH VISUAL STATE MACHINE
+//    Runs every frame — mathematically IMPOSSIBLE for transitions to stick,
+//    bleed across pages, break on fast scrolls, or fail on mobile!
+// ============================================================================
+const DOM = {};
+function getDom() {
+  if (!DOM.ready) {
+    DOM.ready = true;
+    DOM.hero = document.getElementById("page-hero");
+    DOM.works = document.getElementById("page-works");
+    DOM.emerald = document.getElementById("page-emerald");
+    DOM.about = document.getElementById("page-about");
+    DOM.services = document.getElementById("page-services");
+    DOM.entry = document.getElementById("page-grand-entry");
+    DOM.finale = document.getElementById("page-finale");
+
+    DOM.hudHeader = document.getElementById("hudHeader");
+    DOM.hudGimbal = document.getElementById("hudGimbal");
+    DOM.hudRuler = document.getElementById("hudRuler");
+    DOM.hudAudio = document.getElementById("hudAudio");
+    DOM.rulerNeedle = document.getElementById("rulerNeedle");
+    DOM.rulerLabel = document.getElementById("rulerLabel");
+    DOM.navLinks = Array.from(document.querySelectorAll(".hud-nav a"));
+
+    DOM.heroUpdates = document.getElementById("heroUpdatesFeed");
+    DOM.emeraldFill = document.getElementById("emeraldProgressFill");
+    DOM.parabolicWipe = document.getElementById("parabolicWipe");
+    DOM.aboutPrism = document.getElementById("aboutEmbossedPrism");
+    DOM.manifestoShell = document.getElementById("manifestoShell");
+    DOM.chromaticTear = document.getElementById("chromaticTear");
+    DOM.chromaticSlit = document.getElementById("chromaticSlit");
+    DOM.chromaticSideTag = document.getElementById("chromaticSideTag");
+    DOM.servicesPlane = document.getElementById("servicesPlane3D");
+    DOM.exposureFlash = document.getElementById("exposureFlash");
+    DOM.entryPortal = document.getElementById("entryPortalFrame");
+    DOM.entryOverlay = document.getElementById("entryContentOverlay");
+  }
+  return DOM;
+}
+
+// Helper: normalized sticky scroll progress [0..1] for mobile sticky sections
+function stickyProgress(sectionEl) {
+  if (!sectionEl) return { active: false, p: 0, inView: false, rect: null };
+  const r = sectionEl.getBoundingClientRect();
+  const vh = window.innerHeight || 1;
+  const scrollable = Math.max(1, r.height - vh);
+  const p = Math.max(0, Math.min(1, -r.top / scrollable));
+  const active = r.top <= vh * 0.35 && r.bottom >= vh * 0.35;
+  const inView = r.top < vh && r.bottom > 0;
+  return { active, p, inView, rect: r };
+}
+
+function readSectionProgress(key, el) {
+  const tr = triggers[key];
+  if (isDesktopPinned && tr) {
+    const r = el ? el.getBoundingClientRect() : null;
+    return { active: tr.isActive, p: tr.progress, inView: tr.isActive || (r && r.top < window.innerHeight && r.bottom > 0), rect: r };
+  }
+  return stickyProgress(el);
+}
+
+function syncAllVisualStates() {
+  const d = getDom();
+  const vh = window.innerHeight || 1;
+
+  const sHero = readSectionProgress("hero", d.hero);
+  const sWorks = readSectionProgress("works", d.works);
+  const sEmerald = readSectionProgress("emerald", d.emerald);
+  const sAbout = readSectionProgress("about", d.about);
+  const sServices = readSectionProgress("services", d.services);
+  const sEntry = readSectionProgress("entry", d.entry);
+  const finaleRect = d.finale ? d.finale.getBoundingClientRect() : null;
+  const inFinale = finaleRect ? finaleRect.top <= vh * 0.55 : false;
+
+  // Determine exact single active stage deterministically (bottom-up priority only when scrolled past!)
+  let stage = "hero";
+  if (inFinale) stage = "finale";
+  else if (sEntry.active || (sEntry.rect && sEntry.rect.top <= vh * 0.35)) stage = "entry";
+  else if (sServices.active || (sServices.rect && sServices.rect.top <= vh * 0.35)) stage = "services";
+  else if (sAbout.active || (sAbout.rect && sAbout.rect.top <= vh * 0.35)) stage = "about";
+  else if (sEmerald.active || (sEmerald.rect && sEmerald.rect.top <= vh * 0.35)) stage = "emerald";
+  else if (sWorks.active || (sWorks.rect && sWorks.rect.top <= vh * 0.35)) stage = "works";
+
+  // --------------------------------------------------------------------------
+  // A. DETERMINISTIC WEBGL SCENE PARAMETERS (ZERO STATE BLEED!)
+  // --------------------------------------------------------------------------
+  if (engine) {
+    const ep = engine.params;
+    const isMob = !isDesktopPinned;
+
+    // Clean baseline defaults every single frame
+    ep.stripeIntensity = 0;
+    ep.heroTextOpacity = 0;
+    ep.heroTextScale = 1;
+    ep.worksTextOpacity = 0;
+    ep.servicesTextOpacity = 0;
+    ep.servicesTextScale = 1;
+    ep.servicesTextX = 0;
+    ep.emeraldMix = 0;
+    ep.lilacMix = 0;
+    ep.cardGlow = 0;
+    ep.gridOpacity = 1;
+    ep.prismOpacity = 0;
+    ep.prismScale = 1;
+    ep.prismPosX = 0;
+    ep.prismPosY = -0.05;
+    ep.prismPosZ = 0.52;
+    ep.prismRotX = 0;
+    ep.prismRotY = 0;
+    ep.prismEmerald = 0;
+    ep.prismDispersion = 0.022;
+    ep.prismTintMix = 0;
+    ep.canvasCovered = false;
+
+    if (stage === "hero") {
+      const p = sHero.p;
+      ep.stripeIntensity = Math.max(0, 1 - p * 1.45);
+      ep.heroTextOpacity = Math.max(0, 1 - p * 2.05);
+      ep.heroTextScale = 1 + p * 0.22;
+      ep.worksTextOpacity = Math.max(0, Math.min(1, (p - 0.38) * 2.4)) * Math.max(0, 1 - (p - 0.80) * 5.0);
+      ep.prismOpacity = 1;
+      ep.prismScale = 1.0 - p * 0.08;
+      ep.prismPosY = isMob ? -0.04 : -0.06;
+      ep.prismPosZ = 0.52 - p * 0.58;
+      ep.prismRotY = p * Math.PI * 1.15;
+      ep.prismRotX = p * 0.14;
+      ep.prismDispersion = 0.022 + Math.sin(p * Math.PI) * 0.052;
+    } else if (stage === "works") {
+      const p = sWorks.p;
+      if (isDesktopPinned) {
         const targetIdx = Math.min(WORKS_PORTFOLIO.length - 1, Math.round(p * (WORKS_PORTFOLIO.length - 1)));
         if (targetIdx !== activeWorkIndex) {
           activeWorkIndex = targetIdx;
           layoutWorksCards(targetIdx, false);
         }
-        if (engine) {
-          const ep = engine.params;
-          ep.stripeIntensity = 0;
-          ep.heroTextOpacity = 0;
-          ep.worksTextOpacity = 0;
-          ep.servicesTextOpacity = 0;
-          ep.emeraldMix = 0;
-          ep.lilacMix = 0;
-          ep.cardGlow = 1.0;
-          ep.gridOpacity = 1.0;
-
-          // Crystal prism peeks gracefully right behind the center card apex (Exact Storyboard Page 2!)
-          ep.prismOpacity = 0.96;
-          ep.prismScale = 0.92;
-          ep.prismPosY = 0.44;
-          ep.prismPosZ = -0.55;
-          ep.prismRotY = p * Math.PI * 2.0;
-          ep.prismRotX = 0.08;
-          ep.prismEmerald = 0;
-          ep.prismDispersion = 0.028;
-          ep.prismTintMix = 0.35;
-        }
       }
-    });
+      const activeItem = WORKS_PORTFOLIO[activeWorkIndex];
+      if (activeItem) ep.cardTintHex = activeItem.tintHex;
 
-    // PAGE 3: Pinned Emerald Matrix Crystal Prism Interlude + Curved Parabolic White Curtain Wipe (3 -> 4!)
-    ScrollTrigger.create({
-      trigger: "#page-emerald",
-      pin: true,
-      start: "top top",
-      end: "+=1200",
-      scrub: 0.45,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const p = self.progress;
-        const emIn = Math.min(1, p * 4.5);
-        const fill = document.getElementById("emeraldProgressFill");
-        if (fill) fill.style.width = `${Math.round(p * 100)}%`;
-
-        if (engine) {
-          const ep = engine.params;
-          ep.stripeIntensity = 0;
-          ep.heroTextOpacity = 0;
-          ep.worksTextOpacity = 0;
-          ep.servicesTextOpacity = 0;
-          ep.cardGlow = 0;
-          ep.lilacMix = 0;
-          ep.emeraldMix = emIn;
-          ep.gridOpacity = 1;
-
-          ep.prismOpacity = 1;
-          ep.prismScale = 1.05;
-          ep.prismPosY = 0.0;
-          ep.prismPosZ = 0.45;
-          ep.prismRotY = -0.32 + p * Math.PI * 1.45;
-          ep.prismRotX = -0.10 + Math.sin(p * Math.PI) * 0.22;
-          ep.prismEmerald = emIn;
-          ep.prismDispersion = 0.032;
-          ep.prismTintMix = 0;
-        }
-
-        // Final 28% of Page 3 pin: Curved 3D Parabolic White Curtain sweeps smoothly bottom-up into Page 4!
-        if (parabolicWipe) {
-          if (p > 0.72) {
-            const wp = (p - 0.72) / 0.28;
-            const yPct = 106 - wp * 114;
-            parabolicWipe.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
-          } else {
-            parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
-          }
-        }
-      },
-      onLeave: () => {
-        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
-      },
-      onLeaveBack: () => {
-        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
-      }
-    });
-
-    // PAGE 4: Pinned Pure White Black-Box Manifesto -> Blur Dissolve -> Rainbow Crystal Slit Tear (4 -> 5!)
-    ScrollTrigger.create({
-      trigger: "#page-about",
-      pin: true,
-      start: "top top",
-      end: "+=1500",
-      scrub: 0.45,
-      anticipatePin: 1,
-      onEnter: () => {
-        if (parabolicWipe) parabolicWipe.style.transform = "translate3d(0, 106%, 0)";
-        runManifestoTypewriter();
-      },
-      onEnterBack: () => {
-        runManifestoTypewriter();
-      },
-      onUpdate: (self) => {
-        const p = self.progress;
-        if (engine) {
-          engine.params.prismOpacity = 0;
-          engine.params.emeraldMix = 0;
-        }
-
-        const embossed = document.getElementById("aboutEmbossedPrism");
-        if (embossed) {
-          embossed.style.transform = `translate(-50%, -50%) perspective(800px) rotateY(${(-10 + p * 26).toFixed(1)}deg)`;
-        }
-
-        if (manifestoShell) {
-          if (p > 0.52) {
-            const bp = Math.min(1, (p - 0.52) / 0.16);
-            manifestoShell.style.opacity = String(1 - bp);
-            manifestoShell.style.filter = `blur(${(bp * 12).toFixed(1)}px)`;
-          } else {
-            manifestoShell.style.opacity = "1";
-            manifestoShell.style.filter = "none";
-          }
-        }
-
-        if (chromaticTear && chromaticSlit && chromaticSideTag) {
-          if (p > 0.62 && p < 0.98) {
-            chromaticTear.style.visibility = "visible";
-            const cp = (p - 0.62) / 0.36;
-            if (cp < 0.38) {
-              const sp = cp / 0.38;
-              chromaticTear.style.opacity = String(Math.min(1, sp * 1.4));
-              chromaticSlit.style.transform = `rotate(17deg) scaleX(${(0.35 + sp * 1.4).toFixed(2)})`;
-              chromaticSlit.style.filter = "blur(0.8px) saturate(1.45)";
-              chromaticSideTag.style.opacity = String(Math.sin(sp * Math.PI));
-            } else {
-              const ep = (cp - 0.38) / 0.62;
-              const scaleX = 1.75 + Math.pow(ep, 2.2) * 145;
-              const fadeOut = ep > 0.72 ? 1 - (ep - 0.72) / 0.28 : 1;
-              chromaticTear.style.opacity = String(Math.max(0, fadeOut));
-              chromaticSlit.style.transform = `rotate(${(17 - ep * 12).toFixed(1)}deg) scaleX(${scaleX.toFixed(1)})`;
-              chromaticSlit.style.filter = `blur(${(1 + ep * 18).toFixed(1)}px) saturate(1.85)`;
-              chromaticSideTag.style.opacity = "0";
-            }
-          } else {
-            chromaticTear.style.opacity = "0";
-            chromaticTear.style.visibility = "hidden";
-          }
-        }
-      },
-      onLeave: () => {
-        if (chromaticTear) {
-          chromaticTear.style.opacity = "0";
-          chromaticTear.style.visibility = "hidden";
-        }
-      },
-      onLeaveBack: () => {
-        if (chromaticTear) {
-          chromaticTear.style.opacity = "0";
-          chromaticTear.style.visibility = "hidden";
-        }
-      }
-    });
-
-    // PAGE 5: Pinned Services Giant Marquee + 3D Split-Stage Division Scrub + Exposure Flash (5 -> 6)
-    ScrollTrigger.create({
-      trigger: "#page-services",
-      pin: true,
-      start: "top top",
-      end: "+=1700",
-      scrub: 0.5,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const p = self.progress;
-        const targetDiv = Math.min(SERVICE_DIVISIONS.length - 1, Math.floor(p * SERVICE_DIVISIONS.length * 0.99));
-        if (targetDiv !== activeDivisionIndex) {
-          switchServiceDivision(targetDiv);
-        }
-
-        if (engine) {
-          const ep = engine.params;
-          ep.stripeIntensity = 0;
-          ep.heroTextOpacity = 0;
-          ep.worksTextOpacity = 0;
-          ep.emeraldMix = 0;
-          ep.cardGlow = 0;
-          ep.prismOpacity = 0;
-          ep.gridOpacity = 1;
-
-          ep.servicesTextOpacity = 0.16 * (1 - Math.max(0, (p - 0.85) * 6));
-          ep.servicesTextScale = 1.24 - Math.min(1, p * 3.5) * 0.24;
-          ep.servicesTextX = 0.5 - p * 1.6;
-          ep.lilacMix = p > 0.82 ? (p - 0.82) / 0.18 : 0;
-        }
-
-        const plane = document.getElementById("servicesPlane3D");
-        if (plane) {
-          const ry = 15 - p * 11;
-          plane.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(1.5deg)`;
-        }
-
-        if (exposureFlash) {
-          if (p > 0.88) {
-            const fp = (p - 0.88) / 0.12;
-            exposureFlash.style.opacity = String(Math.sin(fp * Math.PI) * 0.62);
-          } else {
-            exposureFlash.style.opacity = "0";
-          }
-        }
-      },
-      onLeave: () => {
-        if (exposureFlash) exposureFlash.style.opacity = "0";
-      }
-    });
-
-    // PAGE 6: Pinned Floating 3D Portal -> 100% Full-Bleed "grand entry" (locks full bleed by p=0.55!)
-    if (entryPortal) {
-      ScrollTrigger.create({
-        trigger: "#page-grand-entry",
-        pin: true,
-        start: "top top",
-        end: "+=1400",
-        scrub: 0.5,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          const p = self.progress;
-          // Expand smoothly from p=0 -> p=0.55, then HOLD full-bleed 100% through p=1.0!
-          const exp = Math.min(1, p / 0.55);
-          const ease = 1 - Math.pow(1 - exp, 2.2);
-          const sc = 0.48 + ease * 0.52;
-          const xp = (1 - ease) * 16;
-          const ry = (1 - ease) * -26;
-          const br = (1 - ease) * 14;
-          entryPortal.style.transform = `translate3d(${xp.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(2)}deg)`;
-          entryPortal.style.borderRadius = `${br.toFixed(1)}px`;
-
-          if (engine) {
-            engine.params.servicesTextOpacity = 0;
-            engine.params.prismOpacity = 0;
-            engine.params.lilacMix = Math.max(0, 1 - exp * 1.4);
-          }
-          if (entryOverlay) {
-            const textP = Math.max(0, Math.min(1, (p - 0.36) / 0.24));
-            entryOverlay.style.opacity = String(textP);
-            entryOverlay.style.transform = `translate3d(0, ${((1 - textP) * 22).toFixed(1)}px, 0)`;
-          }
-        }
-      });
-    }
-
-    return () => {
-      worksScrollTrigger = null;
-    };
-  });
-
-  // Mobile fallback triggers — cleanly resets hero WebGL state so zero bleed occurs on mobile!
-  mm.add("(max-width: 960px)", () => {
-    const resetMobileHero = () => {
-      if (!engine) return;
-      const ep = engine.params;
-      ep.stripeIntensity = 1;
-      ep.heroTextOpacity = 1;
-      ep.heroTextScale = 1;
-      ep.worksTextOpacity = 0;
-      ep.servicesTextOpacity = 0;
-      ep.emeraldMix = 0;
-      ep.lilacMix = 0;
-      ep.cardGlow = 0;
-      ep.gridOpacity = 1;
+      ep.cardGlow = 1.0;
+      ep.prismOpacity = isMob ? 0.85 : 0.96;
+      ep.prismScale = isMob ? 0.86 : 0.92;
+      ep.prismPosY = isMob ? 0.56 : 0.44;
+      ep.prismPosZ = -0.55;
+      ep.prismRotY = (isMob ? activeWorkIndex * 0.55 : p * Math.PI * 2.0);
+      ep.prismRotX = 0.08;
+      ep.prismDispersion = 0.028;
+      ep.prismTintMix = 0.35;
+    } else if (stage === "emerald") {
+      const p = sEmerald.p;
+      const emIn = Math.min(1, 0.25 + p * 3.2);
+      ep.emeraldMix = emIn;
       ep.prismOpacity = 1;
-      ep.prismScale = 1;
-      ep.prismPosY = -0.04;
+      ep.prismScale = isMob ? 1.0 : 1.05;
+      ep.prismPosY = 0;
       ep.prismPosZ = 0.45;
-      ep.prismRotY = 0;
-      ep.prismRotX = 0;
-      ep.prismEmerald = 0;
-      ep.prismDispersion = 0.022;
-      ep.prismTintMix = 0;
-    };
-    resetMobileHero();
+      ep.prismRotY = -0.32 + p * Math.PI * 1.45;
+      ep.prismRotX = -0.10 + Math.sin(p * Math.PI) * 0.22;
+      ep.prismEmerald = emIn;
+      ep.prismDispersion = 0.032;
+    } else if (stage === "about") {
+      // Pure opaque white page covers canvas completely -> sleep WebGL GPU!
+      ep.canvasCovered = true;
+    } else if (stage === "services") {
+      const p = sServices.p;
+      ep.servicesTextOpacity = 0.16 * (1 - Math.max(0, (p - 0.85) * 6));
+      ep.servicesTextScale = 1.22 - Math.min(1, p * 3.2) * 0.22;
+      ep.servicesTextX = 0.45 - p * 1.4;
+      ep.lilacMix = p > 0.82 ? (p - 0.82) / 0.18 : 0;
 
-    ScrollTrigger.create({
-      trigger: "#page-hero",
-      start: "top 60%",
-      end: "bottom 40%",
-      onEnter: resetMobileHero,
-      onEnterBack: resetMobileHero
-    });
-
-    ScrollTrigger.create({
-      trigger: "#page-works",
-      start: "top 60%",
-      end: "bottom 40%",
-      onEnter: () => {
-        if (engine) {
-          engine.params.stripeIntensity = 0;
-          engine.params.heroTextOpacity = 0;
-          engine.params.worksTextOpacity = 0;
-          engine.params.prismPosY = 0.52;
-          engine.params.cardGlow = 0.85;
-        }
-      },
-      onLeaveBack: resetMobileHero
-    });
-
-    ScrollTrigger.create({
-      trigger: "#page-emerald",
-      start: "top 65%",
-      end: "bottom 35%",
-      onEnter: () => {
-        if (engine) {
-          engine.params.emeraldMix = 1;
-          engine.params.prismEmerald = 1;
-          engine.params.prismOpacity = 1;
-          engine.params.prismPosY = 0;
-        }
-      },
-      onLeave: () => {
-        if (engine) {
-          engine.params.emeraldMix = 0;
-          engine.params.prismEmerald = 0;
-          engine.params.prismOpacity = 0;
-        }
-      },
-      onLeaveBack: () => {
-        if (engine) {
-          engine.params.emeraldMix = 0;
-          engine.params.prismEmerald = 0;
-        }
+      // Scrub divisions cleanly on both desktop and mobile!
+      const targetDiv = Math.min(SERVICE_DIVISIONS.length - 1, Math.floor(p * SERVICE_DIVISIONS.length * 0.99));
+      if (targetDiv !== activeDivisionIndex && (isDesktopPinned || p > 0.05)) {
+        switchServiceDivision(targetDiv);
       }
-    });
-
-    ScrollTrigger.create({
-      trigger: "#page-about",
-      start: "top 75%",
-      once: true,
-      onEnter: () => runManifestoTypewriter()
-    });
-
-    if (entryPortal) {
-      entryPortal.style.transform = "none";
-      entryPortal.style.borderRadius = "0px";
+    } else if (stage === "entry") {
+      const p = sEntry.p;
+      const exp = Math.min(1, p / 0.52);
+      ep.lilacMix = Math.max(0, 1 - exp * 1.5);
+      // Once full-bleed portal locks 100%, sleep WebGL GPU to save battery!
+      if (exp >= 0.99) ep.canvasCovered = true;
+    } else if (stage === "finale") {
+      // Solid obsidian finale covers canvas -> sleep WebGL GPU!
+      ep.canvasCovered = true;
     }
-    if (entryOverlay) {
-      entryOverlay.style.opacity = "1";
-      entryOverlay.style.transform = "none";
-    }
-  });
+  }
 
-  // PAGE 7: Obsidian Curtain Finale — Staggered Vertical Curtain Drop + Triangle Glide Lock-In!
-  gsap.from("#finaleCurtainLines i", {
-    scaleY: 0,
-    duration: 0.85,
-    stagger: 0.05,
-    ease: "power3.out",
-    scrollTrigger: {
-      trigger: "#page-finale",
-      start: "top 82%",
-      once: true
-    }
-  });
+  // --------------------------------------------------------------------------
+  // B. DETERMINISTIC DOM & TRANSITION OVERLAY UPDATES (ZERO STUCK OVERLAYS!)
+  // --------------------------------------------------------------------------
 
-  gsap.from("#finaleTriangle", {
-    xPercent: 45,
-    y: 60,
-    opacity: 0,
-    duration: 0.95,
-    ease: "expo.out",
-    scrollTrigger: {
-      trigger: "#page-finale",
-      start: "top 84%",
-      once: true
-    }
-  });
+  // 1. Page 1 Hero Updates fade
+  if (d.heroUpdates) {
+    const p = stage === "hero" ? sHero.p : 1;
+    d.heroUpdates.style.opacity = String(Math.max(0, 1 - p * 2.6));
+    d.heroUpdates.style.transform = `translate3d(0, ${(-p * 22).toFixed(1)}px, 0)`;
+  }
 
-  gsap.from("#finaleCadBackdrop", {
-    opacity: 0,
-    scale: 0.92,
-    duration: 1.0,
-    ease: "power2.out",
-    scrollTrigger: {
-      trigger: "#page-finale",
-      start: "top 80%",
-      once: true
+  // 2. Page 3 Emerald Progress Bar + Curved Parabolic White Wipe (STRICTLY GATED!)
+  if (d.emeraldFill) {
+    d.emeraldFill.style.width = `${Math.round((stage === "emerald" ? sEmerald.p : 0) * 100)}%`;
+  }
+  if (d.parabolicWipe) {
+    const showWipe = stage === "emerald" && sEmerald.p > 0.72 && sEmerald.p < 0.992;
+    if (showWipe) {
+      const wp = (sEmerald.p - 0.72) / 0.272;
+      const yPct = 104 - wp * 112;
+      d.parabolicWipe.style.visibility = "visible";
+      d.parabolicWipe.style.opacity = "1";
+      d.parabolicWipe.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
+    } else {
+      d.parabolicWipe.style.visibility = "hidden";
+      d.parabolicWipe.style.opacity = "0";
+      d.parabolicWipe.style.transform = "translate3d(0, 110%, 0)";
     }
-  });
+  }
 
-  gsap.from("#finaleContactCol > *", {
-    y: 22,
-    duration: 0.72,
-    stagger: 0.08,
-    ease: "power3.out",
-    scrollTrigger: {
-      trigger: "#page-finale",
-      start: "top 84%",
-      once: true
+  // 3. Page 4 White Manifesto Typewriter + Blur Dissolve + Rainbow Crystal Slit Tear (STRICTLY GATED!)
+  if (stage === "about" || (sAbout.inView && sAbout.rect && sAbout.rect.top < vh * 0.7)) {
+    startManifestoTypewriter();
+  }
+  if (d.aboutPrism) {
+    const p = stage === "about" ? sAbout.p : 0;
+    d.aboutPrism.style.transform = `translate(-50%, -50%) perspective(800px) rotateY(${(-10 + p * 26).toFixed(1)}deg)`;
+  }
+  if (d.manifestoShell) {
+    if (stage === "about" && sAbout.p > 0.54) {
+      const bp = Math.min(1, (sAbout.p - 0.54) / 0.16);
+      d.manifestoShell.style.opacity = String(1 - bp);
+      d.manifestoShell.style.filter = `blur(${(bp * 10).toFixed(1)}px)`;
+    } else {
+      d.manifestoShell.style.opacity = "1";
+      d.manifestoShell.style.filter = "none";
     }
-  });
+  }
+  if (d.chromaticTear && d.chromaticSlit && d.chromaticSideTag) {
+    const showTear = stage === "about" && sAbout.p > 0.62 && sAbout.p < 0.975;
+    if (showTear) {
+      const cp = (sAbout.p - 0.62) / 0.355;
+      d.chromaticTear.style.visibility = "visible";
+      if (cp < 0.38) {
+        const sp = cp / 0.38;
+        d.chromaticTear.style.opacity = String(Math.min(1, sp * 1.4));
+        d.chromaticSlit.style.transform = `rotate(17deg) scaleX(${(0.35 + sp * 1.4).toFixed(2)})`;
+        d.chromaticSlit.style.filter = "blur(0.6px) saturate(1.45)";
+        d.chromaticSideTag.style.opacity = String(Math.sin(sp * Math.PI));
+      } else {
+        const ep = (cp - 0.38) / 0.62;
+        const scaleX = 1.75 + Math.pow(ep, 2.2) * 140;
+        const fadeOut = ep > 0.72 ? 1 - (ep - 0.72) / 0.28 : 1;
+        d.chromaticTear.style.opacity = String(Math.max(0, fadeOut));
+        d.chromaticSlit.style.transform = `rotate(${(17 - ep * 12).toFixed(1)}deg) scaleX(${scaleX.toFixed(1)})`;
+        d.chromaticSlit.style.filter = `blur(${(1 + ep * 14).toFixed(1)}px) saturate(1.8)`;
+        d.chromaticSideTag.style.opacity = "0";
+      }
+    } else {
+      d.chromaticTear.style.visibility = "hidden";
+      d.chromaticTear.style.opacity = "0";
+      d.chromaticSideTag.style.opacity = "0";
+    }
+  }
+
+  // 4. Page 5 Services 3D Stage Tilt + Exposure Flash (STRICTLY GATED!)
+  if (d.servicesPlane) {
+    const p = stage === "services" ? sServices.p : 0;
+    const ry = isDesktopPinned ? 15 - p * 11 : 6 - p * 8;
+    d.servicesPlane.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(1.2deg)`;
+  }
+  if (d.exposureFlash) {
+    const showFlash = stage === "services" && sServices.p > 0.87 && sServices.p < 0.99;
+    if (showFlash) {
+      const fp = (sServices.p - 0.87) / 0.12;
+      d.exposureFlash.style.visibility = "visible";
+      d.exposureFlash.style.opacity = String((Math.sin(fp * Math.PI) * 0.55).toFixed(3));
+    } else {
+      d.exposureFlash.style.visibility = "hidden";
+      d.exposureFlash.style.opacity = "0";
+    }
+  }
+
+  // 5. Page 6 Floating 3D Portal -> Full-Bleed Expansion (Works on BOTH Desktop & Mobile!)
+  if (d.entryPortal && d.entryOverlay) {
+    const p = stage === "entry" ? sEntry.p : stage === "finale" ? 1 : 0;
+    const exp = Math.min(1, p / 0.52);
+    const ease = 1 - Math.pow(1 - exp, 2.2);
+
+    if (isDesktopPinned) {
+      const sc = 0.48 + ease * 0.52;
+      const xp = (1 - ease) * 16;
+      const ry = (1 - ease) * -26;
+      const br = (1 - ease) * 14;
+      d.entryPortal.style.transform = `translate3d(${xp.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(2)}deg)`;
+      d.entryPortal.style.borderRadius = `${br.toFixed(1)}px`;
+    } else {
+      // Smooth mobile portal bloom (scale 0.86 -> 1.0, radius 18px -> 0px)
+      const sc = 0.86 + ease * 0.14;
+      const br = (1 - ease) * 18;
+      d.entryPortal.style.transform = `scale(${sc.toFixed(4)})`;
+      d.entryPortal.style.borderRadius = `${br.toFixed(1)}px`;
+    }
+
+    const textP = Math.max(0, Math.min(1, (p - 0.28) / 0.28));
+    d.entryOverlay.style.opacity = String(textP.toFixed(3));
+    d.entryOverlay.style.transform = `translate3d(0, ${((1 - textP) * 20).toFixed(1)}px, 0)`;
+  }
+
+  // 6. Page 7 Finale fallback reveal near bottom of page
+  if (d.finale && !d.finale.classList.contains("is-revealed")) {
+    const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 200;
+    if (inFinale || nearBottom) d.finale.classList.add("is-revealed");
+  }
+
+  // 7. Atomic HUD Light/Dark Polarity (Exact physical overlap of white #page-about behind top 64px header!)
+  const aboutUnderHeader = !!(sAbout.rect && sAbout.rect.top <= 48 && sAbout.rect.bottom > 48);
+  const isLightHud = aboutUnderHeader && !(stage === "about" && sAbout.p > 0.78);
+  d.hudHeader?.classList.toggle("is-light-hud", isLightHud);
+  d.hudRuler?.classList.toggle("is-light-hud", isLightHud);
+  d.hudAudio?.classList.toggle("is-light-hud", isLightHud);
+
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+  if (d.rulerNeedle) d.rulerNeedle.style.top = `${(ratio * 100).toFixed(2)}%`;
+
+  const labelMap = {
+    hero: "TOP",
+    works: "WORKS",
+    emerald: "WORKS",
+    about: "ABOUT",
+    services: "SERVICES",
+    entry: "ENTRY",
+    finale: "CLOSE"
+  };
+  const navMap = {
+    hero: "hero",
+    works: "works",
+    emerald: "works",
+    about: "about",
+    services: "works",
+    entry: "entry",
+    finale: "entry"
+  };
+  if (d.rulerLabel) d.rulerLabel.textContent = labelMap[stage] || "TOP";
+  d.navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.section === navMap[stage]));
+  d.hudGimbal?.classList.toggle("is-hidden-hud", stage !== "hero" && stage !== "works");
+  d.hudRuler?.classList.toggle("is-hidden-hud", stage === "entry" || stage === "finale");
 }
 
-// Sequential Character-by-Character Terminal Typewriter Inside Growing Black Boxes (Page 4!)
-function runManifestoTypewriter() {
-  if (manifestoTyped) return;
-  manifestoTyped = true;
+// ============================================================================
+// 7. ZERO-LEAK rAF MANIFESTO TYPEWRITER (PAGE 4)
+// ============================================================================
+function startManifestoTypewriter() {
+  if (manifestoState !== "idle") return;
+  manifestoState = "typing";
 
   const lines = [
     document.getElementById("mLine1"),
@@ -1000,40 +935,77 @@ function runManifestoTypewriter() {
     document.getElementById("mLine3")
   ].filter(Boolean);
 
-  let delay = 60;
-  lines.forEach((el) => {
-    const fullText = el.dataset.text || "";
-    el.textContent = "";
-    for (let c = 1; c <= fullText.length; c++) {
-      const charDelay = delay;
-      setTimeout(() => {
-        el.textContent = fullText.slice(0, c);
-      }, charDelay);
-      delay += 22;
-    }
-    delay += 110;
-  });
+  const texts = lines.map((el) => el.dataset.text || "");
+  const totalChars = texts.reduce((acc, t) => acc + t.length, 0);
+  const CHAR_MS = 22;
+  const startTime = performance.now();
 
-  setTimeout(() => {
-    document.getElementById("aboutSubCaption")?.classList.add("is-visible");
-  }, delay + 60);
+  function step(now) {
+    const charsShown = Math.floor((now - startTime) / CHAR_MS);
+    let remaining = charsShown;
+
+    for (let i = 0; i < lines.length; i++) {
+      const t = texts[i];
+      const count = Math.max(0, Math.min(t.length, remaining));
+      lines[i].textContent = t.slice(0, count);
+      remaining -= t.length + 4; // subtle line pause
+    }
+
+    if (charsShown < totalChars + 14) {
+      requestAnimationFrame(step);
+    } else {
+      manifestoState = "done";
+      document.getElementById("aboutSubCaption")?.classList.add("is-visible");
+    }
+  }
+
+  requestAnimationFrame(step);
 }
 
 // ============================================================================
-// 5. POINTER PERSPECTIVE 3D GIMBAL & BACKDROP PARALLAX
+// 8. PAGE 7 DETERMINISTIC INTERSECTION OBSERVER REVEAL
+// ============================================================================
+function initFinaleReveal() {
+  const finale = document.getElementById("page-finale");
+  if (!finale) return;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            finale.classList.add("is-revealed");
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(finale);
+  } else {
+    finale.classList.add("is-revealed");
+  }
+}
+
+// ============================================================================
+// 9. POINTER PERSPECTIVE GIMBAL & PARALLAX
 // ============================================================================
 function initPointerGimbal() {
-  window.addEventListener("pointermove", (e) => {
-    const nx = (e.clientX / window.innerWidth) * 2 - 1;
-    const ny = (e.clientY / window.innerHeight) * 2 - 1;
-    if (engine) engine.setPointer(nx, ny);
+  // Fine-pointer parallax only (keeps mobile touch scroll 100% crisp)
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "touch") return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      if (engine) engine.setPointer(nx, ny);
 
-    // Subtle atmospheric depth parallax on Page 6 Grand Entry dreamscape
-    const entryImg = document.getElementById("entryBackdropImg");
-    if (entryImg) {
-      entryImg.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 9).toFixed(1)}px, 0)`;
-    }
-  });
+      const entryImg = document.getElementById("entryBackdropImg");
+      if (entryImg && pyroVisible) {
+        entryImg.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 9).toFixed(1)}px, 0)`;
+      }
+    },
+    { passive: true }
+  );
 
   document.getElementById("resetGimbalBtn")?.addEventListener("click", () => {
     if (engine) engine.resetPointer();
@@ -1043,7 +1015,7 @@ function initPointerGimbal() {
 }
 
 function syncGimbalVisuals() {
-  if (!engine) return;
+  if (!engine || !isDesktopPinned) return;
   const { x, y } = engine.getPointer();
   const cross = document.getElementById("gimbalCrosshair");
   const eqX = document.getElementById("gimbalEqX");
@@ -1054,30 +1026,38 @@ function syncGimbalVisuals() {
 }
 
 // ============================================================================
-// 6. PAGE 6 SUBTLE RISING COLD-PYRO SPARKLE PARTICLES
+// 10. INTERSECTION-GATED COLD-PYRO SPARK PARTICLES (ZERO IDLE CPU LEAK!)
 // ============================================================================
 function initPyroParticles() {
+  const section = document.getElementById("page-grand-entry");
   const canvas = document.getElementById("pyroParticlesCanvas");
-  if (!canvas) return;
+  if (!section || !canvas) return;
+
   const ctx = canvas.getContext("2d");
+  let rafId = 0;
 
   const resize = () => {
     canvas.width = canvas.offsetWidth || window.innerWidth;
     canvas.height = canvas.offsetHeight || window.innerHeight;
   };
   resize();
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", resize, { passive: true });
 
-  const sparks = Array.from({ length: 42 }, () => ({
-    x: Math.random(),
+  const count = window.innerWidth <= 960 ? 22 : 38;
+  const sparks = Array.from({ length: count }, () => ({
+    x: 0.14 + Math.random() * 0.72,
     y: 0.62 + Math.random() * 0.38,
-    vy: 0.0007 + Math.random() * 0.0014,
+    vy: 0.0008 + Math.random() * 0.0014,
     vx: (Math.random() - 0.5) * 0.00045,
-    size: 1.1 + Math.random() * 2.0,
+    size: 1.1 + Math.random() * 1.9,
     alpha: Math.random()
   }));
 
   function tick() {
+    if (!pyroVisible || document.hidden) {
+      rafId = 0;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const s of sparks) {
       s.y -= s.vy;
@@ -1093,13 +1073,26 @@ function initPyroParticles() {
       ctx.arc(s.x * canvas.width, s.y * canvas.height, s.size, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        pyroVisible = entries[0]?.isIntersecting || false;
+        if (pyroVisible && !rafId) {
+          resize();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(section);
+  }
 }
 
 // ============================================================================
-// 7. WEB AUDIO API AMBIENT CINEMA SOUND ENGINE
+// 11. WEB AUDIO API AMBIENT SOUND ENGINE
 // ============================================================================
 function initAmbientAudio() {
   const enableBtn = document.getElementById("enableSoundBtn");
@@ -1114,7 +1107,6 @@ function initAmbientAudio() {
       masterGain.gain.value = 0.0001;
       masterGain.connect(audioCtx.destination);
 
-      // Subtle architectural crystalline chord pad (D2 + A2 + E3)
       [73.42, 110.0, 164.81].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -1154,7 +1146,6 @@ function initAmbientAudio() {
     if (soundEnabled) muteSound();
     else startSound();
   });
-
   muteBtn?.addEventListener("click", muteSound);
 }
 
@@ -1173,7 +1164,7 @@ function playClickChime(freq = 520) {
 }
 
 // ============================================================================
-// 8. MODALS: CASE STUDY LIGHTBOX & DIRECT WHATSAPP BEST-DEAL QUOTE FORM
+// 12. MODALS: CASE STUDY LIGHTBOX & DIRECT WHATSAPP BEST-DEAL QUOTE FORM
 // ============================================================================
 function initModals() {
   const projectModal = document.getElementById("projectModal");
@@ -1198,7 +1189,6 @@ function initModals() {
     if (e.key === "Escape") closeAll();
   });
 
-  // Global triggers
   document.getElementById("openQuoteBtn")?.addEventListener("click", () => openQuoteModal());
   document.getElementById("bookGrandEntryBtn")?.addEventListener("click", () => openQuoteModal("Grand Welcome Entry"));
   document.getElementById("finaleWhatsAppBtn")?.addEventListener("click", () => openQuoteModal());
