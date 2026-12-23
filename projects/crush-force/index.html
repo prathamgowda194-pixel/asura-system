@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#141122" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>CRUSH FORCE — Bite &amp; Hydraulic Crush Test</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-C0FCRkTo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DsXlHXgP.css">
+  </head>
+  <body>
+    <main id="app">
+      <div id="phone-stage">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Minimal Top Corner Utility Pills (Coins + Sound + Fullscreen) -->
+        <div id="top-bar">
+          <div id="coin-pill">
+            <span class="coin-dot"></span>
+            <span id="coin-val">0</span>
+          </div>
+          <div class="top-right-btns">
+            <button id="btn-arena-switch" class="mini-pill" title="Switch Arena">KITCHEN</button>
+            <button id="btn-track-switch" class="mini-pill accent" title="Beasts / Machines">BEASTS</button>
+            <button id="btn-mute" class="mini-icon" title="Sound">🔊</button>
+          </div>
+        </div>
+
+        <!-- Bottom Action Dock (Rests Cleanly Over Blurred Foreground Counter!) -->
+        <div id="bottom-dock">
+          <div id="hold-hint-row">
+            <div id="stamina-pips" aria-label="Bite stamina">
+              <span class="pip on"></span>
+              <span class="pip on"></span>
+              <span class="pip on"></span>
+            </div>
+            <div id="combo-pill" class="hidden">x2.5 CRIT!</div>
+            <div id="hold-prompt">HOLD ANYWHERE · RELEASE IN GOLD ZONE!</div>
+          </div>
+
+          <div id="upgrade-row">
+            <button id="btn-upg-force" class="upg-btn">
+              <span class="upg-top">FORCE <b id="lbl-force-lv">Lv.1</b></span>
+              <span class="upg-sub" id="lbl-force-cost">25 🪙</span>
+            </button>
+            <button id="btn-upg-crit" class="upg-btn">
+              <span class="upg-top">CRIT <b id="lbl-crit-lv">Lv.1</b></span>
+              <span class="upg-sub" id="lbl-crit-cost">30 🪙</span>
+            </button>
+            <button id="btn-evolve" class="upg-btn evolve">
+              <span class="upg-top" id="lbl-evolve-name">EVOLVE</span>
+              <span class="upg-sub" id="lbl-evolve-cost">80 🪙</span>
+            </button>
+            <button id="btn-roster" class="upg-btn roster">
+              <span class="upg-top">ROSTER</span>
+              <span class="upg-sub" id="lbl-roster-count">1/22</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Title Intro Overlay (Clean, Punchy, Zero Clutter!) -->
+        <section id="overlay-title" class="overlay">
+          <div class="title-card">
+            <div class="title-badge">VIRAL BITE &amp; HYDRAULIC TEST</div>
+            <h1 class="game-title">CRUSH<br /><span>FORCE</span></h1>
+            <p class="title-sub">
+              Hold to build KG force. Release inside the <b>GOLD ZONE</b> for a 2.5× Critical Snap.
+              Can anything break the <b>Nokia 3310</b> or <b>55M KG Anvil</b>?
+            </p>
+            <div class="title-modes">
+              <button id="btn-play-beasts" class="cta-main">PLAY BITE FORCE</button>
+              <button id="btn-play-machines" class="cta-alt">PLAY HYDRAULIC MACHINES</button>
+            </div>
+            <div class="title-arenas">
+              <button class="arena-chip active" data-arena="kitchen">🍳 KITCHEN · NOKIA</button>
+              <button class="arena-chip" data-arena="gym">🏋️ GYM · OLD TV</button>
+              <button class="arena-chip" data-arena="workshop">🔧 WORKSHOP · ANVIL</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Run Failed / Milestone Modal with Instant Upgrade & Shareable Peak-KG Card! -->
+        <section id="overlay-result" class="overlay hidden">
+          <div class="result-card">
+            <div id="res-kicker" class="res-kicker">TOO WEAK!</div>
+            <h2 id="res-title" class="res-title">STOPPED AT WALNUT</h2>
+            <div class="res-stats">
+              <div class="stat-box">
+                <span class="stat-lbl">PEAK FORCE</span>
+                <strong id="res-peak">0 KG</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">OBJECTS CRUSHED</span>
+                <strong id="res-crushed">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">COINS EARNED</span>
+                <strong id="res-coins" class="gold">+0</strong>
+              </div>
+            </div>
+            <div id="res-tip" class="res-tip">Upgrade FORCE or evolve your crusher to shatter it!</div>
+            <div class="res-actions">
+              <button id="btn-retry" class="cta-main">CRUSH AGAIN</button>
+              <button id="btn-res-evolve" class="cta-gold hidden">EVOLVE NEXT CRUSHER</button>
+              <div class="res-row-2">
+                <button id="btn-share-card" class="cta-dark">📸 SAVE RECORD CARD</button>
+                <button id="btn-res-roster" class="cta-dark">📋 ROSTER &amp; ARENAS</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Roster & Arena Selector Drawer -->
+        <section id="overlay-roster" class="overlay hidden">
+          <div class="drawer-card">
+            <div class="drawer-head">
+              <h2>CRUSHERS &amp; ARENAS</h2>
+              <button id="btn-roster-close" class="mini-icon">✕</button>
+            </div>
+            <div class="drawer-arenas" id="drawer-arenas"></div>
+            <div class="drawer-tabs">
+              <button class="dtab active" data-track="beasts">BITE BEASTS (15)</button>
+              <button class="dtab" data-track="machines">MACHINES (8)</button>
+            </div>
+            <div class="roster-grid" id="roster-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
