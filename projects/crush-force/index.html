@@ -6,44 +6,137 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#141122" />
+    <meta name="theme-color" content="#101830" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>CRUSH FORCE — 160+ Levels, 520 Crushers &amp; 60 Holo Cards</title>
+    <title>CRUSH FORCE — Endless Bite &amp; Hydraulic Crush Arena</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@700;800;900&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-BVgEBsIR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dth_fahN.css">
+    <script type="module" crossorigin src="./assets/index-Dl5Yd9jG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DhGw8vgB.css">
   </head>
   <body>
     <main id="app">
       <div id="phone-stage">
-        <!-- ══════════ LAYER 2: PURE UNCLUTTERED GAMEPLAY STAGE ══════════ -->
-        <div id="play-shell">
-          <canvas id="game-canvas"></canvas>
+        <!-- ALWAYS-ALIVE 60FPS 2D ILLUSTRATED STAGE (Drives BOTH AAA Landing Screen & Gameplay!) -->
+        <canvas id="game-canvas"></canvas>
 
-          <!-- Minimal 3-Item Gameplay Top Bar (ZERO clutter!) -->
-          <div id="play-top-bar">
-            <button id="btn-back-hub" class="mini-pill back-btn" type="button">← LEVELS</button>
-            <div class="coin-pill">
-              <span class="coin-dot"></span>
-              <span id="play-coin-val">0</span>
-              <span class="key-sep">🔑<b id="play-key-val">0</b></span>
+        <!-- ══════════ 1. AAA ILLUSTRATED LIVE-CANVAS LANDING / MAIN SCREEN ══════════ -->
+        <section id="home-screen">
+          <!-- Soft top & bottom stadium lighting vignette (center stage stays 100% crisp!) -->
+          <div class="home-vignette"></div>
+
+          <!-- AAA Beveled Metallic Top Resource Bar -->
+          <header class="aaa-top-bar">
+            <div class="res-capsules">
+              <div class="res-cap gold">
+                <span class="cap-orb coin-orb"></span>
+                <b id="home-coin-val">0</b>
+              </div>
+              <div class="res-cap cyan">
+                <span class="cap-svg" data-ico="key"></span>
+                <b id="home-key-val">0</b>
+              </div>
             </div>
-            <button id="btn-play-mute" class="mini-icon" type="button" title="Sound">🔊</button>
+            <div class="top-right-grp">
+              <button id="btn-home-rank" class="rank-crest" type="button">
+                <span class="cap-svg" data-ico="shield"></span>
+                <span class="rc-stack">
+                  <b id="home-player-lv">LV.1</b>
+                  <small id="home-league-cr">1000 CR</small>
+                </span>
+              </button>
+              <button id="btn-home-mute" class="aaa-sq-btn" type="button" aria-label="Sound">
+                <span class="cap-svg" data-ico="soundOn"></span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Bold 3D Extruded AAA Cartoon Game Logo -->
+          <div class="hero-logo-wrap">
+            <div class="logo-sunburst"></div>
+            <h1 class="aaa-logo" aria-label="CRUSH FORCE">
+              <span class="logo-top">CRUSH</span>
+              <span class="logo-bot">FORCE</span>
+            </h1>
+            <div class="logo-ribbon">520 CRUSHERS · 160 LEVELS · 60 HOLO CARDS</div>
           </div>
 
-          <!-- Tiny Non-Blocking Top-Right Achievement Chip (NEVER covers Force Meter!) -->
+          <!-- Brawl Stars-Style Clean Floating Side Action Ribbons (ZERO center clutter!) -->
+          <div class="side-ribbons left">
+            <button id="btn-open-roster" class="side-rib blue" type="button">
+              <span class="rib-ico" data-ico="hangar"></span>
+              <span class="rib-txt"><b>HANGAR</b><small id="home-roster-sub">3/520</small></span>
+            </button>
+            <button id="btn-open-cards" class="side-rib violet" type="button">
+              <span class="rib-ico" data-ico="cards"></span>
+              <span class="rib-txt"><b>TCG CARDS</b><small id="home-cards-sub">0/60</small></span>
+              <em id="home-card-dot" class="rib-badge hidden">0</em>
+            </button>
+          </div>
+
+          <div class="side-ribbons right">
+            <button id="btn-open-levels" class="side-rib green" type="button">
+              <span class="rib-ico" data-ico="map"></span>
+              <span class="rib-txt"><b>LEVELS</b><small id="home-lv-sub">LV.1/160</small></span>
+            </button>
+            <button id="btn-open-modes" class="side-rib crimson" type="button">
+              <span class="rib-ico" data-ico="bolt"></span>
+              <span class="rib-txt"><b>6 MODES</b><small>BLITZ · RAID</small></span>
+            </button>
+            <button id="btn-open-guide" class="side-rib slate" type="button">
+              <span class="rib-ico" data-ico="trophy"></span>
+              <span class="rib-txt"><b>LEAGUES</b><small>GUIDE</small></span>
+            </button>
+          </div>
+
+          <!-- Bottom Center Hero Launch Console -->
+          <div class="home-launch-dock">
+            <div class="active-hero-chip">
+              <span class="ahc-left">
+                <b id="home-crusher-name">HUMAN</b>
+                <small id="home-crusher-kg">65 KG MAX · GOLD MAGNET</small>
+              </span>
+              <span class="ahc-right" id="home-level-chip">LEVEL 1 · 10 VARIANTS</span>
+            </div>
+            <button id="btn-home-play" class="aaa-hero-play" type="button">
+              <span class="play-svg" data-ico="play"></span>
+              <span class="play-copy">
+                <b id="home-play-title">PLAY LEVEL 1</b>
+                <small id="home-play-sub">CH.1 SUBURBAN KITCHEN · 10 PRODUCTS</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ══════════ 2. PURE ZERO-CLUTTER GAMEPLAY HUD OVERLAY ══════════ -->
+        <section id="play-ui" class="hidden">
+          <div id="play-top-bar">
+            <button id="btn-back-home" class="aaa-pill-btn" type="button">
+              <span class="cap-svg" data-ico="back"></span>
+              <span>HOME</span>
+            </button>
+            <div class="res-capsules compact">
+              <div class="res-cap gold"><span class="cap-orb coin-orb"></span><b id="play-coin-val">0</b></div>
+              <div class="res-cap cyan"><span class="cap-svg" data-ico="key"></span><b id="play-key-val">0</b></div>
+            </div>
+            <button id="btn-play-mute" class="aaa-sq-btn" type="button" aria-label="Sound">
+              <span class="cap-svg" data-ico="soundOn"></span>
+            </button>
+          </div>
+
+          <!-- Tiny Non-Blocking Top-Right Achievement Chip (NEVER near Force Meter!) -->
           <button id="card-chip" class="card-chip hidden" type="button">
-            <span>🃏</span><b id="card-chip-txt">NEW CARD!</b>
+            <span class="cap-svg" data-ico="cards"></span>
+            <b id="card-chip-txt">NEW HOLO CARD!</b>
           </button>
 
-          <!-- Clean Single-Row Bottom Gameplay Pedal (NO Upgrade/Roster clutter!) -->
+          <!-- Clean Single-Row Bottom Gameplay Pedal -->
           <div id="play-dock">
             <div id="stamina-pips" aria-label="Bite stamina">
               <span class="pip on"></span>
@@ -51,288 +144,246 @@
               <span class="pip on"></span>
             </div>
             <div id="combo-pill" class="hidden">2× STREAK!</div>
-            <button id="btn-hold-crush" class="hold-pedal" type="button">
+            <button id="btn-hold-crush" class="aaa-hold-pedal" type="button">
               <span id="lbl-hold-main">HOLD TO BITE!</span>
               <span id="lbl-hold-sub">RELEASE IN GOLD ZONE (2.5× CRIT)</span>
             </button>
           </div>
-        </div>
+        </section>
 
-        <!-- ══════════ LAYER 1: CLEAN PLAY STORE HOME HUB (5 TABS) ══════════ -->
-        <section id="hub-shell">
-          <!-- Clean Hub Top Header -->
-          <header id="hub-header">
-            <div class="coin-pill">
-              <span class="coin-dot"></span>
-              <span id="hub-coin-val">0</span>
-              <span class="key-sep">🔑<b id="hub-key-val">0</b></span>
+        <!-- ══════════ 3. AAA SUB-SCREEN A: WINDING S-CURVE 160-LEVEL MAP ══════════ -->
+        <section id="screen-levels" class="aaa-screen hidden">
+          <div class="screen-header blue-hdr">
+            <button class="aaa-sq-btn btn-screen-home" type="button"><span class="cap-svg" data-ico="back"></span></button>
+            <div class="sh-title">
+              <h2>CAMPAIGN MAP</h2>
+              <small id="map-chapter-stars">0 / 30 STARS · 10 VARIANTS / LEVEL</small>
             </div>
-            <div class="hub-brand">CRUSH<span>FORCE</span></div>
-            <div class="hub-right">
-              <div class="rank-pill" id="hub-rank-pill">
-                <span class="rank-top">
-                  <b id="hub-player-lv">LV.1</b>
-                  <span id="hub-league">🛡️ 1000</span>
-                </span>
-                <span class="xp-track"><span id="hub-xp-fill"></span></span>
-              </div>
-              <button id="btn-hub-mute" class="mini-icon" type="button">🔊</button>
+            <div class="sh-spacer"></div>
+          </div>
+
+          <div class="chapter-ribbon">
+            <button id="btn-ch-prev" class="aaa-sq-btn sm" type="button">◀</button>
+            <div class="cr-mid">
+              <b id="lbl-chapter-title">CH.1 · SUBURBAN KITCHEN</b>
+              <small id="lbl-chapter-range">LEVELS 1 – 10</small>
             </div>
-          </header>
+            <button id="btn-ch-next" class="aaa-sq-btn sm" type="button">▶</button>
+          </div>
 
-          <!-- TAB 1: 160-LEVEL CAMPAIGN ROADMAP -->
-          <div id="tab-levels" class="hub-tab active">
-            <!-- Active Crusher Hero Banner -->
-            <div class="hero-loadout">
-              <canvas id="hero-crusher-canvas" width="112" height="84"></canvas>
-              <div class="hero-info">
-                <span class="hero-kicker" id="hero-rarity">COMMON · BEAST #2</span>
-                <strong id="hero-name">HUMAN</strong>
-                <span class="hero-stats" id="hero-stats">65 KG MAX · GOLD MAGNET</span>
-              </div>
-              <button id="btn-hero-swap" class="mini-pill gold-pill" type="button">UPGRADE</button>
-            </div>
-
-            <!-- Chapter Navigator across all 16 Biomes! -->
-            <div class="chapter-bar">
-              <button id="btn-ch-prev" class="mini-icon" type="button">◀</button>
-              <div class="chapter-meta">
-                <b id="lbl-chapter-title">CH.1 · SUBURBAN KITCHEN</b>
-                <small id="lbl-chapter-stars">★ 0 / 30 STARS</small>
-              </div>
-              <button id="btn-ch-next" class="mini-icon" type="button">▶</button>
-            </div>
-
-            <!-- 10-Level Visual Campaign Grid -->
-            <div id="level-grid" class="level-grid"></div>
-
-            <!-- Selected Level Preview + ONE Giant Clear PLAY Button -->
-            <div class="level-launch-card">
-              <div class="ll-left">
-                <canvas id="lv-preview-obj" width="84" height="84"></canvas>
-                <div>
-                  <span class="ll-kicker" id="ll-kicker">LEVEL 1 · STAGE 1/10</span>
-                  <strong id="ll-obj-name">FARM EGG</strong>
-                  <small id="ll-req-kg">BREAKS AT 22 KG</small>
-                </div>
-              </div>
-              <button id="btn-play-level" class="cta-main ll-play-btn" type="button">▶ PLAY LV.1</button>
+          <!-- Winding S-Curve Illustrated Level Road! -->
+          <div id="winding-map-scroll" class="winding-map-scroll">
+            <div id="winding-map-canvas" class="winding-map-canvas">
+              <svg id="winding-road-svg" class="winding-road-svg" viewBox="0 0 460 660" preserveAspectRatio="none"></svg>
+              <div id="winding-nodes" class="winding-nodes"></div>
             </div>
           </div>
 
-          <!-- TAB 2: 6 CRAZY SPECIAL MODES (EACH EXPLAINED BEFORE YOU PLAY!) -->
-          <div id="tab-modes" class="hub-tab">
-            <div class="section-head">
-              <h2>⚡ 6 SPECIAL GAME MODES</h2>
-              <p>Tap any mode to read its exact rules, risks &amp; rewards before playing!</p>
-            </div>
-            <div id="hub-modes-grid" class="modes-grid"></div>
-          </div>
-
-          <!-- TAB 3: UPGRADES & 520-CRUSHER HANGAR -->
-          <div id="tab-roster" class="hub-tab">
-            <div class="hangar-upgrades">
-              <button id="btn-upg-force" class="hangar-upg" type="button">
-                <span class="hu-top">💪 FORCE <b id="lbl-force-lv">Lv.1</b></span>
-                <span class="hu-desc">+22% Crush KG</span>
-                <span class="hu-cost" id="lbl-force-cost">75 🪙</span>
-              </button>
-              <button id="btn-upg-crit" class="hangar-upg" type="button">
-                <span class="hu-top">⚡ CRIT <b id="lbl-crit-lv">Lv.1</b></span>
-                <span class="hu-desc">+22% Gold Multiplier</span>
-                <span class="hu-cost" id="lbl-crit-cost">110 🪙</span>
-              </button>
-            </div>
-
-            <div class="ascend-bar">
-              <div>
-                <b id="ascend-title">ASCENSION TIER 0 (×1.00 FORCE)</b>
-                <small id="ascend-desc">Reach Lv.12 or beat 3 Chapter Bosses for permanent ×1.55 Power!</small>
+          <!-- Selected Level Launch Bar -->
+          <div class="map-launch-bar">
+            <div class="mlb-left">
+              <canvas id="lv-preview-obj" width="84" height="84"></canvas>
+              <div class="mlb-info">
+                <span class="mlb-tag" id="ll-kicker">LEVEL 1 · 10 VARIANTS</span>
+                <strong id="ll-obj-name">BOSS: FARM EGG</strong>
+                <small id="ll-req-kg">PEAK TARGET 22 KG</small>
               </div>
-              <button id="btn-ascend" class="ascend-btn" type="button" disabled>ASCEND</button>
             </div>
+            <button id="btn-map-play" class="aaa-btn gold sm-play" type="button">
+              <span class="cap-svg" data-ico="play"></span>
+              <span id="btn-map-play-lbl">PLAY LV.1</span>
+            </button>
+          </div>
+        </section>
 
-            <div class="seg-tabs">
-              <button class="dtab active" data-rtrack="beasts" type="button">🦖 BEASTS (320)</button>
-              <button class="dtab" data-rtrack="machines" type="button">⚙️ MACHINES (200)</button>
+        <!-- ══════════ 4. AAA SUB-SCREEN B: 6 SPECIAL ARCADE MODES ══════════ -->
+        <section id="screen-modes" class="aaa-screen hidden">
+          <div class="screen-header crimson-hdr">
+            <button class="aaa-sq-btn btn-screen-home" type="button"><span class="cap-svg" data-ico="back"></span></button>
+            <div class="sh-title">
+              <h2>SPECIAL ARENA MODES</h2>
+              <small>Tap any mode to view its full tactical briefing first</small>
             </div>
+            <div class="sh-spacer"></div>
+          </div>
+          <div id="modes-poster-grid" class="modes-poster-grid"></div>
+        </section>
 
-            <div class="roster-tools">
-              <input id="roster-search" type="search" placeholder="Search 520 crushers (T-Rex, Dragon, Plasma)..." />
-              <select id="roster-rarity">
-                <option value="all">ALL RARITIES</option>
-                <option value="common">COMMON</option>
-                <option value="rare">RARE</option>
-                <option value="epic">EPIC</option>
-                <option value="legendary">LEGENDARY</option>
-                <option value="mythic">MYTHIC</option>
-                <option value="omega">OMEGA</option>
-              </select>
+        <!-- ══════════ 5. AAA SUB-SCREEN C: 520-CRUSHER & UPGRADE HANGAR ══════════ -->
+        <section id="screen-roster" class="aaa-screen hidden">
+          <div class="screen-header cobalt-hdr">
+            <button class="aaa-sq-btn btn-screen-home" type="button"><span class="cap-svg" data-ico="back"></span></button>
+            <div class="sh-title">
+              <h2>520 CRUSHER HANGAR</h2>
+              <small id="hangar-owned-sub">3 / 520 Unlocked · Upgrade Force &amp; Crit</small>
             </div>
-
-            <div id="roster-grid" class="roster-grid"></div>
-
-            <div class="roster-pager">
-              <button id="btn-page-prev" class="mini-pill" type="button">◀ PREV</button>
-              <span id="lbl-page-info">PAGE 1 / 16</span>
-              <button id="btn-page-next" class="mini-pill" type="button">NEXT ▶</button>
-            </div>
+            <div class="res-cap gold mini"><span class="cap-orb coin-orb"></span><b id="hangar-coin-val">0</b></div>
           </div>
 
-          <!-- TAB 4: 60 AUTHENTIC PHYSICAL POKÉMON TCG HOLOGRAPHIC BINDER -->
-          <div id="tab-cards" class="hub-tab">
-            <div class="section-head compact">
-              <h2>🃏 HOLOGRAPHIC TCG BINDER</h2>
-              <p id="cards-progress-sub">0 / 60 Collected · Tap any physical card to tilt in 3D!</p>
-            </div>
-            <div class="seg-tabs three">
-              <button class="ctab active" data-cfilter="all" type="button">ALL (60)</button>
-              <button class="ctab" data-cfilter="unlocked" type="button">COLLECTED</button>
-              <button class="ctab" data-cfilter="rare" type="button">EX / GOLD / OMEGA</button>
-            </div>
-            <div id="cards-grid" class="cards-grid"></div>
+          <!-- Glossy 3D Arcade Upgrade Levers -->
+          <div class="hangar-upgrade-bar">
+            <button id="btn-upg-force" class="aaa-upg-lever emerald" type="button">
+              <span class="ul-top"><span class="cap-svg" data-ico="upgrade"></span> FORCE <b id="lbl-force-lv">Lv.1</b></span>
+              <span class="ul-sub">+22% Crush Power</span>
+              <span class="ul-cost" id="lbl-force-cost">75 COINS</span>
+            </button>
+            <button id="btn-upg-crit" class="aaa-upg-lever amber" type="button">
+              <span class="ul-top"><span class="cap-svg" data-ico="bolt"></span> CRIT <b id="lbl-crit-lv">Lv.1</b></span>
+              <span class="ul-sub">+22% Gold Multiplier</span>
+              <span class="ul-cost" id="lbl-crit-cost">110 COINS</span>
+            </button>
           </div>
 
-          <!-- TAB 5: RANKS, LEAGUES & HOW TO PLAY GUIDE -->
-          <div id="tab-guide" class="hub-tab">
+          <div class="ascend-banner">
+            <div>
+              <b id="ascend-title">ASCENSION TIER 0 (×1.00 FORCE)</b>
+              <small id="ascend-desc">Reach Lv.12 or beat 3 Chapter Bosses for permanent ×1.55 Power!</small>
+            </div>
+            <button id="btn-ascend" class="aaa-btn violet xs" type="button" disabled>ASCEND</button>
+          </div>
+
+          <div class="aaa-seg-bar">
+            <button class="seg-btn active" data-rtrack="beasts" type="button">BEASTS (320)</button>
+            <button class="seg-btn" data-rtrack="machines" type="button">MACHINES (200)</button>
+          </div>
+
+          <div class="roster-tools">
+            <input id="roster-search" type="search" placeholder="Search 520 crushers (T-Rex, Dragon, Plasma)..." />
+            <select id="roster-rarity">
+              <option value="all">ALL RARITIES</option>
+              <option value="common">COMMON</option>
+              <option value="rare">RARE</option>
+              <option value="epic">EPIC</option>
+              <option value="legendary">LEGENDARY</option>
+              <option value="mythic">MYTHIC</option>
+              <option value="omega">OMEGA</option>
+            </select>
+          </div>
+
+          <div id="roster-grid" class="roster-grid"></div>
+
+          <div class="roster-pager">
+            <button id="btn-page-prev" class="aaa-pill-btn" type="button">◀ PREV</button>
+            <span id="lbl-page-info">PAGE 1 / 16</span>
+            <button id="btn-page-next" class="aaa-pill-btn" type="button">NEXT ▶</button>
+          </div>
+        </section>
+
+        <!-- ══════════ 6. AAA SUB-SCREEN D: LEATHER POKÉMON TCG HOLO BINDER ══════════ -->
+        <section id="screen-cards" class="aaa-screen leather-binder hidden">
+          <div class="screen-header gold-hdr">
+            <button class="aaa-sq-btn btn-screen-home" type="button"><span class="cap-svg" data-ico="back"></span></button>
+            <div class="sh-title">
+              <h2>HOLOGRAPHIC TCG BINDER</h2>
+              <small id="cards-progress-sub">0 / 60 Collected · Powered by Real Foil Shaders</small>
+            </div>
+            <div class="sh-spacer"></div>
+          </div>
+
+          <div class="aaa-seg-bar three">
+            <button class="seg-btn ctab active" data-cfilter="all" type="button">ALL (60)</button>
+            <button class="seg-btn ctab" data-cfilter="unlocked" type="button">COLLECTED</button>
+            <button class="seg-btn ctab" data-cfilter="rare" type="button">EX · GOLD · OMEGA</button>
+          </div>
+
+          <div id="cards-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- ══════════ 7. AAA SUB-SCREEN E: LEAGUES & HOW TO PLAY ══════════ -->
+        <section id="screen-guide" class="aaa-screen hidden">
+          <div class="screen-header slate-hdr">
+            <button class="aaa-sq-btn btn-screen-home" type="button"><span class="cap-svg" data-ico="back"></span></button>
+            <div class="sh-title">
+              <h2>LEAGUES &amp; FIELD GUIDE</h2>
+              <small>Competitive Crush Rating (CR) &amp; Core Rules</small>
+            </div>
+            <div class="sh-spacer"></div>
+          </div>
+
+          <div class="guide-scroll">
             <div id="profile-summary-strip" class="profile-strip"></div>
-            <div class="guide-box">
-              <h3>🎯 HOW TO PLAY CRUSH FORCE</h3>
-              <div class="help-list">
-                <div class="help-item">
-                  <div class="help-num">1</div>
-                  <div>
-                    <strong>PLAY 160+ NUMBERED LEVELS</strong>
-                    <p>Start at <b>Level 1</b> and crush through 16 Chapters (160 Levels + Infinite Overdrive). Every 10th Level is an epic <b>Boss</b>!</p>
-                  </div>
-                </div>
-                <div class="help-item">
-                  <div class="help-num gold">2</div>
-                  <div>
-                    <strong>HOLD &amp; RELEASE IN THE GOLD ZONE</strong>
-                    <p>Hold the big bottom button to charge KG. Let go inside the glowing <b>GOLD ZONE</b> for <b>2.5× Critical Force</b>, 3-Star clears, and <b>FEVER MODE</b>!</p>
-                  </div>
-                </div>
-                <div class="help-item">
-                  <div class="help-num red">3</div>
-                  <div>
-                    <strong>HARDCORE ECONOMY · UPGRADE SMART</strong>
-                    <p>Coins are hard-earned! Chain Gold Crits or play <b>Blitz, Boss Raid &amp; Wager</b> modes to earn Coins &amp; <b>Boss Keys 🔑</b> for all <b>520 Crushers</b>.</p>
-                  </div>
-                </div>
-                <div class="help-item">
-                  <div class="help-num blue">4</div>
-                  <div>
-                    <strong>COLLECT 60 HOLOGRAPHIC TCG CARDS</strong>
-                    <p>Every milestone stamps your real Peak KG, Grade &amp; Rating onto an interactive 3D foil trading card in your <b>CARDS</b> binder!</p>
-                  </div>
-                </div>
+            <div class="guide-panel">
+              <h3>HOW TO MASTER CRUSH FORCE</h3>
+              <div class="guide-steps">
+                <div class="gs-row"><span>1</span><p><b>10 PRODUCTS PER LEVEL:</b> Every Campaign Level pits you against 10 distinct product variants ending in a Level Boss!</p></div>
+                <div class="gs-row gold"><span>2</span><p><b>HOLD &amp; GOLD CRIT:</b> Press and hold the bottom pedal to charge KG. Release inside the glowing <b>GOLD ZONE</b> for <b>2.5× Critical Force</b>!</p></div>
+                <div class="gs-row red"><span>3</span><p><b>HARDCORE ECONOMY:</b> Normal hits earn scraps. Chain 5 Gold Crits for <b>FEVER MODE</b> or dominate <b>Blitz, Boss Raid &amp; Wager</b> for Coins &amp; Boss Keys!</p></div>
+                <div class="gs-row blue"><span>4</span><p><b>COLLECT 60 HOLOGRAPHIC CARDS:</b> Every rarity tier uses a unique physical TCG card frame &amp; foil shader stamped with your real stats!</p></div>
               </div>
-              <h3>🏆 COMPETITIVE RATING LEAGUES</h3>
+            </div>
+            <div class="guide-panel">
+              <h3>COMPETITIVE RATING LEAGUES</h3>
               <div id="league-ladder-list" class="league-list"></div>
             </div>
           </div>
-
-          <!-- Clean Play Store 5-Tab Bottom Navigation Bar -->
-          <nav id="hub-nav">
-            <button class="nav-btn active" data-nav="levels" type="button">
-              <span class="nav-ico">▶</span><span>LEVELS</span>
-            </button>
-            <button class="nav-btn" data-nav="modes" type="button">
-              <span class="nav-ico">⚡</span><span>MODES</span>
-            </button>
-            <button class="nav-btn" data-nav="roster" type="button">
-              <span class="nav-ico">🦖</span><span>ROSTER</span>
-            </button>
-            <button class="nav-btn" data-nav="cards" type="button">
-              <span class="nav-ico">🃏</span><span>CARDS</span>
-              <em id="nav-card-badge">0</em>
-            </button>
-            <button class="nav-btn" data-nav="guide" type="button">
-              <span class="nav-ico">🏆</span><span>GUIDE</span>
-            </button>
-          </nav>
         </section>
 
-        <!-- ══════════ PRE-MATCH MODE BRIEFING MODAL (EXPLAINS EVERY MODE FIRST!) ══════════ -->
+        <!-- ══════════ MODAL: PRE-MATCH MODE BRIEFING ══════════ -->
         <section id="overlay-mode-brief" class="overlay hidden">
-          <div class="drawer-card brief-card">
-            <div class="drawer-head">
-              <h2 id="brief-title">⚡ 60s FEVER BLITZ</h2>
-              <button id="btn-brief-close" class="mini-icon" type="button">✕</button>
+          <div class="aaa-modal">
+            <div class="modal-head">
+              <h2 id="brief-title">60s FEVER BLITZ</h2>
+              <button id="btn-brief-close" class="aaa-sq-btn sm" type="button"><span class="cap-svg" data-ico="close"></span></button>
             </div>
             <div id="brief-badge" class="brief-badge">TIME ATTACK</div>
             <div class="brief-section">
-              <h4>HOW THIS MODE WORKS</h4>
+              <h4>TACTICAL BRIEFING</h4>
               <ol id="brief-rules" class="brief-rules"></ol>
             </div>
             <div class="brief-grid">
-              <div class="brief-box win">
-                <span>🏆 GOAL</span>
-                <p id="brief-win"></p>
-              </div>
-              <div class="brief-box risk">
-                <span>⚠️ RISK</span>
-                <p id="brief-risk"></p>
-              </div>
+              <div class="brief-box win"><span>OBJECTIVE</span><p id="brief-win"></p></div>
+              <div class="brief-box risk"><span>DANGER</span><p id="brief-risk"></p></div>
             </div>
             <div id="brief-reward" class="brief-reward">REWARDS: 1.8× COINS</div>
-            <button id="btn-brief-start" class="cta-main" type="button">▶ START MODE</button>
+            <button id="btn-brief-start" class="aaa-btn gold" type="button">
+              <span class="cap-svg" data-ico="play"></span>
+              <span id="btn-brief-start-lbl">START MODE</span>
+            </button>
           </div>
         </section>
 
-        <!-- ══════════ LEVEL COMPLETE / RUN RESULT MODAL ══════════ -->
+        <!-- ══════════ MODAL: LEVEL COMPLETE / RUN SUMMARY ══════════ -->
         <section id="overlay-result" class="overlay hidden">
-          <div class="result-card">
+          <div class="aaa-modal result-modal">
             <div id="res-kicker" class="res-kicker">LEVEL 1 CLEARED!</div>
             <div id="res-stars" class="res-stars">★★★</div>
-            <h2 id="res-title" class="res-title">FARM EGG SHATTERED!</h2>
+            <h2 id="res-title" class="res-title">ALL 10 PRODUCTS CRUSHED!</h2>
             <div class="res-grade-row">
               <span class="res-grade-pill" id="res-grade">GRADE: SSS</span>
               <span class="res-cr-pill" id="res-cr-delta">+18 CR</span>
             </div>
             <div class="res-stats">
-              <div class="stat-box">
-                <span class="stat-lbl">PEAK FORCE</span>
-                <strong id="res-peak">0 KG</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">COINS</span>
-                <strong id="res-coins" class="gold">+0</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">XP EARNED</span>
-                <strong id="res-xp">+0 XP</strong>
-              </div>
+              <div class="stat-box"><span>PEAK FORCE</span><strong id="res-peak">0 KG</strong></div>
+              <div class="stat-box"><span>COINS</span><strong id="res-coins" class="gold">+0</strong></div>
+              <div class="stat-box"><span>XP GAINED</span><strong id="res-xp">+0 XP</strong></div>
             </div>
-
-            <!-- Celebratory Mini Card Reveal right inside Victory Screen (NEVER blocks gameplay!) -->
             <button id="res-new-card-banner" class="res-card-banner hidden" type="button">
-              <span class="rcb-ico">🃏</span>
+              <span class="rcb-svg" data-ico="cards"></span>
               <span class="rcb-txt">
                 <b id="rcb-title">NEW HOLO CARD UNLOCKED!</b>
-                <small>Tap to inspect &amp; tilt your physical foil card in 3D!</small>
+                <small>Tap to inspect &amp; tilt your physical foil card in 3D</small>
               </span>
             </button>
-
             <div class="res-actions">
-              <button id="btn-res-primary" class="cta-main" type="button">NEXT LEVEL 2 ▶</button>
+              <button id="btn-res-primary" class="aaa-btn gold" type="button">NEXT LEVEL 2</button>
               <div class="res-row-2">
-                <button id="btn-res-upgrade" class="cta-gold" type="button">🦖 UPGRADE</button>
-                <button id="btn-res-home" class="cta-dark" type="button">🗺️ LEVEL MAP</button>
+                <button id="btn-res-upgrade" class="aaa-btn emerald sm" type="button">HANGAR</button>
+                <button id="btn-res-home" class="aaa-btn slate sm" type="button">LEVEL MAP</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ══════════ INTERACTIVE 3D TILT PHYSICAL POKÉMON CARD INSPECTOR ══════════ -->
+        <!-- ══════════ MODAL: 3D HOLOGRAPHIC POKÉMON CARD INSPECTOR ══════════ -->
         <section id="overlay-card-inspect" class="overlay hidden">
           <div class="inspect-wrap">
-            <div class="inspect-hint">✨ DRAG / SWIPE ACROSS CARD TO TILT HOLOGRAPHIC FOIL IN 3D ✨</div>
+            <div class="inspect-hint">DRAG OR SWIPE ACROSS CARD TO TILT REAL HOLOFOIL IN 3D</div>
             <div id="inspect-card-slot" class="inspect-slot"></div>
             <div class="inspect-actions">
-              <button id="btn-export-pk-png" class="cta-gold" type="button">📸 SAVE CARD PNG</button>
-              <button id="btn-inspect-close" class="cta-dark" type="button">CLOSE</button>
+              <button id="btn-export-pk-png" class="aaa-btn emerald sm" type="button">
+                <span class="cap-svg" data-ico="camera"></span><span>SAVE PNG</span>
+              </button>
+              <button id="btn-inspect-close" class="aaa-btn slate sm" type="button">CLOSE</button>
             </div>
           </div>
         </section>
