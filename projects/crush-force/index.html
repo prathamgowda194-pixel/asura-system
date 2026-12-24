@@ -10,36 +10,55 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>CRUSH FORCE — Bite &amp; Hydraulic Crush Test</title>
+    <title>CRUSH FORCE — Endless 520+ Crusher, 16 Biomes &amp; Holo Card Edition</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@700;800;900&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-CNTiLMXp.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-2123pjpW.css">
+    <script type="module" crossorigin src="./assets/index-BCeg24Sw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CAGUFkF-.css">
   </head>
   <body>
     <main id="app">
       <div id="phone-stage">
         <canvas id="game-canvas"></canvas>
 
-        <!-- Minimal Top Corner Utility Pills (Coins + Arena + Track + Help Guide + Sound) -->
+        <!-- Compact Top HUD Bar: Coins + Keys + Player Lv/XP + Competitive Rating + Modes + Holo Cards + Help + Sound -->
         <div id="top-bar">
-          <div id="coin-pill">
-            <span class="coin-dot"></span>
-            <span id="coin-val">0</span>
+          <div class="top-left-group">
+            <div id="coin-pill" title="Crush Coins & Boss Keys">
+              <span class="coin-dot"></span>
+              <span id="coin-val">0</span>
+              <span class="key-sep">🔑<b id="key-val">0</b></span>
+            </div>
+            <button id="btn-profile-rank" class="rank-pill" type="button" title="Level & Competitive Rating">
+              <span class="rank-top">
+                <b id="lbl-player-lv">LV.1</b>
+                <span id="lbl-league-badge">🛡️ 1000</span>
+              </span>
+              <span class="xp-track"><span id="xp-fill"></span></span>
+            </button>
           </div>
           <div class="top-right-btns">
-            <button id="btn-arena-switch" class="mini-pill" title="Switch Arena">KITCHEN</button>
-            <button id="btn-track-switch" class="mini-pill accent" title="Beasts / Machines">BEASTS</button>
-            <button id="btn-help" class="mini-icon help" title="How To Play">?</button>
-            <button id="btn-mute" class="mini-icon" title="Sound">🔊</button>
+            <button id="btn-modes" class="mini-pill mode-btn" type="button" title="6 Crazy Game Modes">MODES</button>
+            <button id="btn-cards" class="mini-pill card-btn" type="button" title="60 Holo Cards">🃏 <span id="lbl-cards-mini">0/60</span></button>
+            <button id="btn-help" class="mini-icon help" type="button" title="How To Play">?</button>
+            <button id="btn-mute" class="mini-icon" type="button" title="Sound">🔊</button>
           </div>
         </div>
 
-        <!-- Bottom Action Dock (Big Tactile HOLD Button + Stamina + 4 Upgrade Pills!) -->
+        <!-- Live Holographic Card Unlock Toast Banner! -->
+        <button id="card-toast" class="card-toast hidden" type="button">
+          <span class="ct-spark">✨</span>
+          <span class="ct-copy">
+            <b id="ct-title">NEW HOLO CARD UNLOCKED!</b>
+            <small id="ct-sub">Tap to inspect &amp; tilt in 3D!</small>
+          </span>
+        </button>
+
+        <!-- Bottom Action Dock (Big Tactile HOLD Button + Stamina + 4 Action Buttons) -->
         <div id="bottom-dock">
           <div id="hold-hint-row">
             <div id="stamina-pips" aria-label="Bite stamina">
@@ -57,47 +76,46 @@
           <div id="upgrade-row">
             <button id="btn-upg-force" class="upg-btn" type="button">
               <span class="upg-top">FORCE <b id="lbl-force-lv">Lv.1</b></span>
-              <span class="upg-sub" id="lbl-force-cost">25 🪙</span>
+              <span class="upg-sub" id="lbl-force-cost">75 🪙</span>
             </button>
             <button id="btn-upg-crit" class="upg-btn" type="button">
               <span class="upg-top">CRIT <b id="lbl-crit-lv">Lv.1</b></span>
-              <span class="upg-sub" id="lbl-crit-cost">30 🪙</span>
+              <span class="upg-sub" id="lbl-crit-cost">110 🪙</span>
             </button>
             <button id="btn-evolve" class="upg-btn evolve" type="button">
-              <span class="upg-top" id="lbl-evolve-name">EVOLVE</span>
-              <span class="upg-sub" id="lbl-evolve-cost">60 🪙</span>
+              <span class="upg-top" id="lbl-evolve-name">GRANDMA</span>
+              <span class="upg-sub" id="lbl-evolve-cost">140 🪙</span>
             </button>
             <button id="btn-roster" class="upg-btn roster" type="button">
-              <span class="upg-top">ROSTER</span>
-              <span class="upg-sub" id="lbl-roster-count">3/23</span>
+              <span class="upg-top">520 ROSTER</span>
+              <span class="upg-sub" id="lbl-roster-count">3/520</span>
             </button>
           </div>
         </div>
 
-        <!-- Title Intro Overlay with Built-In 3-Step Visual Mini-Guide! -->
+        <!-- Title Intro Overlay -->
         <section id="overlay-title" class="overlay">
           <div class="title-card">
-            <div class="title-badge">VIRAL BITE &amp; HYDRAULIC TEST</div>
+            <div class="title-badge">520+ CRUSHERS · 16 BIOMES · 60 HOLO CARDS</div>
             <h1 class="game-title">CRUSH<br /><span>FORCE</span></h1>
             <div class="mini-guide-strip">
               <div class="mg-step"><b>1. HOLD</b><span>Charge KG</span></div>
-              <div class="mg-step gold"><b>2. GOLD ZONE</b><span>Release 2.5×</span></div>
-              <div class="mg-step"><b>3. EVOLVE</b><span>Break Bosses</span></div>
+              <div class="mg-step gold"><b>2. GOLD CRIT</b><span>Fever 5× Coins</span></div>
+              <div class="mg-step"><b>3. COLLECT</b><span>60 Holo Cards</span></div>
             </div>
             <div class="title-modes">
-              <button id="btn-play-beasts" class="cta-main" type="button">PLAY BITE FORCE</button>
-              <button id="btn-play-machines" class="cta-alt" type="button">PLAY HYDRAULIC MACHINES</button>
+              <button id="btn-play-beasts" class="cta-main" type="button">PLAY BITE FORCE (320 BEASTS)</button>
+              <button id="btn-play-machines" class="cta-alt" type="button">PLAY HYDRAULIC MACHINES (200)</button>
             </div>
-            <div class="title-arenas">
-              <button class="arena-chip active" data-arena="kitchen" type="button">🍳 KITCHEN · NOKIA</button>
-              <button class="arena-chip" data-arena="gym" type="button">🏋️ GYM · OLD TV</button>
-              <button class="arena-chip" data-arena="workshop" type="button">🔧 WORKSHOP · ANVIL</button>
+            <div class="title-quick-row">
+              <button id="btn-title-modes" class="cta-dark" type="button">⚡ 6 GAME MODES</button>
+              <button id="btn-title-cards" class="cta-dark holo-outline" type="button">🃏 HOLO CARDS</button>
             </div>
-            <button id="btn-title-guide" class="guide-link" type="button">❓ HOW TO PLAY &amp; OBJECT SECRETS</button>
+            <button id="btn-title-guide" class="guide-link" type="button">❓ HOW TO PLAY &amp; HARDCORE ECONOMY GUIDE</button>
           </div>
         </section>
 
-        <!-- Complete Visual HOW TO PLAY Guide Modal -->
+        <!-- Complete HOW TO PLAY Guide Modal -->
         <section id="overlay-help" class="overlay hidden">
           <div class="drawer-card help-card">
             <div class="drawer-head">
@@ -108,29 +126,29 @@
               <div class="help-item">
                 <div class="help-num">1</div>
                 <div>
-                  <strong>PRESS &amp; HOLD TO CHARGE</strong>
-                  <p>Hold the big <b>HOLD TO BITE / CRUSH</b> button (or hold anywhere on screen / Spacebar) to build KG pressure.</p>
+                  <strong>PRESS &amp; HOLD TO CHARGE KG</strong>
+                  <p>Hold the big <b>HOLD TO BITE / CRUSH</b> button (or hold anywhere on screen / Spacebar) to surge your force needle.</p>
                 </div>
               </div>
               <div class="help-item">
                 <div class="help-num gold">2</div>
                 <div>
-                  <strong>RELEASE IN THE GOLD ZONE (2.5× CRIT!)</strong>
-                  <p>Watch the bar fill. Let go when the white cursor hits the glowing <b>GOLD ZONE</b> for massive 2.5× force and streak combos!</p>
+                  <strong>HARDCORE ECONOMY · NAIL THE GOLD ZONE!</strong>
+                  <p>Coins are scarce! Normal bites pay tiny scraps. Chain <b>GOLD ZONE CRITS</b> to ignite <b>FEVER MODE (up to 8× Coins &amp; XP)</b> and earn <b>S / SSS / OMEGA</b> Grades!</p>
                 </div>
               </div>
               <div class="help-item">
                 <div class="help-num red">3</div>
                 <div>
-                  <strong>3 BITE STAMINA &amp; SPECIAL TWISTS</strong>
-                  <p>Tough objects crack across <b>3 bites</b>. Watch out: <b>Rubber Duck</b> squishes unless you hit Gold, <b>Ice Cube</b> chills on miss, <b>Golden</b> drops <b>5× Coins</b>, and <b>TNT</b> explodes!</p>
+                  <strong>6 CRAZY MODES &amp; 160+ UNIQUE OBJECTS</strong>
+                  <p>Conquer <b>16 Animated Biomes</b>, <b>60s Fever Blitz</b>, <b>Moving Gauntlet</b>, <b>5-Phase Titan Boss Raids</b>, <b>All-In Wager (2.5×)</b>, and <b>Chaos Roulette</b>!</p>
                 </div>
               </div>
               <div class="help-item">
                 <div class="help-num blue">4</div>
                 <div>
-                  <strong>UPGRADE &amp; UNLOCK ENDLESS OVERDRIVE</strong>
-                  <p>Spend Crush Coins on <b>FORCE</b>, <b>CRIT</b>, and evolve across <b>15 Beasts &amp; 8 Machines</b> to break the <b>Nokia 3310</b>, <b>Old TV</b>, and <b>55M KG Anvil</b>!</p>
+                  <strong>520 CRUSHERS &amp; 60 POKÉMON HOLO CARDS</strong>
+                  <p>Level up, climb <b>10 Competitive Leagues</b>, Ascend for permanent power, and collect <b>60 Interactive 3D Holographic Achievement Cards</b> stamped with your real records!</p>
                 </div>
               </div>
             </div>
@@ -138,11 +156,26 @@
           </div>
         </section>
 
-        <!-- Run Failed / Milestone Modal with Instant Upgrade & Shareable Peak-KG Card! -->
+        <!-- 6 Crazy Game Modes Selector Drawer -->
+        <section id="overlay-modes" class="overlay hidden">
+          <div class="drawer-card">
+            <div class="drawer-head">
+              <h2>⚡ 6 CRAZY GAME MODES</h2>
+              <button id="btn-modes-close" class="mini-icon" type="button">✕</button>
+            </div>
+            <div id="modes-grid" class="modes-grid"></div>
+          </div>
+        </section>
+
+        <!-- Run Result / Summary Modal -->
         <section id="overlay-result" class="overlay hidden">
           <div class="result-card">
             <div id="res-kicker" class="res-kicker">TOO WEAK!</div>
             <h2 id="res-title" class="res-title">STOPPED AT WALNUT</h2>
+            <div class="res-grade-row">
+              <span class="res-grade-pill" id="res-grade">GRADE: A</span>
+              <span class="res-cr-pill" id="res-cr-delta">+12 CR</span>
+            </div>
             <div class="res-stats">
               <div class="stat-box">
                 <span class="stat-lbl">PEAK FORCE</span>
@@ -153,35 +186,91 @@
                 <strong id="res-crushed">0</strong>
               </div>
               <div class="stat-box">
-                <span class="stat-lbl">COINS</span>
+                <span class="stat-lbl">COINS / XP</span>
                 <strong id="res-coins" class="gold">+0</strong>
               </div>
             </div>
-            <div id="res-tip" class="res-tip">Upgrade FORCE or evolve your crusher to shatter it!</div>
+            <div id="res-tip" class="res-tip">Chain Gold Crits for Fever Mode or try Blitz / Boss Raid for huge rewards!</div>
             <div class="res-actions">
               <button id="btn-retry" class="cta-main" type="button">CRUSH AGAIN</button>
               <button id="btn-res-evolve" class="cta-gold hidden" type="button">EVOLVE NEXT CRUSHER</button>
               <div class="res-row-2">
-                <button id="btn-share-card" class="cta-dark" type="button">📸 SAVE RECORD CARD</button>
-                <button id="btn-res-roster" class="cta-dark" type="button">📋 ROSTER &amp; ARENAS</button>
+                <button id="btn-share-card" class="cta-dark" type="button">📸 RECORD PNG</button>
+                <button id="btn-res-cards" class="cta-dark holo-outline" type="button">🃏 HOLO CARDS</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Roster & Arena Selector Drawer -->
+        <!-- 520-Crusher Roster, 16-Biome World Map & Ascension Prestige Drawer -->
         <section id="overlay-roster" class="overlay hidden">
-          <div class="drawer-card">
+          <div class="drawer-card tall">
             <div class="drawer-head">
-              <h2>CRUSHERS &amp; ARENAS</h2>
+              <h2>520 CRUSHERS &amp; 16 BIOMES</h2>
               <button id="btn-roster-close" class="mini-icon" type="button">✕</button>
             </div>
-            <div class="drawer-arenas" id="drawer-arenas"></div>
             <div class="drawer-tabs">
-              <button class="dtab active" data-track="beasts" type="button">BITE BEASTS (15)</button>
-              <button class="dtab" data-track="machines" type="button">MACHINES (8)</button>
+              <button class="dtab active" data-tab="beasts" type="button">BEASTS (320)</button>
+              <button class="dtab" data-tab="machines" type="button">MACHINES (200)</button>
+              <button class="dtab" data-tab="biomes" type="button">16 BIOMES</button>
+            </div>
+            <div id="roster-tools" class="roster-tools">
+              <input id="roster-search" type="search" placeholder="Search 520 crushers (e.g. T-Rex, Dragon, Plasma)..." />
+              <select id="roster-rarity">
+                <option value="all">ALL RARITIES</option>
+                <option value="common">COMMON</option>
+                <option value="rare">RARE</option>
+                <option value="epic">EPIC</option>
+                <option value="legendary">LEGENDARY</option>
+                <option value="mythic">MYTHIC</option>
+                <option value="omega">OMEGA</option>
+              </select>
+            </div>
+            <div id="ascend-bar" class="ascend-bar">
+              <div>
+                <b id="ascend-title">ASCENSION TIER 0</b>
+                <small id="ascend-desc">Reach Lv.12 or beat 3 Biome Bosses for permanent ×1.55 Power!</small>
+              </div>
+              <button id="btn-ascend" class="ascend-btn" type="button" disabled>ASCEND</button>
             </div>
             <div class="roster-grid" id="roster-grid"></div>
+            <div id="roster-pager" class="roster-pager">
+              <button id="btn-page-prev" class="mini-pill" type="button">◀ PREV</button>
+              <span id="lbl-page-info">PAGE 1 / 14</span>
+              <button id="btn-page-next" class="mini-pill" type="button">NEXT ▶</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 60 Pokémon-Style Holographic Achievement Card Binder Album! -->
+        <section id="overlay-cards" class="overlay hidden">
+          <div class="drawer-card tall cards-drawer">
+            <div class="drawer-head">
+              <div>
+                <h2>🃏 HOLO ACHIEVEMENT BINDER</h2>
+                <small id="cards-progress-sub">0 / 60 Cards Collected · Tap any card to tilt in 3D!</small>
+              </div>
+              <button id="btn-cards-close" class="mini-icon" type="button">✕</button>
+            </div>
+            <div id="profile-summary-strip" class="profile-strip"></div>
+            <div class="drawer-tabs">
+              <button class="ctab active" data-cfilter="all" type="button">ALL (60)</button>
+              <button class="ctab" data-cfilter="unlocked" type="button">COLLECTED</button>
+              <button class="ctab" data-cfilter="rare" type="button">ULTRA / GOLD / OMEGA</button>
+            </div>
+            <div id="cards-grid" class="cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- Interactive 3D Tilt Holographic Card Inspector Modal -->
+        <section id="overlay-card-inspect" class="overlay hidden">
+          <div class="inspect-wrap">
+            <div class="inspect-hint">✨ DRAG / SWIPE ACROSS CARD TO TILT HOLO FOIL IN 3D ✨</div>
+            <div id="inspect-card-slot" class="inspect-slot"></div>
+            <div class="inspect-actions">
+              <button id="btn-export-pk-png" class="cta-gold" type="button">📸 SAVE HOLO CARD PNG</button>
+              <button id="btn-inspect-close" class="cta-dark" type="button">BACK TO BINDER</button>
+            </div>
           </div>
         </section>
       </div>
