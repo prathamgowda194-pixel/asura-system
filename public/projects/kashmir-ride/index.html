@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-DU9Rdd_2.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CEikuX91.css">
+    <script type="module" crossorigin src="./assets/index-KepuNCrJ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BaDJHgtT.css">
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
@@ -22,10 +22,10 @@
     <!-- Helmet Visor Peripheral Framing (Visible only in Helmet Cam!) -->
     <div id="visor-frame" class="hidden"></div>
 
-    <!-- Subtle Speed-Rush Vignette -->
+    <!-- Subtle Speed-Rush & Crash Damage Edge Vignette -->
     <div id="speed-vignette"></div>
 
-    <!-- ══════════ 0. HORIZONTAL LANDSCAPE FULLSCREEN GUARD (MOBILE PORTRAIT ONLY!) ══════════ -->
+    <!-- ══════════ 0. HORIZONTAL LANDSCAPE FULLSCREEN GUARD (MOBILE PORTRAIT ONLY) ══════════ -->
     <div id="rotate-guard" class="hidden">
       <div class="rotate-card">
         <div class="rotate-icon">📱 ↻</div>
@@ -42,9 +42,9 @@
     <!-- ══════════ 1. CINEMATIC LIVE 3D LANDING OVERLAY ══════════ -->
     <section id="lobby-overlay">
       <div class="lobby-card">
-        <div class="lobby-kicker">3D HIMALAYAN CO-OP MOTORCYCLE TOUR</div>
+        <div class="lobby-kicker">AAA WEBGL2 · HIMALAYAN CO-OP TOUR</div>
         <h1 class="lobby-title">KASHMIR <span>RIDE</span></h1>
-        <p class="lobby-sub">Dal Lake · Pahalgam Pine Valley · Gulmarg Hairpins · Sonamarg 3,260m Pass</p>
+        <p class="lobby-sub">Dal Lake Planar Reflections · Highway Traffic Overtaking · 3 Real Bike Speedometers</p>
 
         <div class="lobby-form">
           <div class="field-row">
@@ -61,10 +61,16 @@
             </label>
           </div>
 
-          <!-- Instant Starting Perspective Selector (1st Person vs 3rd Person!) -->
           <div class="cam-pick-row" role="group" aria-label="Camera Perspective">
             <button class="c-pill active" data-cam="cockpit" type="button">1ST PERSON COCKPIT</button>
             <button class="c-pill" data-cam="chase" type="button">3RD PERSON BIKE VIEW</button>
+          </div>
+
+          <!-- Real-World Motorcycle Speedometer Cluster Selector -->
+          <div class="dash-pick-row" role="group" aria-label="Bike Speedometer Style">
+            <button class="d-pill active" data-dash="himalayan_tft" type="button">HIMALAYAN TFT</button>
+            <button class="d-pill" data-dash="superbike_pro" type="button">SUPERBIKE RACE</button>
+            <button class="d-pill" data-dash="classic_twin" type="button">CLASSIC ANALOG</button>
           </div>
 
           <div class="weather-row" role="group" aria-label="Kashmir Atmosphere">
@@ -76,18 +82,18 @@
 
           <label class="toggle-line">
             <input id="chk-wingman" type="checkbox" checked />
-            <span>Ride with <b>ROHAN (AI Wingman)</b> while friends join via WebRTC</span>
+            <span>Ride with <b>ROHAN (AI Wingman)</b> + Highway Traffic</span>
           </label>
         </div>
 
         <button id="btn-start-ride" class="primary-ride-btn" type="button">
           <span>IGNITE ENGINE &amp; FULLSCREEN RIDE</span>
-          <small>HORIZONTAL FULLSCREEN · INSTANT 1ST / 3RD PERSON SWITCH</small>
+          <small>ZERO POPUPS · STABILIZED 1ST / 3RD CAM · OVERTAKE &amp; CRASH PHYSICS</small>
         </button>
       </div>
     </section>
 
-    <!-- ══════════ 2. ULTRA-CLEAN ZERO-LAG HORIZONTAL DRIVING HUD ══════════ -->
+    <!-- ══════════ 2. ULTRA-CLEAN ZERO-POPUP DRIVING HUD ══════════ -->
     <section id="ride-hud" class="hidden">
       <header class="hud-top">
         <div class="hud-loc-box">
@@ -96,15 +102,18 @@
             <b id="hud-zone-name">DAL LAKE BOULEVARD</b>
             <span class="alt-chip" id="hud-altitude">1,600M</span>
           </div>
-          <div class="coop-sub-row">
-            <span id="hud-coop-status">ROOM KSHM · READY + AI WINGMAN</span>
+          <div class="stat-sub-row">
+            <span id="hud-overtakes">OVERTAKES: 0</span>
             <span class="sep">·</span>
-            <span id="hud-checkpoint-next">NEXT: LIDDER BRIDGE</span>
+            <span id="hud-score">SCORE: 0</span>
+            <span class="sep">·</span>
+            <span id="hud-coop-status">ROOM KSHM</span>
           </div>
         </div>
 
         <div class="hud-actions">
           <button id="btn-cam-toggle" class="hud-chip-btn cam-highlight" type="button" title="Switch 1st / 3rd Person Camera (C)">CAM: 1ST PERSON</button>
+          <button id="btn-dash-cycle" class="hud-chip-btn dash-highlight" type="button" title="Switch Real-World Speedometer (M)">DASH: TFT POD</button>
           <button id="btn-weather-cycle" class="hud-chip-btn" type="button">SUNRISE</button>
           <button id="btn-headlight" class="hud-chip-btn active" type="button">BEAM</button>
           <button id="btn-coop-drawer" class="hud-chip-btn accent" type="button">CO-OP</button>
@@ -113,18 +122,13 @@
         </div>
       </header>
 
-      <!-- Scenic Landmark & Slipstream Floating Banner -->
-      <div id="scenic-banner" class="hidden">
-        <span id="scenic-kicker">KASHMIR LANDMARK REACHED</span>
-        <strong id="scenic-title">SONAMARG GLACIER PASS · 3,260M</strong>
+      <!-- Clean Bottom Crash Recovery Bar (ONLY visible for 2s during a real crash — never blocks road normally!) -->
+      <div id="crash-bar" class="hidden">
+        <span id="crash-msg">CRASHED! RECOVERING TO HIGHWAY...</span>
+        <button id="btn-recover-now" class="crash-recover-btn" type="button">RECOVER NOW</button>
       </div>
 
-      <div id="slipstream-pill" class="hidden">CONVOY SLIPSTREAM ACTIVE · +18% SPEED</div>
-
-      <!-- Compact Live Co-Op Radio Feed -->
-      <div id="radio-feed"></div>
-
-      <!-- Bottom Multi-Touch Ergonomic Landscape Controls + Telemetry -->
+      <!-- Bottom Multi-Touch Landscape Controls + Live 3rd-Person Real Speedometer Mirror -->
       <div class="hud-bottom">
         <div class="touch-left">
           <button id="t-left" class="touch-pad steer" type="button" aria-label="Steer Left">◀</button>
@@ -132,24 +136,24 @@
         </div>
 
         <div class="center-strip">
-          <div class="radio-btns">
-            <button id="btn-horn" class="ping-btn gold" type="button">HORN</button>
-            <button class="ping-btn" data-ping="FOLLOW ME!" type="button">FOLLOW</button>
-            <button class="ping-btn" data-ping="PHOTO STOP!" type="button">PHOTO</button>
-            <button class="ping-btn" data-ping="RACE TO SONAMARG!" type="button">RACE</button>
-          </div>
-          <div class="mini-telemetry">
+          <!-- Live Mirror of your Selected Real-World Bike Speedometer when riding in 3rd-Person! -->
+          <canvas id="hud-speedo-canvas" class="hidden" width="256" height="128"></canvas>
+
+          <div class="mini-telemetry" id="mini-telemetry-pill">
             <b id="hud-kmh">0</b><span>KM/H</span>
             <i class="t-sep"></i>
             <em id="hud-gear">G1</em>
             <i class="t-sep"></i>
             <small id="hud-trip">0.00 KM</small>
+            <i class="t-sep"></i>
+            <span id="hud-combo" class="combo-tag hidden">x1</span>
           </div>
         </div>
 
         <div class="touch-right-col">
           <div class="touch-quick-row">
             <button id="t-cam-quick" class="quick-thumb-btn cam" type="button">3RD VIEW</button>
+            <button id="t-dash-quick" class="quick-thumb-btn dash" type="button">DASH</button>
             <button id="t-horn-quick" class="quick-thumb-btn horn" type="button">HORN</button>
           </div>
           <div class="touch-right">
