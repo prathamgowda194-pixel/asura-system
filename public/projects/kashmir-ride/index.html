@@ -4,13 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0b1320" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Kashmir%20Ride%203D%22%2C%22short_name%22%3A%22KashmirRide%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%230b1320%22%2C%22theme_color%22%3A%22%230b1320%22%7D" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1320'/%3E%3Cpath d='M8 46L26 20l10 14 8-10 12 22z' fill='%23ffb838'/%3E%3C/svg%3E" />
-    <title>KASHMIR RIDE 3D — First-Person Himalayan Co-Op Bike Tour</title>
+    <title>KASHMIR RIDE 3D — Himalayan Co-Op Bike Tour</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-B8HmduVT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-IZncdM12.css">
+    <script type="module" crossorigin src="./assets/index-DU9Rdd_2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CEikuX91.css">
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
@@ -18,15 +22,29 @@
     <!-- Helmet Visor Peripheral Framing (Visible only in Helmet Cam!) -->
     <div id="visor-frame" class="hidden"></div>
 
-    <!-- Subtle Speed-Rush & Slipstream Vignette -->
+    <!-- Subtle Speed-Rush Vignette -->
     <div id="speed-vignette"></div>
 
-    <!-- ══════════ 1. CINEMATIC LIVE 3D LANDING OVERLAY (FLOATS OVER DAL LAKE & HIMALAYAS) ══════════ -->
+    <!-- ══════════ 0. HORIZONTAL LANDSCAPE FULLSCREEN GUARD (MOBILE PORTRAIT ONLY!) ══════════ -->
+    <div id="rotate-guard" class="hidden">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱 ↻</div>
+        <h2>HORIZONTAL FULLSCREEN MODE</h2>
+        <p>Kashmir Ride 3D is built for wide horizontal fullscreen gameplay. Tap below to lock Landscape Fullscreen or turn your phone sideways.</p>
+        <button id="btn-lock-landscape" class="primary-ride-btn" type="button">
+          <span>ENTER HORIZONTAL FULLSCREEN</span>
+          <small>HIDES BROWSER BAR · LOCKS LANDSCAPE</small>
+        </button>
+        <button id="btn-dismiss-rotate" class="dismiss-link" type="button">Continue in current orientation</button>
+      </div>
+    </div>
+
+    <!-- ══════════ 1. CINEMATIC LIVE 3D LANDING OVERLAY ══════════ -->
     <section id="lobby-overlay">
       <div class="lobby-card">
-        <div class="lobby-kicker">FIRST-PERSON 3D HIMALAYAN CO-OP</div>
+        <div class="lobby-kicker">3D HIMALAYAN CO-OP MOTORCYCLE TOUR</div>
         <h1 class="lobby-title">KASHMIR <span>RIDE</span></h1>
-        <p class="lobby-sub">Dal Lake · Pahalgam Pine Valley · Gulmarg Hairpins · Sonamarg 3,260m Glacier Pass</p>
+        <p class="lobby-sub">Dal Lake · Pahalgam Pine Valley · Gulmarg Hairpins · Sonamarg 3,260m Pass</p>
 
         <div class="lobby-form">
           <div class="field-row">
@@ -43,27 +61,33 @@
             </label>
           </div>
 
+          <!-- Instant Starting Perspective Selector (1st Person vs 3rd Person!) -->
+          <div class="cam-pick-row" role="group" aria-label="Camera Perspective">
+            <button class="c-pill active" data-cam="cockpit" type="button">1ST PERSON COCKPIT</button>
+            <button class="c-pill" data-cam="chase" type="button">3RD PERSON BIKE VIEW</button>
+          </div>
+
           <div class="weather-row" role="group" aria-label="Kashmir Atmosphere">
             <button class="w-pill active" data-weather="sunrise" type="button">SUNRISE</button>
-            <button class="w-pill" data-weather="noon" type="button">ALPINE NOON</button>
+            <button class="w-pill" data-weather="noon" type="button">NOON</button>
             <button class="w-pill" data-weather="sunset" type="button">SUNSET</button>
-            <button class="w-pill" data-weather="snow" type="button">SNOWFALL</button>
+            <button class="w-pill" data-weather="snow" type="button">SNOW</button>
           </div>
 
           <label class="toggle-line">
             <input id="chk-wingman" type="checkbox" checked />
-            <span>Ride with <b>ROHAN (AI Co-Op Wingman)</b> while friends join via WebRTC</span>
+            <span>Ride with <b>ROHAN (AI Wingman)</b> while friends join via WebRTC</span>
           </label>
         </div>
 
         <button id="btn-start-ride" class="primary-ride-btn" type="button">
-          <span>IGNITE ENGINE &amp; RIDE KASHMIR</span>
-          <small>WASD / ARROWS · SHIFT TUCK · H HORN · C CAMERA</small>
+          <span>IGNITE ENGINE &amp; FULLSCREEN RIDE</span>
+          <small>HORIZONTAL FULLSCREEN · INSTANT 1ST / 3RD PERSON SWITCH</small>
         </button>
       </div>
     </section>
 
-    <!-- ══════════ 2. ULTRA-CLEAN FIRST-PERSON DRIVING HUD ══════════ -->
+    <!-- ══════════ 2. ULTRA-CLEAN ZERO-LAG HORIZONTAL DRIVING HUD ══════════ -->
     <section id="ride-hud" class="hidden">
       <header class="hud-top">
         <div class="hud-loc-box">
@@ -80,10 +104,11 @@
         </div>
 
         <div class="hud-actions">
-          <button id="btn-cam-toggle" class="hud-chip-btn" type="button">CAM: 1ST</button>
+          <button id="btn-cam-toggle" class="hud-chip-btn cam-highlight" type="button" title="Switch 1st / 3rd Person Camera (C)">CAM: 1ST PERSON</button>
           <button id="btn-weather-cycle" class="hud-chip-btn" type="button">SUNRISE</button>
           <button id="btn-headlight" class="hud-chip-btn active" type="button">BEAM</button>
           <button id="btn-coop-drawer" class="hud-chip-btn accent" type="button">CO-OP</button>
+          <button id="btn-fullscreen" class="hud-chip-btn" type="button" title="Toggle Horizontal Fullscreen">⛶ FULL</button>
           <button id="btn-mute" class="hud-chip-btn" type="button">SFX</button>
         </div>
       </header>
@@ -99,11 +124,11 @@
       <!-- Compact Live Co-Op Radio Feed -->
       <div id="radio-feed"></div>
 
-      <!-- Bottom Quick-Ping Co-Op Radio + Clean Telemetry Pill + Mobile Touch Pedals -->
+      <!-- Bottom Multi-Touch Ergonomic Landscape Controls + Telemetry -->
       <div class="hud-bottom">
         <div class="touch-left">
-          <button id="t-left" class="touch-pad" type="button" aria-label="Steer Left">◀</button>
-          <button id="t-right" class="touch-pad" type="button" aria-label="Steer Right">▶</button>
+          <button id="t-left" class="touch-pad steer" type="button" aria-label="Steer Left">◀</button>
+          <button id="t-right" class="touch-pad steer" type="button" aria-label="Steer Right">▶</button>
         </div>
 
         <div class="center-strip">
@@ -122,9 +147,15 @@
           </div>
         </div>
 
-        <div class="touch-right">
-          <button id="t-brake" class="touch-pad brake" type="button">BRAKE</button>
-          <button id="t-gas" class="touch-pad gas" type="button">GAS</button>
+        <div class="touch-right-col">
+          <div class="touch-quick-row">
+            <button id="t-cam-quick" class="quick-thumb-btn cam" type="button">3RD VIEW</button>
+            <button id="t-horn-quick" class="quick-thumb-btn horn" type="button">HORN</button>
+          </div>
+          <div class="touch-right">
+            <button id="t-brake" class="touch-pad brake" type="button">BRAKE</button>
+            <button id="t-gas" class="touch-pad gas" type="button">GAS</button>
+          </div>
         </div>
       </div>
     </section>
