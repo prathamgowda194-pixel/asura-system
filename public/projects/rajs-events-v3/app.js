@@ -22,6 +22,7 @@ import {
 
 let lenis = null;
 let isDesktopPinned = false;
+let isTallPortraitDesktop = false;
 let preloaderDone = false;
 
 // Read-only GSAP ScrollTrigger progress sensors (Desktop only)
@@ -51,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTunnelCards();
   renderBillboardReviews();
   initHeroPointerParallax();
+  initMagneticCtaPhysics();
   initBillboardControls();
   initModalsAndForms();
   initNavigationLinks();
@@ -366,7 +368,44 @@ function initHeroPointerParallax() {
 }
 
 // ============================================================================
-// 6. SCROLL ENGINE — DESKTOP LENIS + GSAP SENSORS / MOBILE NATIVE STICKY
+// 5B. EXACT REFERENCE MAGNETIC DUAL-PILL CTA PHYSICS (PIXEL-EXACT SWAP MEASURE)
+// ============================================================================
+function initMagneticCtaPhysics() {
+  const cta = document.getElementById("heroMagneticCta");
+  if (!cta) return;
+  const circle = cta.querySelector(".swap-icon-circle");
+  const pill = cta.querySelector(".swap-label-pill");
+
+  const measureSwap = () => {
+    if (!circle || !pill) return;
+    const gap = 10;
+    const iconShift = pill.offsetWidth + gap;
+    const pillShift = -(circle.offsetWidth + gap);
+    cta.style.setProperty("--swap-icon-x", `${iconShift}px`);
+    cta.style.setProperty("--swap-pill-x", `${pillShift}px`);
+  };
+
+  measureSwap();
+  window.addEventListener("resize", measureSwap);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(measureSwap);
+  }
+
+  cta.addEventListener("pointermove", (e) => {
+    if (window.innerWidth <= 960) return;
+    const r = cta.getBoundingClientRect();
+    const dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+    const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+    cta.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  });
+
+  cta.addEventListener("pointerleave", () => {
+    cta.style.transform = "translate3d(0, 0, 0)";
+  });
+}
+
+// ============================================================================
+// 6. SCROLL ENGINE — WIDESCREEN DESKTOP PIN / MOBILE STICKY / TALL PORTRAIT-DESKTOP
 // ============================================================================
 function initScrollArchitecture() {
   const setup = () => {
@@ -382,20 +421,19 @@ function initScrollArchitecture() {
       lenis = null;
     }
 
-    const desktop = window.innerWidth > 960;
-    isDesktopPinned = desktop;
+    // Detect tall portrait-desktop (Android Chrome "Desktop Site" mode: e.g. 980x2050!)
+    isTallPortraitDesktop =
+      window.innerWidth > 960 && window.innerHeight > window.innerWidth * 1.1;
 
-    const wheelWrap = document.getElementById("page-strategy-wheel");
-    if (wheelWrap) {
-      // On mobile we add tall wrapper class around sticky stage; on desktop GSAP handles pinning
-      const sticky = document.getElementById("strategyWheelSticky");
-      if (!desktop && sticky) {
-        wheelWrap.style.height = "auto";
-        sticky.parentElement.style.minHeight = "";
-      }
+    const desktopWidescreen = window.innerWidth > 960 && !isTallPortraitDesktop;
+    isDesktopPinned = desktopWidescreen;
+
+    const wheelSection = document.getElementById("page-strategy-wheel");
+    if (wheelSection) {
+      wheelSection.style.minHeight = "";
     }
 
-    if (desktop && window.Lenis) {
+    if (desktopWidescreen && window.Lenis) {
       lenis = new window.Lenis({
         lerp: 0.088,
         smoothWheel: true,
@@ -406,7 +444,7 @@ function initScrollArchitecture() {
       }
     }
 
-    if (desktop && window.gsap && window.ScrollTrigger) {
+    if (desktopWidescreen && window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
 
       sensors.wheel = window.ScrollTrigger.create({
@@ -429,7 +467,6 @@ function initScrollArchitecture() {
           manualDiffRow = -1;
         },
         onUpdate: () => {
-          // Resume scroll-driven stepping once user actively scrolls
           manualDiffRow = -1;
         }
       });
@@ -453,13 +490,9 @@ function initScrollArchitecture() {
       });
 
       window.ScrollTrigger.refresh();
-    } else {
-      // Mobile native CSS sticky wrapper sizing (zero JS scroll pinning!)
-      const wheelSection = document.getElementById("page-strategy-wheel");
-      const sticky = document.getElementById("strategyWheelSticky");
-      if (wheelSection && sticky) {
-        wheelSection.style.minHeight = "245svh";
-      }
+    } else if (window.innerWidth <= 960 && wheelSection) {
+      // Mobile native CSS sticky track sizing
+      wheelSection.style.minHeight = "245svh";
     }
 
     syncAllScrollStates();
@@ -469,20 +502,29 @@ function initScrollArchitecture() {
 
   let resizeTimer = null;
   let lastWidth = window.innerWidth;
+  let lastHeight = window.innerHeight;
   window.addEventListener("resize", () => {
-    if (Math.abs(window.innerWidth - lastWidth) < 28) return;
+    if (Math.abs(window.innerWidth - lastWidth) < 28 && Math.abs(window.innerHeight - lastHeight) < 80) {
+      return;
+    }
     lastWidth = window.innerWidth;
+    lastHeight = window.innerHeight;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(setup, 220);
   });
 }
 
-// Helper: deterministic 0..1 sticky progress on mobile
-function getStickyProgress(sectionEl) {
+// Helper: deterministic 0..1 progress on mobile sticky OR tall portrait-desktop natural pass
+function getSectionProgress(sectionEl) {
   if (!sectionEl) return 0;
   const r = sectionEl.getBoundingClientRect();
+  if (isTallPortraitDesktop) {
+    // Natural viewport transit progress (0 as section enters lower viewport -> 1 as it leaves upper viewport)
+    const span = window.innerHeight * 0.85 + r.height * 0.5;
+    return clamp01((window.innerHeight * 0.78 - r.top) / Math.max(1, span));
+  }
   const travel = Math.max(1, r.height - window.innerHeight);
-  return Math.max(0, Math.min(1, -r.top / travel));
+  return clamp01(-r.top / travel);
 }
 
 function clamp01(v) {
@@ -508,7 +550,6 @@ function syncAllScrollStates() {
   smoothScrollVel += (rawVel - smoothScrollVel) * 0.16;
 
   syncHeaderPolarityAndNav();
-  syncLiquidDripVelocity();
   syncPage2And3StrategyWheel();
   syncPage4DifferenceProps();
   syncPage5TunnelFlythrough();
@@ -565,42 +606,45 @@ function syncLiquidDripVelocity() {
   drip.style.transform = `scaleY(${stretch.toFixed(3)})`;
 }
 
-// PAGES 2 -> 3: SHARED-ELEMENT 4-CARD DECK -> 8-CARD 360° RADIAL PINWHEEL
+// PAGES 2 -> 3: SHARED-ELEMENT 4-CARD DECK -> 8-CARD 360° RADIAL PINWHEEL + CEILING DRIP RETRACTION
 function syncPage2And3StrategyWheel() {
   const section = document.getElementById("page-strategy-wheel");
   if (!section) return;
 
   const p = isDesktopPinned && sensors.wheel
     ? sensors.wheel.progress
-    : getStickyProgress(section);
+    : getSectionProgress(section);
 
   const isMob = window.innerWidth <= 960;
 
-  // Phase 1 (0.00 -> 0.28): Page 2 Strategy Headline Masked Reveal + Centered Compact 4-Card Fan
-  // Phase 2 (0.28 -> 0.68): Headline exits upward, 4-Card Fan unfurls into 8-Card 360° Polar Pinwheel + Hub Iris-Pops!
+  // Phase 1 (0.00 -> 0.28): Page 2 Strategy Headline + Cobalt Ceiling Drips + Centered Compact 4-Card Fan
+  // Phase 2 (0.28 -> 0.68): Drips & Headline exit upward, 4-Card Fan unfurls into 8-Card 360° Polar Pinwheel + Hub Iris-Pops!
   // Phase 3 (0.68 -> 1.00): Complete 8-Card Pinwheel Rotates Clockwise around Level Center Hub!
   const exitStrategy = smoothstep(0.24, 0.44, p);
   const bloomWheel = smoothstep(0.28, 0.68, p);
   const hubReveal = smoothstep(0.42, 0.66, p);
   const orbitSpin = smoothstep(0.60, 1.0, p) * 34;
 
-  // Page 2 Headline + Flanks
+  // Glossy Liquid Paint Drip Ceiling (Hangs directly over Page 2, stretches slightly on scroll speed, lifts away cleanly as Page 3 Wheel blooms!)
+  const drip = document.getElementById("liquidDripCeiling");
+  if (drip) {
+    const stretch = 1 + clamp01(Math.abs(smoothScrollVel) / 70) * 0.14;
+    const liftPct = exitStrategy * -112;
+    drip.style.transform = `translate3d(0, ${liftPct.toFixed(1)}%, 0) scaleY(${stretch.toFixed(3)})`;
+  }
+
+  // Page 2 Headline + Flank Bar
   const hlWrap = document.getElementById("strategyHeadlineWrap");
-  const flankL = document.getElementById("strategyFlankLeft");
-  const flankR = document.getElementById("strategyFlankRight");
+  const flankBar = document.getElementById("strategyFlankBar");
   const kicker = document.getElementById("wheelTopKicker");
 
   if (hlWrap) {
     hlWrap.style.opacity = String(1 - exitStrategy);
     hlWrap.style.transform = `translate3d(-50%, ${(-exitStrategy * 90).toFixed(1)}px, 0)`;
   }
-  if (flankL) {
-    flankL.style.opacity = String(1 - exitStrategy);
-    flankL.style.transform = `translate3d(${(-exitStrategy * 24).toFixed(1)}px, 0, 0)`;
-  }
-  if (flankR) {
-    flankR.style.opacity = String(1 - exitStrategy);
-    flankR.style.transform = `translate3d(${(exitStrategy * 24).toFixed(1)}px, 0, 0)`;
+  if (flankBar) {
+    flankBar.style.opacity = String(1 - exitStrategy);
+    flankBar.style.transform = `translate3d(0, ${(-exitStrategy * 28).toFixed(1)}px, 0)`;
   }
   if (kicker) {
     kicker.style.opacity = String(hubReveal);
@@ -609,26 +653,28 @@ function syncPage2And3StrategyWheel() {
 
   // Page 2 headline line-by-line baseline emergence as Page 2 enters viewport
   const r = section.getBoundingClientRect();
-  const enterT = clamp01((window.innerHeight - r.top) / (window.innerHeight * 0.72));
+  const enterT = clamp01((window.innerHeight - r.top) / (window.innerHeight * 0.65));
   document.querySelectorAll(".st-line").forEach((line, idx) => {
-    const lineT = smoothstep(idx * 0.14, 0.56 + idx * 0.14, enterT);
+    const lineT = smoothstep(idx * 0.12, 0.50 + idx * 0.12, enterT);
     line.style.transform = `translate3d(0, ${((1 - lineT) * 112).toFixed(1)}%, 0)`;
   });
 
-  // Polar 8-Card Wheel Physics (clamped cleanly to viewport height so cards NEVER touch top kicker on 720px screens!)
+  // Polar 8-Card Wheel Physics (clamped cleanly for Desktop, Mobile & Tall Portrait-Desktop!)
   const radius = isMob
-    ? Math.min(window.innerWidth * 0.365, 144)
-    : Math.min(window.innerHeight * 0.255, window.innerWidth * 0.165, 218);
+    ? Math.min(window.innerWidth * 0.355, 138)
+    : isTallPortraitDesktop
+      ? Math.min(window.innerWidth * 0.19, 196)
+      : Math.min(window.innerHeight * 0.255, window.innerWidth * 0.165, 218);
 
   const fanOffsets = [
-    { x: 0, y: isMob ? 56 : 74, rot: 3, z: 10 },
-    { x: isMob ? -44 : -72, y: isMob ? 64 : 84, rot: -8, z: 8 },
-    { x: isMob ? -82 : -132, y: isMob ? 74 : 96, rot: -17, z: 6 },
-    { x: isMob ? 48 : 80, y: isMob ? 68 : 88, rot: 12, z: 7 },
-    { x: 0, y: isMob ? 62 : 82, rot: 0, z: 4 },
-    { x: 0, y: isMob ? 62 : 82, rot: 0, z: 3 },
-    { x: 0, y: isMob ? 62 : 82, rot: 0, z: 2 },
-    { x: 0, y: isMob ? 62 : 82, rot: 0, z: 1 }
+    { x: 0, y: isMob ? 42 : 76, rot: 3, z: 10 },
+    { x: isMob ? -40 : -72, y: isMob ? 50 : 86, rot: -8, z: 8 },
+    { x: isMob ? -76 : -132, y: isMob ? 58 : 98, rot: -17, z: 6 },
+    { x: isMob ? 44 : 80, y: isMob ? 52 : 90, rot: 12, z: 7 },
+    { x: 0, y: isMob ? 48 : 84, rot: 0, z: 4 },
+    { x: 0, y: isMob ? 48 : 84, rot: 0, z: 3 },
+    { x: 0, y: isMob ? 48 : 84, rot: 0, z: 2 },
+    { x: 0, y: isMob ? 48 : 84, rot: 0, z: 1 }
   ];
 
   const ring = document.getElementById("polarWheelRing");
@@ -671,7 +717,7 @@ function syncPage4DifferenceProps() {
 
   const p = isDesktopPinned && sensors.diff
     ? sensors.diff.progress
-    : getStickyProgress(section);
+    : getSectionProgress(section);
 
   const crest = document.getElementById("diffTopCrest");
   if (crest) {
@@ -695,7 +741,7 @@ function syncPage5TunnelFlythrough() {
 
   const p = isDesktopPinned && sensors.tunnel
     ? sensors.tunnel.progress
-    : getStickyProgress(section);
+    : getSectionProgress(section);
 
   // 1. Progressive Line Unmask + Word-by-Word Ink Illumination (Muted Silver -> Midnight Navy)
   const lines = document.querySelectorAll("#tunnelStatement .ts-line");

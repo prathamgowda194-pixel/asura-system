@@ -263,17 +263,44 @@ button {
   gap: clamp(16px, 2.2vw, 30px);
 }
 
-.header-nav-links a {
+.nav-roll-link {
+  display: inline-block;
+  height: 1.25em;
+  overflow: hidden;
   font-size: 0.80rem;
   font-weight: 500;
-  opacity: 0.76;
-  transition: opacity 0.18s ease;
+  line-height: 1.25;
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
 }
 
-.header-nav-links a:hover,
-.header-nav-links a.is-active {
-  opacity: 1;
+.nav-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nav-roll-inner span:last-child {
   font-weight: 700;
+  color: var(--lime);
+}
+
+.site-header.is-light-surface .nav-roll-inner span:last-child {
+  color: var(--cobalt-mid);
+}
+
+.nav-roll-link:hover,
+.nav-roll-link.is-active {
+  opacity: 1;
+}
+
+.nav-roll-link.is-active .nav-roll-inner span:first-child {
+  font-weight: 700;
+}
+
+.nav-roll-link:hover .nav-roll-inner {
+  transform: translate3d(0, -50%, 0);
 }
 
 .header-brand {
@@ -347,7 +374,7 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.28);
   font-size: 0.76rem;
   font-weight: 600;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease;
 }
 
 .site-header.is-light-surface .header-book-pill {
@@ -357,8 +384,12 @@ button {
 }
 
 .header-book-pill:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px) scale(1.02);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.header-book-pill:active {
+  transform: scale(0.96);
 }
 
 .site-header.is-light-surface .header-book-pill:hover {
@@ -367,6 +398,7 @@ button {
 }
 
 .header-book-dot {
+  position: relative;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -375,6 +407,29 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-book-dot svg {
+  position: absolute;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-book-dot .dot-arrow-b {
+  transform: translate3d(-18px, 0, 0);
+}
+
+.header-book-pill:hover .header-book-dot {
+  transform: scale(1.1);
+}
+
+.header-book-pill:hover .dot-arrow-a {
+  transform: translate3d(18px, 0, 0);
+}
+
+.header-book-pill:hover .dot-arrow-b {
+  transform: translate3d(0, 0, 0);
 }
 
 /* ==========================================================================
@@ -402,16 +457,6 @@ button {
   pointer-events: none;
   z-index: 1;
   will-change: transform;
-}
-
-.hero-corner-star {
-  position: absolute;
-  right: clamp(22px, 4.2vw, 64px);
-  bottom: clamp(26px, 6vh, 62px);
-  width: 34px;
-  height: 34px;
-  pointer-events: none;
-  z-index: 2;
 }
 
 .hero-inner {
@@ -695,11 +740,18 @@ body.hero-ready .hero-cta-wrap {
 }
 
 .magnetic-swap-cta {
+  --swap-icon-x: 232px;
+  --swap-pill-x: -56px;
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 2px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magnetic-swap-cta:active {
+  transform: scale(0.95);
 }
 
 .swap-icon-circle {
@@ -713,7 +765,7 @@ body.hero-ready .hero-cta-wrap {
   justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 12px 28px rgba(4, 12, 46, 0.28);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
   will-change: transform;
 }
 
@@ -730,17 +782,18 @@ body.hero-ready .hero-cta-wrap {
   align-items: center;
   justify-content: center;
   box-shadow: 0 12px 28px rgba(4, 12, 46, 0.28);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
   will-change: transform;
 }
 
-/* Iconic INDIGO+ Hover Morph: Circular Icon Slides Smoothly to the Right of the Pill! */
+/* Iconic INDIGO+ Hover Morph: Circular Icon Slides Pixel-Exactly to the Right of the Pill! */
 .magnetic-swap-cta:hover .swap-icon-circle {
-  transform: translate3d(232px, 0, 0) rotate(12deg);
+  transform: translate3d(var(--swap-icon-x), 0, 0) rotate(14deg) scale(1.06);
+  background: #FFFFFF;
 }
 
 .magnetic-swap-cta:hover .swap-label-pill {
-  transform: translate3d(-56px, 0, 0);
+  transform: translate3d(var(--swap-pill-x), 0, 0);
 }
 
 /* ==========================================================================
@@ -754,10 +807,12 @@ body.hero-ready .hero-cta-wrap {
 }
 
 .liquid-drip-ceiling {
-  position: relative;
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
   width: 100%;
-  height: clamp(92px, 13.5vw, 185px);
-  margin-top: -2px;
+  height: clamp(72px, 8.6vw, 124px);
   z-index: 6;
   pointer-events: none;
   transform-origin: top center;
@@ -782,27 +837,30 @@ body.hero-ready .hero-cta-wrap {
   justify-content: center;
 }
 
-.strategy-flank {
+.strategy-flank-bar {
   position: absolute;
-  top: 22%;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+  top: clamp(182px, 24.5vh, 224px);
+  left: 0;
+  right: 0;
+  padding: 0 clamp(20px, 4.4vw, 66px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   z-index: 5;
+  pointer-events: none;
   will-change: transform, opacity;
 }
 
-.strategy-flank-left {
-  left: clamp(20px, 4.4vw, 66px);
-}
-
-.strategy-flank-right {
-  right: clamp(20px, 4.4vw, 66px);
+.strategy-flank {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  will-change: transform, opacity;
 }
 
 .strategy-headline-wrap {
   position: absolute;
-  top: clamp(78px, 12vh, 126px);
+  top: clamp(144px, 18vh, 182px);
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   width: min(92vw, 880px);
@@ -1863,7 +1921,7 @@ body.hero-ready .hero-cta-wrap {
   z-index: 2;
   width: 94vw;
   text-align: center;
-  margin-bottom: clamp(-58px, -4.6vw, -22px);
+  margin-bottom: clamp(-66px, -5.2vw, -22px);
   padding-top: 12px;
   pointer-events: none;
   will-change: transform;
@@ -1879,7 +1937,7 @@ body.hero-ready .hero-cta-wrap {
   text-shadow: 0 12px 38px rgba(14, 72, 152, 0.24);
 }
 
-/* Layer 3: Cutout Concrete Rooftop + Curved Wraparound Corner LED Billboard */
+/* Layer 3: Cutout Concrete Rooftop + Full Multi-Story Concrete Facade + Curved Corner LED Billboard */
 .bb-arch-stage {
   position: relative;
   z-index: 3;
@@ -1892,9 +1950,14 @@ body.hero-ready .hero-cta-wrap {
 .bb-rooftop-frame {
   position: relative;
   z-index: 4;
-  width: min(100%, 1340px);
+  width: min(100%, 1440px);
   line-height: 0;
-  margin-bottom: -2px;
+}
+
+.bb-building-media {
+  position: relative;
+  width: 100%;
+  line-height: 0;
 }
 
 .bb-cutout-img {
@@ -1904,13 +1967,13 @@ body.hero-ready .hero-cta-wrap {
   user-select: none;
 }
 
-/* Live Curved Corner LED Screen Overlay (Exact Perspective Clip Polygon Matching Bezel!) */
+/* Live Curved Corner LED Screen Overlay (Aligned Precisely Inside Full 1024x437 Concrete Building Frame!) */
 .bb-led-screen-overlay {
   position: absolute;
   left: 23.4%;
   right: 23.4%;
-  top: 5.5%;
-  bottom: 5.5%;
+  top: 3.4%;
+  bottom: 39.2%;
   clip-path: polygon(0% 24%, 49% 2%, 51% 2%, 100% 24%, 100% 96%, 50% 80%, 0% 96%);
   opacity: 0;
   pointer-events: none;
@@ -1927,7 +1990,7 @@ body.hero-ready .hero-cta-wrap {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.08) saturate(1.12);
+  filter: contrast(1.06) saturate(1.10);
 }
 
 .bb-led-corner-crease {
@@ -1956,8 +2019,9 @@ body.hero-ready .hero-cta-wrap {
   bottom: 14%;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(10, 17, 40, 0.78);
-  color: var(--lime);
+  background: rgba(10, 17, 40, 0.72);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font-family: var(--font-mono);
   font-size: clamp(0.5rem, 0.72vw, 0.68rem);
   font-weight: 600;
@@ -1967,7 +2031,7 @@ body.hero-ready .hero-cta-wrap {
 .bb-carousel-arrows {
   position: absolute;
   left: 50%;
-  bottom: 5.5%;
+  bottom: 39.8%;
   transform: translateX(-50%);
   z-index: 8;
   display: inline-flex;
@@ -1987,55 +2051,67 @@ body.hero-ready .hero-cta-wrap {
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition: background 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bb-arrow-btn:hover {
   background: var(--lime);
-  transform: scale(1.08);
+  transform: scale(1.12);
 }
 
-/* Layer 4: Dark Concrete Building Base + Horizontal Testimonial Marquee Strip */
-.bb-building-base {
-  position: relative;
-  z-index: 6;
-  width: 100%;
-  background: linear-gradient(180deg, #272D36 0%, #191E26 100%);
-  padding: 20px clamp(16px, 3vw, 40px) 26px;
+.bb-arrow-btn:active {
+  transform: scale(0.92);
+}
+
+/* Layer 4: Translucent Frosted Review Strip Floating Cleanly at Lower Edge of Real Concrete Facade */
+.bb-reviews-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(12px, 2.2%, 26px);
+  z-index: 7;
+  padding: 0 clamp(14px, 2.8vw, 36px);
+  line-height: 1.4;
 }
 
 .bb-reviews-viewport {
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
-  overflow: hidden;
-  padding: 8px 0;
+  overflow: visible;
 }
 
 .bb-reviews-track {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(8px, 1.1vw, 14px);
   align-items: stretch;
 }
 
 .bb-review-card {
-  padding: 18px 18px 16px;
-  border-radius: 14px;
-  background: rgba(15, 19, 28, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.88);
+  padding: clamp(11px, 1.2vw, 16px) clamp(12px, 1.3vw, 17px);
+  border-radius: 13px;
+  background: rgba(14, 18, 28, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.90);
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   transition:
     background 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.28s ease,
     transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.34s ease;
+}
+
+.bb-review-card:hover:not(.is-active) {
+  background: rgba(14, 18, 28, 0.78);
+  transform: translateY(-3px);
 }
 
 /* Iconic Active Center Polarity Flip -> Crisp Pure White Card! */
@@ -2465,6 +2541,92 @@ body.hero-ready .hero-cta-wrap {
 }
 
 /* ==========================================================================
+   TALL PORTRAIT-DESKTOP ("MOBILE DESKTOP SITE" MODE: e.g. 980x2050px!)
+   Prevents 100vh stretching into 2000px empty voids — keeps every section tight!
+   ========================================================================== */
+@media (min-width: 961px) and (max-aspect-ratio: 10/11) {
+  .page-hero {
+    min-height: 0;
+    height: auto;
+    padding: 112px 44px 72px;
+  }
+
+  .page-strategy-wheel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .strategy-wheel-sticky {
+    height: 760px;
+  }
+
+  .strategy-flank-bar {
+    top: 158px;
+  }
+
+  .strategy-headline-wrap {
+    top: 120px;
+  }
+
+  .polar-wheel-stage {
+    height: 500px;
+    margin-top: 72px;
+  }
+
+  .page-difference {
+    height: auto;
+  }
+
+  .difference-sticky {
+    height: auto;
+    padding: 58px 28px 54px;
+  }
+
+  .difference-card-frame {
+    height: 580px;
+  }
+
+  .page-tunnel {
+    height: auto;
+  }
+
+  .tunnel-sticky {
+    height: 700px;
+  }
+
+  .page-billboard {
+    height: auto;
+  }
+
+  .billboard-sticky {
+    height: auto;
+    min-height: 0;
+    padding-top: 64px;
+    justify-content: flex-end;
+  }
+
+  .bb-sky-headline-wrap {
+    padding-top: 24px;
+    margin-bottom: -44px;
+  }
+
+  .bb-reviews-overlay {
+    position: relative;
+    bottom: auto;
+    margin-top: -54px;
+    padding: 0 20px 26px;
+    background: linear-gradient(180deg, rgba(24, 29, 38, 0) 0%, #1C212A 34%, #1C212A 100%);
+  }
+
+  .page-footer {
+    min-height: 0;
+    height: auto;
+    padding: 72px 44px 28px;
+    gap: 56px;
+  }
+}
+
+/* ==========================================================================
    MOBILE & TABLET — NATIVE 60FPS STICKY ARCHITECTURE (ZERO OVERFLOW, ZERO LAG)
    ========================================================================== */
 @media (max-width: 960px) {
@@ -2563,59 +2725,63 @@ body.hero-ready .hero-cta-wrap {
     height: auto;
   }
 
+  .liquid-drip-ceiling {
+    height: 92px;
+  }
+
   .strategy-wheel-sticky {
     position: sticky;
     top: 0;
     height: 100svh;
   }
 
-  .strategy-wheel-track-mobile {
-    height: 230svh;
+  .strategy-flank-bar {
+    top: 118px;
+    padding: 0 18px;
   }
 
   .strategy-flank {
-    top: 12%;
     font-size: 0.62rem;
   }
 
   .strategy-headline-wrap {
-    top: 84px;
+    top: 148px;
   }
 
   .strategy-headline {
-    font-size: clamp(2.1rem, 10vw, 3.1rem);
+    font-size: clamp(2.05rem, 9.8vw, 3rem);
   }
 
   .polar-wheel-stage {
     width: 98vw;
-    height: 58svh;
-    margin-top: 44px;
+    height: 54svh;
+    margin-top: 118px;
   }
 
   .wheel-card {
-    width: 98px;
-    margin-left: -49px;
-    margin-top: -65px;
+    width: 94px;
+    margin-left: -47px;
+    margin-top: -62px;
     border-width: 3px;
   }
 
   .wheel-card-pill {
-    top: 7px;
-    font-size: 0.46rem;
-    padding: 3px 7px;
+    top: 6px;
+    font-size: 0.44rem;
+    padding: 3px 6px;
   }
 
   .wheel-center-hub {
-    width: 132px;
-    height: 132px;
+    width: 126px;
+    height: 126px;
     padding: 10px;
   }
 
   .hub-title {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
   }
 
-  /* Page 4 Mobile Comparison + 3D Prop Carousel */
+  /* Page 4 Mobile Comparison + 3D Prop Carousel (Zero Prop Clipping, Zero Crest Collision!) */
   .page-difference {
     height: 245svh;
   }
@@ -2624,63 +2790,88 @@ body.hero-ready .hero-cta-wrap {
     position: sticky;
     top: 0;
     height: 100svh;
-    padding: 72px 12px 14px;
+    padding: 74px 12px 14px;
   }
 
   .difference-card-frame {
-    height: calc(100svh - 86px);
+    height: calc(100svh - 88px);
     grid-template-columns: 1fr;
-    grid-template-rows: 0.88fr 1.12fr;
+    grid-template-rows: 1fr 1.06fr;
     border-radius: 18px;
   }
 
   .diff-top-crest {
-    width: 52px;
-    height: 52px;
+    width: 50px;
+    height: 50px;
     top: -24px;
   }
 
   .diff-crest-burst {
-    width: 38px;
-    height: 38px;
-    font-size: 0.45rem;
+    width: 36px;
+    height: 36px;
+    font-size: 0.44rem;
   }
 
   .diff-left-stage {
     border-radius: 18px 18px 0 0;
-    padding: 14px 12px 10px;
+    padding: 34px 10px 8px;
+  }
+
+  .prop-slide {
+    padding: 4px 10px;
   }
 
   .prop-img-playbook {
-    width: 180px;
+    width: auto;
+    max-height: 170px;
   }
 
-  .prop-3d-aframe { transform: scale(0.68); }
-  .prop-lanyards-wrap { transform: scale(0.68); margin-top: -12px; }
-  .prop-3d-vial { transform: scale(0.66) rotate(31deg); }
-  .prop-3d-dossier { transform: scale(0.68) rotate(-17deg); }
+  .prop-floor-shadow {
+    display: none;
+  }
+
+  .prop-3d-aframe {
+    transform: scale(0.54);
+    transform-origin: center center;
+  }
+
+  .prop-lanyards-wrap {
+    transform: scale(0.52);
+    transform-origin: center center;
+    margin-top: 0;
+  }
+
+  .prop-3d-vial {
+    transform: scale(0.50) rotate(28deg);
+    transform-origin: center center;
+  }
+
+  .prop-3d-dossier {
+    transform: scale(0.54) rotate(-14deg);
+    transform-origin: center center;
+  }
 
   .diff-right-panel {
-    padding: 14px 14px 14px;
+    padding: 12px 14px 12px;
     justify-content: flex-start;
   }
 
   .diff-headline {
-    font-size: 1.55rem;
-    margin-bottom: 10px;
+    font-size: 1.48rem;
+    margin-bottom: 8px;
   }
 
   .diff-table-head {
-    padding: 8px 10px;
-    font-size: 0.62rem;
+    padding: 7px 10px;
+    font-size: 0.60rem;
   }
 
   .diff-row {
-    padding: 9px 10px;
+    padding: 8px 10px;
   }
 
   .diff-row-benefit {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
   }
 
   .diff-check-badge {
@@ -2710,7 +2901,7 @@ body.hero-ready .hero-cta-wrap {
     margin-top: -79px;
   }
 
-  /* Page 6 Mobile Rooftop Billboard */
+  /* Page 6 Mobile Rooftop Billboard (Full Building Visible Above Compact Translucent Review Card!) */
   .page-billboard {
     height: auto;
   }
@@ -2718,13 +2909,13 @@ body.hero-ready .hero-cta-wrap {
   .billboard-sticky {
     height: auto;
     min-height: 0;
-    padding-top: 76px;
+    padding-top: 72px;
     justify-content: flex-end;
   }
 
   .bb-sky-headline-wrap {
     margin-bottom: -14px;
-    padding-top: 28px;
+    padding-top: 24px;
   }
 
   .bb-sky-headline {
@@ -2733,6 +2924,18 @@ body.hero-ready .hero-cta-wrap {
 
   .bb-arch-stage {
     margin-top: 0;
+  }
+
+  .bb-carousel-arrows {
+    bottom: 39.2%;
+  }
+
+  .bb-reviews-overlay {
+    position: relative;
+    bottom: auto;
+    margin-top: -22px;
+    padding: 12px 14px 20px;
+    background: linear-gradient(180deg, rgba(24, 29, 38, 0) 0%, #1B2028 24%, #1B2028 100%);
   }
 
   .bb-reviews-track {
