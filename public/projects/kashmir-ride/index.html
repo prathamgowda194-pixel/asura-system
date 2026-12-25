@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1320" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1320'/%3E%3Cpath d='M8 46L26 20l10 14 8-10 12 22z' fill='%23ffb838'/%3E%3C/svg%3E" />
+    <title>KASHMIR RIDE 3D — First-Person Himalayan Co-Op Bike Tour</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-B8HmduVT.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-IZncdM12.css">
+  </head>
+  <body>
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- Helmet Visor Peripheral Framing (Visible only in Helmet Cam!) -->
+    <div id="visor-frame" class="hidden"></div>
+
+    <!-- Subtle Speed-Rush & Slipstream Vignette -->
+    <div id="speed-vignette"></div>
+
+    <!-- ══════════ 1. CINEMATIC LIVE 3D LANDING OVERLAY (FLOATS OVER DAL LAKE & HIMALAYAS) ══════════ -->
+    <section id="lobby-overlay">
+      <div class="lobby-card">
+        <div class="lobby-kicker">FIRST-PERSON 3D HIMALAYAN CO-OP</div>
+        <h1 class="lobby-title">KASHMIR <span>RIDE</span></h1>
+        <p class="lobby-sub">Dal Lake · Pahalgam Pine Valley · Gulmarg Hairpins · Sonamarg 3,260m Glacier Pass</p>
+
+        <div class="lobby-form">
+          <div class="field-row">
+            <label>
+              <span>RIDER CALLSIGN</span>
+              <input id="inp-rider-name" type="text" maxlength="14" value="ARJUN" placeholder="YOUR NAME" />
+            </label>
+            <label>
+              <span>CO-OP ROOM CODE</span>
+              <div class="code-row">
+                <input id="inp-room-code" type="text" maxlength="8" value="KSHM" placeholder="CODE" />
+                <button id="btn-copy-link" class="glass-btn sm" type="button" title="Copy Friend Invite Link">INVITE</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="weather-row" role="group" aria-label="Kashmir Atmosphere">
+            <button class="w-pill active" data-weather="sunrise" type="button">SUNRISE</button>
+            <button class="w-pill" data-weather="noon" type="button">ALPINE NOON</button>
+            <button class="w-pill" data-weather="sunset" type="button">SUNSET</button>
+            <button class="w-pill" data-weather="snow" type="button">SNOWFALL</button>
+          </div>
+
+          <label class="toggle-line">
+            <input id="chk-wingman" type="checkbox" checked />
+            <span>Ride with <b>ROHAN (AI Co-Op Wingman)</b> while friends join via WebRTC</span>
+          </label>
+        </div>
+
+        <button id="btn-start-ride" class="primary-ride-btn" type="button">
+          <span>IGNITE ENGINE &amp; RIDE KASHMIR</span>
+          <small>WASD / ARROWS · SHIFT TUCK · H HORN · C CAMERA</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- ══════════ 2. ULTRA-CLEAN FIRST-PERSON DRIVING HUD ══════════ -->
+    <section id="ride-hud" class="hidden">
+      <header class="hud-top">
+        <div class="hud-loc-box">
+          <div class="loc-row">
+            <span class="live-dot"></span>
+            <b id="hud-zone-name">DAL LAKE BOULEVARD</b>
+            <span class="alt-chip" id="hud-altitude">1,600M</span>
+          </div>
+          <div class="coop-sub-row">
+            <span id="hud-coop-status">ROOM KSHM · READY + AI WINGMAN</span>
+            <span class="sep">·</span>
+            <span id="hud-checkpoint-next">NEXT: LIDDER BRIDGE</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-cam-toggle" class="hud-chip-btn" type="button">CAM: 1ST</button>
+          <button id="btn-weather-cycle" class="hud-chip-btn" type="button">SUNRISE</button>
+          <button id="btn-headlight" class="hud-chip-btn active" type="button">BEAM</button>
+          <button id="btn-coop-drawer" class="hud-chip-btn accent" type="button">CO-OP</button>
+          <button id="btn-mute" class="hud-chip-btn" type="button">SFX</button>
+        </div>
+      </header>
+
+      <!-- Scenic Landmark & Slipstream Floating Banner -->
+      <div id="scenic-banner" class="hidden">
+        <span id="scenic-kicker">KASHMIR LANDMARK REACHED</span>
+        <strong id="scenic-title">SONAMARG GLACIER PASS · 3,260M</strong>
+      </div>
+
+      <div id="slipstream-pill" class="hidden">CONVOY SLIPSTREAM ACTIVE · +18% SPEED</div>
+
+      <!-- Compact Live Co-Op Radio Feed -->
+      <div id="radio-feed"></div>
+
+      <!-- Bottom Quick-Ping Co-Op Radio + Clean Telemetry Pill + Mobile Touch Pedals -->
+      <div class="hud-bottom">
+        <div class="touch-left">
+          <button id="t-left" class="touch-pad" type="button" aria-label="Steer Left">◀</button>
+          <button id="t-right" class="touch-pad" type="button" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="center-strip">
+          <div class="radio-btns">
+            <button id="btn-horn" class="ping-btn gold" type="button">HORN</button>
+            <button class="ping-btn" data-ping="FOLLOW ME!" type="button">FOLLOW</button>
+            <button class="ping-btn" data-ping="PHOTO STOP!" type="button">PHOTO</button>
+            <button class="ping-btn" data-ping="RACE TO SONAMARG!" type="button">RACE</button>
+          </div>
+          <div class="mini-telemetry">
+            <b id="hud-kmh">0</b><span>KM/H</span>
+            <i class="t-sep"></i>
+            <em id="hud-gear">G1</em>
+            <i class="t-sep"></i>
+            <small id="hud-trip">0.00 KM</small>
+          </div>
+        </div>
+
+        <div class="touch-right">
+          <button id="t-brake" class="touch-pad brake" type="button">BRAKE</button>
+          <button id="t-gas" class="touch-pad gas" type="button">GAS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 3. CO-OP CONVOY & FAST-TRAVEL LANDMARK DRAWER ══════════ -->
+    <aside id="coop-modal" class="hidden">
+      <div class="coop-panel">
+        <div class="cp-head">
+          <h2>KASHMIR CO-OP CONVOY</h2>
+          <button id="btn-coop-close" class="hud-chip-btn" type="button">✕</button>
+        </div>
+
+        <div class="cp-sec">
+          <span>LIVE WEBRTC ROOM (SHARE WITH FRIENDS ON PHONE OR PC)</span>
+          <div class="code-row">
+            <input id="modal-room-code" type="text" maxlength="8" />
+            <button id="btn-modal-join" class="glass-btn" type="button">JOIN</button>
+            <button id="btn-modal-copy" class="glass-btn accent" type="button">COPY LINK</button>
+          </div>
+          <small id="modal-copy-feedback">Friends clicking your link spawn directly onto your Kashmir highway!</small>
+        </div>
+
+        <div class="cp-sec">
+          <span>FAST-TRAVEL TO SCENIC KASHMIR LANDMARKS</span>
+          <div id="landmark-jump-grid" class="lm-grid"></div>
+        </div>
+
+        <label class="toggle-line">
+          <input id="modal-chk-wingman" type="checkbox" checked />
+          <span>Enable <b>ROHAN (AI Co-Op Wingman)</b></span>
+        </label>
+      </div>
+    </aside>
+
+  </body>
+</html>
