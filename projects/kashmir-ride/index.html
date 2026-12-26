@@ -3,207 +3,102 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1320" />
+    <meta name="theme-color" content="#1a1422" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sector%2009%20PS2%20Dead%20City%20Moto%22%2C%22short_name%22%3A%22Sector09%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%23141618%22%2C%22theme_color%22%3A%22%23141618%22%7D" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2022'/%3E%3Cpath d='M10 52V20h10v32zm14 0V12h12v40zm16 0V26h14v26z' fill='%23d49a3a'/%3E%3C/svg%3E" />
-    <title>SECTOR 09 // DEAD CITY — PS2 Abandoned Metropolis Moto</title>
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Namma%20Bengaluru%2004%20PS2%22%2C%22short_name%22%3A%22BLR%2004%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%231a1422%22%2C%22theme_color%22%3A%22%231a1422%22%7D" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23241a2e'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='900' text-anchor='middle' fill='%23f2c442'%3E04%3C/text%3E%3C/svg%3E" />
+    <title>NAMMA BENGALURU '04 — PS2 Old Bangalore Open-World Prototype</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-DjJgN-6Q.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B_dUOGw0.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-DqUXvoSy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CToDDCLD.css">
   </head>
   <body>
     <canvas id="scene-canvas"></canvas>
 
-    <!-- Helmet Visor Peripheral Framing (Visible only in Helmet Cam!) -->
-    <div id="visor-frame" class="hidden"></div>
+    <!-- ══════════ 1. PS2 OLD BANGALORE TITLE SCREEN (PROTOTYPE 01: GANDHI BAZAAR) ══════════ -->
+    <section id="title-overlay">
+      <div class="title-card">
+        <div class="kicker">PS2 OPEN-WORLD SIMULATOR · PROTOTYPE 01</div>
+        <h1 class="game-title">NAMMA BENGALURU <span>'04</span></h1>
+        <p class="subtitle">
+          <b>Gandhi Bazaar Main Road, Basavanagudi (560004)</b> — Play as <b>PRATHAM</b>. Walk the quiet 2004 evening street, heritage Mangaluru-tiled shops, Vidyarthi Bhavan &amp; glowing sodium lamps.
+        </p>
 
-    <!-- Subtle Speed-Rush & Crash Damage Edge Vignette -->
-    <div id="speed-vignette"></div>
-
-    <!-- ══════════ 0. HORIZONTAL LANDSCAPE FULLSCREEN GUARD (MOBILE PORTRAIT ONLY) ══════════ -->
-    <div id="rotate-guard" class="hidden">
-      <div class="rotate-card">
-        <div class="rotate-icon">📱 ↻</div>
-        <h2>HORIZONTAL FULLSCREEN MODE</h2>
-        <p>Sector 09 // Dead City is built for wide horizontal fullscreen gameplay. Tap below to lock Landscape Fullscreen or turn your phone sideways.</p>
-        <button id="btn-lock-landscape" class="primary-ride-btn" type="button">
-          <span>ENTER HORIZONTAL FULLSCREEN</span>
-          <small>HIDES BROWSER BAR · LOCKS LANDSCAPE</small>
-        </button>
-        <button id="btn-dismiss-rotate" class="dismiss-link" type="button">Continue in current orientation</button>
-      </div>
-    </div>
-
-    <!-- ══════════ 1. CINEMATIC LIVE 3D LANDING OVERLAY ══════════ -->
-    <section id="lobby-overlay">
-      <div class="lobby-card">
-        <div class="lobby-kicker">PS2 OPEN-WORLD ABANDONED METROPOLIS · ZERO BARRIERS</div>
-        <h1 class="lobby-title">SECTOR <span>09</span></h1>
-        <p class="lobby-sub">Abandoned PS2 City · Cracked 4-Lane Boulevards · 16 Rubble Stunt Jumps · 225 km/h</p>
-
-        <div class="lobby-form">
-          <div class="field-row">
-            <label>
-              <span>RIDER CALLSIGN</span>
-              <input id="inp-rider-name" type="text" maxlength="14" value="GHOST" placeholder="YOUR NAME" />
-            </label>
-            <label>
-              <span>CO-OP ROOM CODE</span>
-              <div class="code-row">
-                <input id="inp-room-code" type="text" maxlength="8" value="SEC9" placeholder="CODE" />
-                <button id="btn-copy-link" class="glass-btn sm" type="button" title="Copy Friend Invite Link">INVITE</button>
-              </div>
-            </label>
-          </div>
-
-          <div class="cam-pick-row" role="group" aria-label="Camera Perspective">
-            <button class="c-pill active" data-cam="cockpit" type="button">1ST PERSON COCKPIT</button>
-            <button class="c-pill" data-cam="chase" type="button">3RD PERSON CHASE CAM</button>
-          </div>
-
-          <!-- Real-World Motorcycle Speedometer Cluster Selector -->
-          <div class="dash-pick-row" role="group" aria-label="Bike Speedometer Style">
-            <button class="d-pill active" data-dash="himalayan_tft" type="button">RALLY TFT POD</button>
-            <button class="d-pill" data-dash="superbike_pro" type="button">SUPERBIKE RACE</button>
-            <button class="d-pill" data-dash="classic_twin" type="button">CLASSIC ANALOG</button>
-          </div>
-
-          <div class="weather-row" role="group" aria-label="PS2 City Atmosphere">
-            <button class="w-pill active" data-weather="sunrise" type="button">PS2 FOG</button>
-            <button class="w-pill" data-weather="sunset" type="button">PS2 HAZE</button>
-            <button class="w-pill" data-weather="noon" type="button">DEAD NIGHT</button>
-            <button class="w-pill" data-weather="snow" type="button">ASH STORM</button>
-          </div>
-
-          <label class="toggle-line">
-            <input id="chk-wingman" type="checkbox" checked />
-            <span>Ride with <b>MARCUS (AI Wingman)</b> + Scavenger Patrols &amp; 16 Jumps</span>
-          </label>
+        <div class="char-strip">
+          <div><span>CHARACTER</span><b>PRATHAM</b></div>
+          <div><span>DISTRICT</span><b>BASAVANAGUDI</b></div>
+          <div><span>MODE</span><b>1ST PERSON WALK</b></div>
         </div>
 
-        <button id="btn-start-ride" class="primary-ride-btn" type="button">
-          <span>IGNITE ENGINE &amp; ENTER DEAD CITY</span>
-          <small>DRAG 360° · SHIFT WHEELIE/FLIP · SPACE DRIFT · N NITRO 225 KM/H</small>
+        <div class="mood-row" role="group" aria-label="PS2 Evening Mood">
+          <button class="mood-pill active" data-mood="dusk_plum" type="button">BENGALURU DUSK</button>
+          <button class="mood-pill" data-mood="monsoon_blue" type="button">MONSOON NIGHT</button>
+          <button class="mood-pill" data-mood="golden_evening" type="button">6:30 PM SUNSET</button>
+        </div>
+
+        <button id="btn-enter-street" class="start-btn" type="button">
+          <span>STEP ONTO GANDHI BAZAAR AS PRATHAM</span>
+          <small>WASD / JOYSTICK WALK · DRAG TO LOOK 360° · SHIFT RUN · F TORCH · E INSPECT</small>
         </button>
       </div>
     </section>
 
-    <!-- ══════════ 2. ULTRA-CLEAN ZERO-POPUP DRIVING HUD ══════════ -->
-    <section id="ride-hud" class="hidden">
+    <!-- ══════════ 2. MINIMAL PS2 / GTA-STYLE WALKING HUD ══════════ -->
+    <section id="play-hud" class="hidden">
       <header class="hud-top">
-        <div class="hud-loc-box">
-          <div class="loc-row">
-            <span class="live-dot"></span>
-            <b id="hud-zone-name">SECTOR 09 · DOWNTOWN</b>
-            <span class="alt-chip" id="hud-altitude">18M</span>
+        <div class="hud-id-box">
+          <div class="id-line">
+            <span class="char-badge">PRATHAM</span>
+            <b id="hud-area">GANDHI BAZAAR · VIDYARTHI BHAVAN</b>
           </div>
-          <div class="stat-sub-row">
-            <span id="hud-overtakes">OVERTAKES: 0</span>
-            <span class="sep">·</span>
-            <span id="hud-score">SCORE: 0</span>
-            <span class="sep">·</span>
-            <span id="hud-coop-status">ROOM SEC9</span>
+          <div class="meta-line">
+            <span id="hud-clock">20:15</span>
+            <span class="dot">·</span>
+            <span id="hud-collect">RELICS 0/3</span>
+            <span class="dot">·</span>
+            <span>BASAVANAGUDI 560004</span>
           </div>
         </div>
 
-        <div class="hud-actions">
-          <button id="btn-cam-toggle" class="hud-chip-btn cam-highlight" type="button" title="Switch 1st / 3rd Person Camera (C)">CAM: 1ST PERSON</button>
-          <button id="btn-reset-360" class="hud-chip-btn hidden" type="button" title="Re-center 360° Camera">↺ 360°</button>
-          <button id="btn-dash-cycle" class="hud-chip-btn dash-highlight" type="button" title="Switch Real-World Speedometer (M)">DASH: TFT POD</button>
-          <button id="btn-weather-cycle" class="hud-chip-btn" type="button">PS2 FOG</button>
-          <button id="btn-headlight" class="hud-chip-btn active" type="button">BEAM</button>
-          <button id="btn-coop-drawer" class="hud-chip-btn accent" type="button">CO-OP</button>
-          <button id="btn-fullscreen" class="hud-chip-btn" type="button" title="Toggle Horizontal Fullscreen">⛶ FULL</button>
-          <button id="btn-mute" class="hud-chip-btn" type="button">SFX</button>
+        <div class="hud-btns">
+          <button id="btn-mood" class="chip-btn" type="button">BENGALURU DUSK</button>
+          <button id="btn-fullscreen" class="chip-btn" type="button" title="Landscape Fullscreen">FULL</button>
+          <button id="btn-audio" class="chip-btn active" type="button">SFX</button>
         </div>
       </header>
 
-      <!-- Clean Bottom Crash Recovery Bar (ONLY visible for 2s during a real crash — never blocks road normally!) -->
-      <div id="crash-bar" class="hidden">
-        <span id="crash-msg">CRASHED! RECOVERING TO HIGHWAY...</span>
-        <button id="btn-recover-now" class="crash-recover-btn" type="button">RECOVER NOW</button>
+      <!-- Clean Subtle Center Reticle Dot -->
+      <div id="crosshair-dot"></div>
+
+      <!-- Classic PS2 Bottom Subtitle / Inspection Bar -->
+      <div id="interact-banner" class="hidden">
+        <div class="ib-copy">
+          <b id="interact-title">VIDYARTHI BHAVAN</b>
+          <span id="interact-sub">Press E to inspect</span>
+        </div>
+        <button id="btn-inspect" class="inspect-btn" type="button">INSPECT (E)</button>
       </div>
 
-      <!-- Bottom Multi-Touch Landscape Controls + Live 3rd-Person Real Speedometer Mirror -->
+      <!-- Bottom Row: PS2 GTA Circular Radar + Mobile Virtual Stick + Right Action Pads -->
       <div class="hud-bottom">
-        <div class="touch-left-col">
-          <div class="touch-quick-row">
-            <button id="t-stunt" class="touch-pad stunt-btn" type="button" title="Hold for Wheelie / Mid-Air Backflip (Shift)">WHEELIE</button>
-            <button id="t-drift" class="touch-pad drift-btn" type="button" title="Hold while steering to Drift (Space)">DRIFT</button>
-          </div>
-          <div class="touch-left">
-            <button id="t-left" class="touch-pad steer" type="button" aria-label="Steer Left">◀</button>
-            <button id="t-right" class="touch-pad steer" type="button" aria-label="Steer Right">▶</button>
+        <div class="bottom-left">
+          <canvas id="ps2-radar" width="124" height="124"></canvas>
+          <div id="joy-base" class="joy-base" aria-label="Walk Joystick">
+            <div id="joy-knob" class="joy-knob"></div>
           </div>
         </div>
 
-        <div class="center-strip">
-          <!-- Live Mirror of your Selected Real-World Bike Speedometer when riding in 3rd-Person! -->
-          <canvas id="hud-speedo-canvas" class="hidden" width="256" height="128"></canvas>
-
-          <div class="mini-telemetry" id="mini-telemetry-pill">
-            <b id="hud-kmh">0</b><span>KM/H</span>
-            <i class="t-sep"></i>
-            <em id="hud-gear">G1</em>
-            <i class="t-sep"></i>
-            <div class="nitro-mini-wrap" title="Nitro Boost Charge">
-              <div id="hud-nitro-fill" class="nitro-mini-fill" style="width:100%"></div>
-            </div>
-            <i class="t-sep"></i>
-            <small id="hud-trip">0.00 KM</small>
-            <span id="hud-combo" class="combo-tag hidden">x1</span>
-          </div>
-        </div>
-
-        <div class="touch-right-col">
-          <div class="touch-quick-row">
-            <button id="t-nitro" class="quick-thumb-btn nitro" type="button" title="Hold for 225 km/h Nitro Boost (N)">⚡ NITRO</button>
-            <button id="t-cam-quick" class="quick-thumb-btn cam" type="button">3RD VIEW</button>
-            <button id="t-dash-quick" class="quick-thumb-btn dash" type="button">DASH</button>
-            <button id="t-horn-quick" class="quick-thumb-btn horn" type="button">HORN</button>
-          </div>
-          <div class="touch-right">
-            <button id="t-brake" class="touch-pad brake" type="button">BRAKE</button>
-            <button id="t-gas" class="touch-pad gas" type="button">GAS</button>
-          </div>
+        <div class="bottom-right">
+          <button id="t-inspect" class="touch-act inspect hidden" type="button">INSPECT</button>
+          <button id="t-torch" class="touch-act torch" type="button">TORCH</button>
+          <button id="t-run" class="touch-act run" type="button">RUN</button>
         </div>
       </div>
     </section>
-
-    <!-- ══════════ 3. CO-OP CONVOY & FAST-TRAVEL LANDMARK DRAWER ══════════ -->
-    <aside id="coop-modal" class="hidden">
-      <div class="coop-panel">
-        <div class="cp-head">
-          <h2>SECTOR 09 CO-OP CONVOY</h2>
-          <button id="btn-coop-close" class="hud-chip-btn" type="button">✕</button>
-        </div>
-
-        <div class="cp-sec">
-          <span>LIVE WEBRTC ROOM (SHARE WITH FRIENDS ON PHONE OR PC)</span>
-          <div class="code-row">
-            <input id="modal-room-code" type="text" maxlength="8" />
-            <button id="btn-modal-join" class="glass-btn" type="button">JOIN</button>
-            <button id="btn-modal-copy" class="glass-btn accent" type="button">COPY LINK</button>
-          </div>
-          <small id="modal-copy-feedback">Friends clicking your link spawn directly into your Abandoned City district!</small>
-        </div>
-
-        <div class="cp-sec">
-          <span>FAST-TRAVEL TO ABANDONED CITY DISTRICTS</span>
-          <div id="landmark-jump-grid" class="lm-grid"></div>
-        </div>
-
-        <label class="toggle-line">
-          <input id="modal-chk-wingman" type="checkbox" checked />
-          <span>Enable <b>MARCUS (AI Co-Op Wingman)</b></span>
-        </label>
-      </div>
-    </aside>
 
   </body>
 </html>
