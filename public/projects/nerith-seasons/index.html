@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#070911" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0e18'/><path d='M5 21 L11 11 L21 11 L27 21 Z' fill='%23ff5a1e'/></svg>" />
+  <title>NERITH V12 · Five Seasons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-DHWYku4_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BJ_-4OY5.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Cinematic Title Overlay (clean, instant launch) -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-card">
+      <div class="title-kicker">HI-BIT EXOTIC FLIGHT · FIVE CONTINUOUS SEASONS</div>
+      <h1 class="title-logo">NERITH <span>V12</span></h1>
+      <p class="title-sub">Drive &amp; fly 6 hi-bit pixelated exotic hypercars across an uninterrupted real-camera highway — from Sakura Spring and Turquoise Cliffs through a Waterfall into Autumn Gold, Winter Dusk, and Midnight Fireworks.</p>
+      <div class="title-actions">
+        <button id="btn-play" class="btn-primary">LAUNCH DRIVE</button>
+        <button id="btn-cinema-start" class="btn-secondary">WATCH 20s ONE-SHOT FILM</button>
+      </div>
+      <div class="title-hints">
+        <span><b>W/S / ▲▼</b> Throttle</span>
+        <span><b>A/D / ◄►</b> Steer</span>
+        <span><b>SPACE / F</b> Hover-Flight Morph</span>
+        <span><b>SHIFT</b> Jet Afterburner</span>
+        <span><b>1–6</b> Swap Car</span>
+        <span><b>E</b> Mech Explode</span>
+        <span><b>C</b> Camera</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Sleek Forza-Style In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Bar: Season Progress + Mode Controls -->
+    <div class="hud-top">
+      <div class="season-strip">
+        <div class="season-meta">
+          <span id="season-badge" class="season-badge">SPRING · SAKURA PASS</span>
+          <span id="mode-badge" class="mode-badge">GROUND GT</span>
+        </div>
+        <div class="season-track">
+          <div id="season-fill" class="season-fill"></div>
+          <div class="season-ticks">
+            <span data-s="0">SPR</span>
+            <span data-s="1">SUM</span>
+            <span data-s="2">AUT</span>
+            <span data-s="3">WIN</span>
+            <span data-s="4">MID</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-cinema" class="pill-btn" title="20s Continuous Film">CINEMA 20s</button>
+        <button id="btn-morph" class="pill-btn" title="Explode/Assemble Chassis (E)">MORPH</button>
+        <button id="btn-cam" class="pill-btn" title="Switch Camera (C)">FORZA CAM</button>
+        <button id="btn-sfx" class="pill-btn" title="Toggle Audio">SFX ON</button>
+        <button id="btn-fs" class="pill-btn" title="Fullscreen">FULL</button>
+      </div>
+    </div>
+
+    <!-- Bottom Bar: 6-Car Pixel Garage Switcher + Speedometer & Flight Telemetry -->
+    <div class="hud-bottom">
+      <div id="car-bar" class="car-bar"></div>
+
+      <div class="telemetry-cluster">
+        <div class="telem-row">
+          <div class="telem-alt">
+            <span class="telem-label">ALT</span>
+            <span id="alt-val" class="telem-num">0.0<small>m</small></span>
+          </div>
+          <div class="telem-speed">
+            <span id="speed-val" class="speed-num">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+        </div>
+        <div class="boost-bar-wrap">
+          <div class="boost-label">AFTERBURNER</div>
+          <div class="boost-track"><div id="boost-fill" class="boost-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Responsive Touch Controls (mobile / touch devices only) -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-left">
+        <button id="t-left" class="t-btn t-steer" aria-label="Steer Left">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button id="t-right" class="t-btn t-steer" aria-label="Steer Right">
+          <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="touch-right">
+        <div class="touch-col">
+          <button id="t-fly" class="t-btn t-accent">HOVER FLY</button>
+          <button id="t-boost" class="t-btn t-fire">JET BOOST</button>
+        </div>
+        <div class="touch-col">
+          <button id="t-gas" class="t-btn t-drive">GAS</button>
+          <button id="t-brake" class="t-btn t-brake">BRAKE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinema Letterbox & Subtle Timer Pill -->
+  <div id="cinema-overlay" class="cinema-overlay hidden">
+    <div class="cinema-bar top"></div>
+    <div class="cinema-bar bottom"></div>
+    <div class="cinema-pill">
+      <span id="cinema-tag">00.0s · SPRING</span>
+      <button id="btn-cinema-exit" class="cinema-exit">TAKE CONTROL</button>
+    </div>
+  </div>
+
+</body>
+</html>
