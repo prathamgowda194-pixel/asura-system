@@ -7,6 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23100808'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='bold' text-anchor='middle' fill='%23f29a32'%3E100%3C/text%3E%3C/svg%3E" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Floor 100: Last Descent</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,8 +16,8 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-TWP4BFUz.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DAV3FZsX.css">
+    <script type="module" crossorigin src="./assets/index-kx-H7MNi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-hZnTnuii.css">
   </head>
   <body>
     <div id="app">
@@ -75,6 +76,9 @@
         <button id="btn-dodge-left" class="dodge-btn left hidden" type="button">◄ DODGE</button>
         <button id="btn-dodge-right" class="dodge-btn right hidden" type="button">DODGE ►</button>
 
+        <!-- URGENT BROKEN-GLASS PANIC BUTTON (`RUN BACK` — Exact Descent: Night Shift Mechanic!) -->
+        <button id="btn-run-back" class="run-back-btn hidden" type="button">▼ RUN BACK! (S)</button>
+
         <!-- Subtle Bottom-Center Alert / Objective Strip -->
         <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite"></div>
 
@@ -96,8 +100,12 @@
           </button>
         </div>
 
-        <!-- Bottom-Right Ergonomic Landscape Controls (HOLD BREATH + ⚡ SHOCK + ►◄ CLOSE) -->
+        <!-- Bottom-Right Ergonomic Landscape Controls (12G SHOTGUN + HOLD BREATH + ⚡ SHOCK + ►◄ CLOSE) -->
         <div id="hud-bottom-right" class="hud-bottom-right hidden">
+          <button id="btn-shotgun" class="dock-shotgun-btn" type="button" title="12-Gauge Shotgun (G Draw · X/Click Fire)">
+            <span id="shotgun-pips" class="shotgun-pips"></span>
+            <span id="lbl-shotgun" class="shotgun-lbl">12G (6)</span>
+          </button>
           <button id="btn-breath" class="dock-breath-btn" type="button" title="Hold Breath for Silence (Hold B)">
             <span class="breath-ico">O2</span>
             <span id="lbl-breath" class="breath-lbl">BREATH</span>
@@ -106,7 +114,7 @@
             <span class="shock-ico">⚡</span>
             <span id="lbl-shock" class="shock-lbl">SHOCK</span>
           </button>
-          <button id="btn-close" class="dock-close-btn" type="button" title="Close / Seal Doors (Space)">
+          <button id="btn-close" class="dock-close-btn" type="button" title="Close / Seal / Snap Doors (Space)">
             <span class="dock-close-ico">►◄</span>
             <span id="lbl-close">CLOSE</span>
           </button>
@@ -114,7 +122,7 @@
 
         <!-- Title Screen Overlay (Cleanly Centered Over Full-Height Lift Doors & Visible Button Column!) -->
         <section id="overlay-title" class="overlay-title">
-          <div class="title-kicker">22 DEADLY MONSTERS &amp; GHOSTS · 4 HORROR MODES · HORIZONTAL MODE</div>
+          <div class="title-kicker">28 AAA HORROR ENTITIES · 12-GAUGE SHOTGUN · NIGHT SHIFT MECHANICS</div>
           <h1 class="title-logo">FLOOR 100 <span>Last Descent</span></h1>
           <div class="title-actions">
             <button id="btn-continue" class="btn-cream hidden" type="button" disabled>
@@ -212,24 +220,24 @@
         <div class="help-card">
           <div class="help-head">
             <div>
-              <div class="help-kicker">FLOOR 100 · 22 MONSTERS · 4 HORROR MODES</div>
+              <div class="help-kicker">FLOOR 100 · 28 HORROR ENTITIES · 12-GAUGE SHOTGUN · NIGHT SHIFT</div>
               <h2>Elevator Survival Manual</h2>
             </div>
             <button id="btn-help-close" class="btn-dark small" type="button">Close</button>
           </div>
 
           <div class="help-tabs">
-            <button class="help-tab active" data-tab="ghosts" type="button">New Ghosts</button>
-            <button class="help-tab" data-tab="siege" type="button">⚔ 4-Phase Siege</button>
-            <button class="help-tab" data-tab="silent" type="button">🔇 Silent Breath</button>
-            <button class="help-tab" data-tab="repair" type="button">◄ Repair Wall</button>
+            <button class="help-tab active" data-tab="shotgun" type="button">🔫 12G &amp; Apex</button>
+            <button class="help-tab" data-tab="nightshift" type="button">🩸 Night Shift</button>
+            <button class="help-tab" data-tab="ghosts" type="button">👻 Ghosts</button>
+            <button class="help-tab" data-tab="siege" type="button">⚔ Siege &amp; Fix</button>
           </div>
 
           <div id="help-body" class="help-body"></div>
 
           <div class="help-controls">
-            <div><strong>Direct Lift Panel:</strong> Tap <code>►◄ CLOSE</code>, <code>⚡ SHOCK</code>, or <code>AUX</code> right on the elevator walls!</div>
-            <div><strong>Keys:</strong> <code>A/D/W/S</code> look · <code>Hold B</code> Hold Breath · <code>Space</code> Close/Seal · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>1/2/3</code> Breakers.</div>
+            <div><strong>12G Shotgun &amp; Lift Panel:</strong> Tap <code>12G</code> (<code>G</code>) to draw &amp; tap doorway / <code>X</code> to BLAST! Tap <code>RUN BACK</code> (<code>S</code>) on broken-glass reaches!</div>
+            <div><strong>Keys:</strong> <code>G</code> Shotgun · <code>X</code> Fire · <code>Space</code> Close/Snap/Open · <code>Hold B</code> Breath · <code>F</code> Shock · <code>Q/E</code> Dodge · <code>A/D/W/S</code> Look.</div>
           </div>
 
           <button id="btn-help-return" class="btn-cream" type="button">Return to the lift</button>
