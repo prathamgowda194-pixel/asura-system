@@ -8,38 +8,74 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="./assets/hero-stage.webp?v=2" />
   <link rel="preload" as="image" href="./assets/about-square.webp?v=2" />
   <link rel="preload" as="image" href="./assets/work-01-real-chapra.webp" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
 
-  <!-- Right-Edge Fine Theatrical Lavender Scroll Thread (Desktop Only) -->
-  <div class="stage-scroll-thread" aria-hidden="true">
-    <i id="stageScrollFill"></i>
+  <!-- Ultra-Subtle Cinema Film Grain Texture (Pointer Transparent) -->
+  <div class="cinema-grain" aria-hidden="true"></div>
+
+  <!-- Custom Theatrical Spotlight Reticle Cursor (Desktop Fine Pointer Only) -->
+  <div class="stage-cursor" id="stageCursor" aria-hidden="true">
+    <span class="cursor-dot" id="cursorDot"></span>
+    <span class="cursor-ring" id="cursorRing">
+      <em class="cursor-label" id="cursorLabel"></em>
+    </span>
+  </div>
+
+  <!-- 0.9s Theatrical Opening Curtain Aperture (Skips on reduced-motion / auto-parts smoothly) -->
+  <div class="stage-curtain" id="stageCurtain" aria-hidden="true">
+    <div class="curtain-leaf curtain-left"></div>
+    <div class="curtain-leaf curtain-right"></div>
+    <div class="curtain-seam"></div>
+    <div class="curtain-center">
+      <span class="curtain-kicker">BENGALURU · STAGE PRODUCTION</span>
+      <strong class="curtain-brand">RAJ'S EVENTS</strong>
+      <span class="curtain-counter" id="curtainCounter">00</span>
+    </div>
+  </div>
+
+  <!-- Right-Edge Theatrical Lavender Scroll Thread with Live Act Label (Desktop Only) -->
+  <div class="stage-scroll-rail" aria-hidden="true">
+    <span class="rail-act" id="railAct">ACT I</span>
+    <div class="stage-scroll-thread">
+      <i id="stageScrollFill"></i>
+    </div>
+    <span class="rail-pct" id="railPct">00%</span>
   </div>
 
   <!-- ========================================================================
-       MINIMALIST TOP NAVIGATION BAR (EXACT REFERENCE NOIR STRIP + MOBILE ≡)
+       MINIMALIST TOP NAVIGATION BAR (EXACT REFERENCE NOIR STRIP + COUTURE DETAIL)
   ========================================================================= -->
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <a href="#hero" class="header-mobile-brand" aria-label="RAJ'S EVENTS Home">RAJ'S EVENTS</a>
+      <a href="#hero" class="header-brand-chip" aria-label="RAJ'S EVENTS Home">
+        <i class="live-dot" aria-hidden="true"></i>
+        <span>RAJ'S EVENTS</span>
+      </a>
 
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="#about" class="nav-link" data-nav="about">About Us</a>
         <a href="#services" class="nav-link" data-nav="services">Services</a>
         <a href="#works" class="nav-link" data-nav="works">Our Works</a>
+        <a href="#process" class="nav-link" data-nav="process">Craft</a>
         <a href="#packages" class="nav-link" data-nav="packages">Packages</a>
         <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
       </nav>
 
-      <button type="button" class="mobile-burger" id="mobileBurger" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header-right">
+        <button type="button" class="header-book-pill magnetic" data-open-booking="Full Event Inquiry" data-cursor="BOOK">
+          <span>BOOK NOW</span>
+        </button>
+        <button type="button" class="mobile-burger" id="mobileBurger" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -51,12 +87,13 @@
         <button type="button" class="drawer-close" id="drawerClose" aria-label="Close menu">&times;</button>
       </div>
       <nav class="drawer-links">
-        <a href="#hero" data-drawer-link>Home</a>
-        <a href="#about" data-drawer-link>About Us</a>
-        <a href="#services" data-drawer-link>All 9 Services</a>
-        <a href="#works" data-drawer-link>Our Works (12)</a>
-        <a href="#packages" data-drawer-link>Packages &amp; Deals</a>
-        <a href="#contact" data-drawer-link>Contact Us</a>
+        <a href="#hero" data-drawer-link><small>00</small>Stage Home</a>
+        <a href="#about" data-drawer-link><small>01</small>About Us</a>
+        <a href="#services" data-drawer-link><small>02</small>All 9 Services</a>
+        <a href="#works" data-drawer-link><small>03</small>Our Works (12)</a>
+        <a href="#process" data-drawer-link><small>04</small>Production Craft</a>
+        <a href="#packages" data-drawer-link><small>05</small>Packages &amp; Bundle</a>
+        <a href="#contact" data-drawer-link><small>06</small>Contact Us</a>
       </nav>
       <div class="drawer-footer">
         <button type="button" class="btn-lavender-solid btn-full" data-open-booking="Full Event Inquiry" data-drawer-link>BOOK AN EVENT</button>
@@ -68,106 +105,209 @@
   <main>
 
     <!-- ======================================================================
-         SECTION 1 — THEATRICAL VOLUMETRIC SPOTLIGHT HERO (EXACT REFERENCE!)
+         SECTION 1 — LIVING VOLUMETRIC SPOTLIGHT HERO (EXACT OBSIDIAN + LAVENDER)
     ======================================================================= -->
-    <section class="hero-stage" id="hero" aria-label="RAJ'S EVENTS Stage Hero">
-      <!-- Centerpiece Stage Photograph with Scroll Depth Parallax -->
+    <section class="hero-stage" id="hero" data-act="ACT I" aria-label="RAJ'S EVENTS Stage Hero">
+      <!-- Centerpiece Cold-Pyro Chandelier Stage Photograph -->
       <div class="hero-media-layer" aria-hidden="true">
         <img src="./assets/hero-stage.webp?v=2" alt="" class="hero-stage-img" id="heroStageImg" decoding="async" />
         <div class="hero-vignette"></div>
       </div>
 
-      <!-- Scroll-Steered Diagonal Dusty-Lavender Volumetric Follow-Spot Beam! -->
+      <!-- Living GPU Volumetric Dust Motes & Cold-Pyro Ember Drift Canvas -->
+      <canvas class="hero-dust-canvas" id="stageDustCanvas" aria-hidden="true"></canvas>
+
+      <!-- Dual Pointer- & Scroll-Steered Diagonal Dusty-Lavender Spotlight Beams -->
       <div class="hero-spotlight-beam" id="heroSpotlightBeam" aria-hidden="true"></div>
+      <div class="hero-counter-beam" id="heroCounterBeam" aria-hidden="true"></div>
       <div class="hero-mist-halo" id="heroMistHalo" aria-hidden="true"></div>
 
+      <!-- Subtle Proscenium Architectural Corner Hairlines -->
+      <div class="stage-corner sc-tl" aria-hidden="true"></div>
+      <div class="stage-corner sc-tr" aria-hidden="true"></div>
+      <div class="stage-corner sc-bl" aria-hidden="true"></div>
+      <div class="stage-corner sc-br" aria-hidden="true"></div>
+
       <div class="hero-content container">
-        <span class="hero-kicker hero-anim">EVENT MANAGEMENT STUDIO &middot; BENGALURU</span>
-        <h1 class="hero-brand-title hero-anim" id="heroBrandTitle">RAJ'S EVENTS</h1>
+        <span class="hero-kicker hero-anim">
+          <i class="kicker-rule" aria-hidden="true"></i>
+          EVENT MANAGEMENT STUDIO &middot; BENGALURU
+          <i class="kicker-rule" aria-hidden="true"></i>
+        </span>
+
+        <h1 class="hero-brand-title hero-anim" id="heroBrandTitle" aria-label="RAJ'S EVENTS">
+          <span class="title-word" id="heroWordLeft">RAJ'S</span>
+          <span class="title-space">&nbsp;</span>
+          <span class="title-word title-word-accent" id="heroWordRight">EVENTS</span>
+        </h1>
+
         <p class="hero-tagline hero-anim">
-          Crafting unforgettable weddings, chapras, grand welcome entries, corporate galas &amp; DJ nights
+          Crafting <em>unforgettable</em> weddings, heritage chapras, cold-pyro grand welcome entries, corporate galas &amp; concert DJ nights
         </p>
 
         <div class="hero-actions hero-anim">
-          <button type="button" class="btn-lavender-solid" data-open-booking="Full Event Inquiry">BOOK AN EVENT</button>
-          <a href="#works" class="btn-hairline">VIEW ALL WORKS</a>
+          <button type="button" class="btn-lavender-solid btn-sheen magnetic" data-open-booking="Full Event Inquiry" data-cursor="BOOK">
+            <span>BOOK AN EVENT</span>
+          </button>
+          <a href="#works" class="btn-hairline magnetic" data-cursor="EXPLORE">
+            <span>EXPLORE 12 WORKS</span>
+          </a>
         </div>
       </div>
 
-      <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About Us">
-        <span>SCROLL</span>
-        <i></i>
-      </a>
+      <!-- Proscenium Bottom Architectural Telemetry Strip -->
+      <div class="hero-bottom-bar container">
+        <span class="hero-coord">12.97&deg; N &middot; 77.59&deg; E &middot; BENGALURU</span>
+        <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About Us">
+          <span>SCROLL</span>
+          <i></i>
+        </a>
+        <span class="hero-coord hero-coord-right">9 SPECIALTIES &middot; +500 EVENTS</span>
+      </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 2 — EDITORIAL ABOUT US (EXACT 2-COLUMN SQUARE PHOTO + STORY)
+         KINETIC VELOCITY-ACCELERATED COUTURE MARQUEE RIBBON
     ======================================================================= -->
-    <section class="about-section" id="about" aria-label="About RAJ'S EVENTS">
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-viewport">
+        <div class="marquee-track" id="marqueeTrack">
+          <!-- Populated seamlessly by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 2 — SCROLL-LIT EDITORIAL ABOUT US (2-COLUMN SQUARE + INSET)
+    ======================================================================= -->
+    <section class="about-section" id="about" data-act="ACT II" aria-label="About RAJ'S EVENTS">
       <div class="container about-grid">
         <div class="about-photo-col reveal-curtain">
-          <div class="about-square-frame" id="aboutSquareFrame">
+          <div class="about-square-frame tilt-card" id="aboutSquareFrame" data-cursor="CRAFT">
             <img src="./assets/about-square.webp?v=2" alt="RAJ'S EVENTS Grand Cold-Pyro Celebration" id="aboutParallaxImg" decoding="async" />
+            <div class="card-glare" aria-hidden="true"></div>
             <div class="about-frame-rim" aria-hidden="true"></div>
+            <span class="about-photo-stamp">BENGALURU &middot; LIVE PRODUCTION</span>
           </div>
+
+          <!-- Inverse-Parallax Secondary Real-Work Architectural Proof Inset -->
+          <figure class="about-inset-card" id="aboutInsetCard">
+            <img src="./assets/work-01-real-chapra.webp" alt="Real South Indian Chapra built by RAJ'S EVENTS" decoding="async" />
+            <figcaption>
+              <small>VERIFIED REAL WORK</small>
+              <span>Heritage Chapra Craft</span>
+            </figcaption>
+          </figure>
         </div>
 
         <div class="about-copy-col reveal-up">
-          <h2 class="section-serif-heading section-heading-left">ABOUT US</h2>
-          <p class="about-para">
-            RAJ'S EVENTS is a premier full-service event management house in Bengaluru for families, couples, and brands who envision celebrations beyond the ordinary.
+          <span class="section-act-kicker">ACT II &middot; THE PRODUCTION HOUSE</span>
+          <h2 class="section-serif-heading section-heading-left">ABOUT <em>US</em></h2>
+
+          <!-- Scroll-Lit Word-by-Word Editorial Manifesto -->
+          <p class="about-manifesto" id="aboutManifesto" data-scroll-lit>
+            RAJ'S EVENTS is Bengaluru's full-service theatrical event house for families, couples, and brands who refuse ordinary celebrations.
           </p>
+
           <p class="about-para">
-            From sacred South Indian chapra canopies and breathtaking cold-pyro grand welcome entries to executive corporate galas, birthday decor, 4K cinema photography, live DJ lighting rigs, and choreographed dance shows — we bring all 9 specialties together seamlessly under one roof.
+            From hand-woven South Indian chapra canopies and synchronized cold-pyro grand welcome entries to executive corporate galas, sculpted birthday worlds, 4K cinema films, concert DMX lighting rigs, and choreographed dance shows — we direct all 9 specialties seamlessly in-house.
           </p>
+
+          <div class="about-pillars">
+            <div class="pillar-item">
+              <small>01</small>
+              <span>In-House Crew</span>
+            </div>
+            <div class="pillar-item">
+              <small>02</small>
+              <span>Bespoke Decor</span>
+            </div>
+            <div class="pillar-item">
+              <small>03</small>
+              <span>Best-Deal Desk</span>
+            </div>
+          </div>
+
           <div class="about-signoff">
-            <a href="tel:+917411637807" class="about-direct-link">DIRECT DESK &middot; +91 74116 37807</a>
-            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="about-direct-link">@rajsevents &nearr;</a>
+            <a href="tel:+917411637807" class="about-direct-link" data-cursor="CALL">DIRECT DESK &middot; +91 74116 37807</a>
+            <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="about-direct-link" data-cursor="INSTA">@rajsevents &nearr;</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 3 — 4-METRIC LAVENDER SPOTLIGHT VELVET BAND (EXACT 2x2!)
+         SECTION 3 — 4-METRIC LAVENDER SPOTLIGHT VELVET BAND (EXACT 2x2 CROSSHAIR)
     ======================================================================= -->
-    <section class="metrics-band" id="metricsBand" aria-label="RAJ'S EVENTS By The Numbers">
+    <section class="metrics-band" id="metricsBand" data-act="ACT II" aria-label="RAJ'S EVENTS By The Numbers">
       <div class="metrics-spotlight-wash" id="metricsSpotlightWash" aria-hidden="true"></div>
       <div class="container">
         <div class="metrics-grid" id="metricsGrid">
-          <!-- Populated dynamically from STUDIO_METRICS with scroll count-up -->
+          <!-- Populated dynamically with odometer count-up & architectural hairlines -->
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 4 — ALL 9 SERVICES SHOWCASE (EXACT 3-COLUMN SQUARE CARDS)
+         SECTION 4 — ALL 9 SERVICES (3D STAGE GRID + AWWWARDS HOVER INDEX VIEW!)
     ======================================================================= -->
-    <section class="services-section" id="services" aria-label="All 9 Services by RAJ'S EVENTS">
+    <section class="services-section" id="services" data-act="ACT III" aria-label="All 9 Services by RAJ'S EVENTS">
       <div class="container">
-        <header class="section-center-head reveal-up">
-          <h2 class="section-serif-heading">OUR SERVICES</h2>
-          <p class="section-sub-note">All 9 specialized event services crafted in-house across Bengaluru</p>
+        <header class="section-split-head reveal-up">
+          <div>
+            <span class="section-act-kicker">ACT III &middot; NINE SPECIALTIES</span>
+            <h2 class="section-serif-heading section-heading-left">OUR <em>SERVICES</em></h2>
+            <p class="section-sub-note">Every celebration discipline crafted in-house &mdash; add services to build your custom bundle deal.</p>
+          </div>
+
+          <!-- Dual-Mode Switcher: Signature 3-Column Stage Grid OR Awwwards Hover-Preview Editorial Index -->
+          <div class="view-mode-switch" role="tablist" aria-label="Services layout mode">
+            <button type="button" class="mode-pill is-active" data-services-mode="grid" role="tab" aria-selected="true">STAGE GRID</button>
+            <button type="button" class="mode-pill" data-services-mode="index" role="tab" aria-selected="false">EDITORIAL INDEX</button>
+          </div>
         </header>
 
+        <!-- Mode A: 3-Column Square 3D Glare Stage Cards (Exact Reference Rhythm, 100x Elevated) -->
         <div class="services-grid" id="servicesGrid">
           <!-- Populated dynamically with ALL 9 services -->
+        </div>
+
+        <!-- Mode B: Signature Awwwards Hover-Preview Editorial Index -->
+        <div class="services-index-layout" id="servicesIndexLayout" hidden>
+          <div class="services-index-list" id="servicesIndexList">
+            <!-- Populated dynamically -->
+          </div>
+          <aside class="services-index-preview" id="servicesIndexPreview" aria-live="polite">
+            <div class="preview-frame">
+              <img id="idxPreviewImg" src="./assets/svc-02-wedding.webp" alt="Selected service preview" decoding="async" />
+              <span class="preview-num" id="idxPreviewNum">02</span>
+            </div>
+            <div class="preview-caption">
+              <span class="preview-cat" id="idxPreviewCat">ROYAL CEREMONIES</span>
+              <h3 id="idxPreviewTitle">WEDDING PLANNERS</h3>
+              <p id="idxPreviewCopy"></p>
+              <div class="preview-actions">
+                <button type="button" class="btn-lavender-solid btn-compact" id="idxPreviewBookBtn">BOOK THIS SERVICE</button>
+                <button type="button" class="btn-hairline btn-compact" id="idxPreviewBundleBtn">+ ADD TO BUNDLE</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
          SECTION 5 — SIGNATURE WORKS GALLERY (ALL 12 REAL & FLAGSHIP WORKS!)
-         Exact Tall 3:4 Spotlight Portrait Frame + Scroll Spotlight Drift + Full Grid
+         Cinema Focus-Pull + 3D Glare Portraits + Real-Client Priority + Full Grid
     ======================================================================= -->
-    <section class="works-section" id="works" aria-label="All RAJ'S EVENTS Works">
+    <section class="works-section" id="works" data-act="ACT IV" aria-label="All RAJ'S EVENTS Works">
       <div class="container">
         <header class="section-center-head reveal-up">
-          <h2 class="section-serif-heading">OUR WORKS</h2>
-          <p class="section-sub-note">Every real celebration &amp; signature stage produced by RAJ'S EVENTS</p>
+          <span class="section-act-kicker">ACT IV &middot; ARCHIVE OF PRODUCTIONS</span>
+          <h2 class="section-serif-heading">OUR <em>WORKS</em></h2>
+          <p class="section-sub-note">Real on-site Bengaluru celebrations &amp; flagship stage productions by RAJ'S EVENTS</p>
         </header>
 
-        <!-- Clean Minimal Filter & View Mode Bar -->
         <div class="works-toolbar reveal-up">
           <div class="works-filters" id="worksFilters" role="tablist" aria-label="Filter works">
             <button type="button" class="work-tab is-active" data-work-filter="all" role="tab" aria-selected="true">All Works (12)</button>
@@ -178,38 +318,61 @@
           <button type="button" class="btn-hairline btn-compact" id="worksViewModeBtn">SHOW ALL 12 GRID</button>
         </div>
 
-        <!-- Spotlight 3-Up Theatrical Showcase Stage (Default) / Full 12-Work Responsive Grid -->
         <div class="works-stage-wrap" id="worksStageWrap">
           <div class="works-grid" id="worksGrid">
             <!-- Populated dynamically from ALL_WORKS -->
           </div>
         </div>
 
-        <!-- Signature Reference Pagination Dots + Subtle Prev/Next Controls -->
         <div class="works-pagination" id="worksPagination">
-          <button type="button" class="works-arrow" id="worksPrevBtn" aria-label="Previous works">&lsaquo;</button>
+          <button type="button" class="works-arrow magnetic" id="worksPrevBtn" aria-label="Previous works">&lsaquo;</button>
           <div class="works-dots" id="worksDots" role="tablist" aria-label="Work pages"></div>
-          <button type="button" class="works-arrow" id="worksNextBtn" aria-label="Next works">&rsaquo;</button>
+          <button type="button" class="works-arrow magnetic" id="worksNextBtn" aria-label="Next works">&rsaquo;</button>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 6 — PACKAGES & DEALS LEDGER (EXACT THIN-BORDERED DOTTED ROWS!)
+         SECTION 6 — SCROLL-DRAWN 4-ACT PRODUCTION CRAFT TIMELINE
     ======================================================================= -->
-    <section class="packages-section" id="packages" aria-label="Packages &amp; Best Deals">
+    <section class="process-section" id="process" data-act="ACT V" aria-label="How RAJ'S EVENTS Produces Events">
+      <div class="container">
+        <header class="section-center-head reveal-up">
+          <span class="section-act-kicker">ACT V &middot; DIRECTORIAL PRECISION</span>
+          <h2 class="section-serif-heading">THE <em>CRAFT</em></h2>
+          <p class="section-sub-note">Four disciplined acts from your first WhatsApp inquiry to the final standing ovation</p>
+        </header>
+
+        <div class="process-stage" id="processStage">
+          <div class="process-rail" aria-hidden="true">
+            <i id="processRailFill"></i>
+          </div>
+          <div class="process-grid" id="processGrid">
+            <!-- Populated dynamically from PRODUCTION_ACTS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7 — PACKAGES & DEALS INTERACTIVE DOTTED LEDGER + BUNDLE BUILDER
+    ======================================================================= -->
+    <section class="packages-section" id="packages" data-act="ACT VI" aria-label="Packages &amp; Best Deals">
       <div class="container packages-narrow">
         <header class="section-center-head reveal-up">
-          <h2 class="section-serif-heading">PACKAGES &amp; DEALS</h2>
-          <p class="section-sub-note">Click any specialty below to view full inclusions &amp; request the best deal</p>
+          <span class="section-act-kicker">ACT VI &middot; TAILORED INVESTMENT</span>
+          <h2 class="section-serif-heading">PACKAGES &amp; <em>DEALS</em></h2>
+          <p class="section-sub-note">Inspect any specialty or select multiple services to unlock a bundled best deal on WhatsApp</p>
         </header>
 
         <div class="ledger-list" id="ledgerList">
-          <!-- Populated dynamically for ALL 9 services with progressive scroll line-draw! -->
+          <!-- Populated dynamically for ALL 9 services with + Add to Bundle toggles -->
         </div>
 
         <div class="packages-bottom-cta reveal-up">
-          <button type="button" class="btn-lavender-solid" data-open-booking="Custom Multi-Service Package">REQUEST CUSTOM PACKAGE</button>
+          <button type="button" class="btn-lavender-solid btn-sheen magnetic" data-open-booking="Custom Multi-Service Package" data-cursor="DEAL">
+            <span>REQUEST CUSTOM PACKAGE</span>
+          </button>
         </div>
       </div>
     </section>
@@ -217,32 +380,39 @@
   </main>
 
   <!-- ========================================================================
-       SECTION 7 — ATMOSPHERIC LAVENDER-MIST CONTACT FOOTER (EXACT REFERENCE!)
+       SECTION 8 — ATMOSPHERIC LAVENDER-MIST CONTACT FINALE (EXACT REFERENCE!)
   ========================================================================= -->
-  <footer class="contact-footer" id="contact" aria-label="Contact RAJ'S EVENTS">
+  <footer class="contact-footer" id="contact" data-act="FINALE" aria-label="Contact RAJ'S EVENTS">
     <div class="footer-lavender-wash" id="footerLavenderWash" aria-hidden="true"></div>
 
     <div class="container footer-center reveal-up">
-      <h2 class="section-serif-heading">CONTACT US</h2>
+      <span class="section-act-kicker">FINALE &middot; RESERVE YOUR DATE</span>
+      <h2 class="section-serif-heading">CONTACT <em>US</em></h2>
 
       <div class="footer-details">
         <p>Bengaluru, Karnataka &middot; Complete Event Production</p>
         <p><a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer">@rajsevents</a></p>
-        <p class="footer-phone"><a href="tel:+917411637807">+91 74116 37807</a></p>
+        <p class="footer-phone"><a href="tel:+917411637807" data-cursor="CALL">+91 74116 37807</a></p>
       </div>
 
-      <!-- Exact Reference Minimal Circular Line Social Icons (Instagram · WhatsApp · Call) -->
+      <!-- Exact Reference Minimal Circular Line Social Icons (Magnetic!) -->
       <div class="footer-icon-row" aria-label="Direct social and booking channels">
-        <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="footer-icon-btn" aria-label="Instagram @rajsevents" title="Instagram @rajsevents">
+        <a href="https://instagram.com/rajsevents?igshid=YzAwZjE1ZTI0Zg==" target="_blank" rel="noopener noreferrer" class="footer-icon-btn magnetic" aria-label="Instagram @rajsevents" title="Instagram @rajsevents" data-cursor="INSTA">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         </a>
-        <a href="https://wa.me/917411637807?text=Hi%20Raj's%20Events!%20I%20would%20like%20to%20plan%20an%20event%20and%20get%20the%20best%20deal." target="_blank" rel="noopener noreferrer" class="footer-icon-btn" aria-label="WhatsApp 7411637807" title="WhatsApp RAJ'S EVENTS">
+        <a href="https://wa.me/917411637807?text=Hi%20Raj's%20Events!%20I%20would%20like%20to%20plan%20an%20event%20and%20get%20the%20best%20deal." target="_blank" rel="noopener noreferrer" class="footer-icon-btn magnetic" aria-label="WhatsApp 7411637807" title="WhatsApp RAJ'S EVENTS" data-cursor="CHAT">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.5 9.2c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.6c0 .3 0 .6-.4.8-.6.4-1.5.5-2.6.1-1.9-.6-4.1-2.8-4.7-4.7-.4-1.1-.3-2 .1-2.6z"/></svg>
         </a>
-        <a href="tel:+917411637807" class="footer-icon-btn" aria-label="Call +91 74116 37807" title="Call +91 74116 37807">
+        <a href="tel:+917411637807" class="footer-icon-btn magnetic" aria-label="Call +91 74116 37807" title="Call +91 74116 37807" data-cursor="CALL">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </a>
+        <a href="#hero" class="footer-icon-btn magnetic" aria-label="Back to top" title="Return to top" data-cursor="TOP">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </a>
       </div>
+
+      <!-- Kinetic Breathing Monumental Footer Wordmark -->
+      <div class="footer-monument" id="footerMonument" aria-hidden="true">RAJ'S EVENTS</div>
 
       <div class="footer-legal">
         <span>RAJ'S EVENTS &middot; All 9 Event Specialties</span>
@@ -252,22 +422,38 @@
   </footer>
 
   <!-- ========================================================================
-       HD WORKS LIGHTBOX MODAL
+       FLOATING CURATED EVENT BUNDLE DOCK (APPEARS WHEN SERVICES ARE SELECTED)
+  ========================================================================= -->
+  <div class="bundle-dock" id="bundleDock" hidden role="region" aria-label="Curated event bundle">
+    <div class="bundle-dock-info">
+      <span class="bundle-count" id="bundleCount">0 SELECTED</span>
+      <span class="bundle-names" id="bundleNames"></span>
+    </div>
+    <div class="bundle-dock-actions">
+      <button type="button" class="bundle-clear-btn" id="bundleClearBtn">CLEAR</button>
+      <button type="button" class="btn-lavender-solid btn-compact" id="bundleBookBtn">GET BUNDLE DEAL &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CINEMATIC SPLIT HD WORKS LIGHTBOX MODAL
   ========================================================================= -->
   <div class="modal-backdrop" id="workLightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
     <div class="modal-panel modal-lightbox">
       <button type="button" class="modal-close" data-close-modal="workLightbox" aria-label="Close lightbox">&times;</button>
       <div class="lb-stage">
         <img id="lbImage" src="" alt="" />
+        <span class="lb-counter" id="lbCounter">01 / 12</span>
         <button type="button" class="lb-arrow lb-prev" id="lbPrev" aria-label="Previous work">&lsaquo;</button>
         <button type="button" class="lb-arrow lb-next" id="lbNext" aria-label="Next work">&rsaquo;</button>
       </div>
       <div class="lb-meta">
         <span class="lb-kicker" id="lbKicker"></span>
         <h3 id="lbTitle"></h3>
+        <span class="lb-spec" id="lbSpec"></span>
         <p id="lbSummary"></p>
         <div class="lb-actions">
-          <button type="button" class="btn-lavender-solid" id="lbInquireBtn">BOOK SIMILAR EVENT</button>
+          <button type="button" class="btn-lavender-solid btn-sheen" id="lbInquireBtn"><span>BOOK SIMILAR EVENT</span></button>
           <a href="tel:+917411637807" class="btn-hairline">CALL +91 74116 37807</a>
         </div>
       </div>
@@ -281,8 +467,13 @@
     <div class="modal-panel modal-booking">
       <button type="button" class="modal-close" data-close-modal="bookingModal" aria-label="Close booking dialog">&times;</button>
       <span class="lb-kicker">DIRECT EVENT PRODUCTION DESK &middot; +91 74116 37807</span>
-      <h3 id="bmTitle">Book Your Event</h3>
-      <p class="bm-note">Share your celebration details to receive the best deal directly from RAJ'S EVENTS on WhatsApp.</p>
+      <h3 id="bmTitle">Reserve Your Celebration</h3>
+      <p class="bm-note">Share your event vision to receive an exclusive direct quote from RAJ'S EVENTS on WhatsApp.</p>
+
+      <div class="bm-bundle-preview" id="bmBundlePreview" hidden>
+        <small>CURATED BUNDLE INCLUDED</small>
+        <p id="bmBundleListText"></p>
+      </div>
 
       <form class="bm-form" id="bookingForm">
         <div class="bm-row">
@@ -298,18 +489,18 @@
 
         <div class="bm-row">
           <label>
-            <span>EVENT SERVICE</span>
+            <span>PRIMARY EVENT SERVICE</span>
             <select name="service" id="bmServiceSelect">
-              <option value="Wedding Planners">01 · Wedding Planners</option>
-              <option value="Corporate Events">02 · Corporate Events</option>
-              <option value="Birthday Decorators">03 · Birthday Party Decorators</option>
-              <option value="Grand Welcome Entry">04 · Grand Welcome Entry</option>
-              <option value="Chapra Decorators">05 · Chapra Decorators</option>
-              <option value="Photography & Videography">06 · Photography &amp; Videography</option>
-              <option value="Party Organisers">07 · Party Organisers</option>
-              <option value="Lighting & Sound DJ">08 · Lighting &amp; Sound DJ</option>
-              <option value="Dance Events">09 · Dance Events</option>
-              <option value="Complete Event Package (All Services)">Complete Multi-Service Package</option>
+              <option value="Wedding Planners">01 &middot; Wedding Planners</option>
+              <option value="Corporate Events">02 &middot; Corporate Events</option>
+              <option value="Birthday Decorators">03 &middot; Birthday Party Decorators</option>
+              <option value="Grand Welcome Entry">04 &middot; Grand Welcome Entry</option>
+              <option value="Chapra Decorators">05 &middot; Chapra Decorators</option>
+              <option value="Photography & Videography">06 &middot; Photography &amp; Videography</option>
+              <option value="Party Organisers">07 &middot; Party Organisers</option>
+              <option value="Lighting & Sound DJ">08 &middot; Lighting &amp; Sound DJ</option>
+              <option value="Dance Events">09 &middot; Dance Events</option>
+              <option value="Complete Event Package (All Services)">Complete Multi-Service Bundle</option>
             </select>
           </label>
           <label>
@@ -320,11 +511,11 @@
 
         <label>
           <span>VENUE &amp; CELEBRATION VISION</span>
-          <textarea name="notes" rows="3" placeholder="Tell us your venue area in Bengaluru, guest count, and preferred theme or entry setup..."></textarea>
+          <textarea name="notes" rows="3" placeholder="Tell us your venue area in Bengaluru, guest count, and preferred decor or grand entry..."></textarea>
         </label>
 
         <div class="lb-actions">
-          <button type="submit" class="btn-lavender-solid">SEND ON WHATSAPP</button>
+          <button type="submit" class="btn-lavender-solid btn-sheen"><span>SEND ON WHATSAPP</span></button>
           <a href="tel:+917411637807" class="btn-hairline">CALL 7411637807</a>
         </div>
       </form>
@@ -333,6 +524,6 @@
 
   <div class="noir-toast" id="noirToast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
