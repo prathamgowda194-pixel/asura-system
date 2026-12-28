@@ -1,0 +1,1974 @@
+/* ============================================================================
+   RAJ'S EVENTS — POP-WAVE CELEBRATION MIX EDITION (MILKY MIX COLOR ALCHEMY)
+   Exact Reference Palette:
+     Midnight Indigo Hero:  #231A64 / #2C217A
+     Soft Lavender Wave:    #A699F5
+     Butter Cream Yellow:   #FDE588 / #FEF1C6
+     Bubblegum Berry Pink:  #FF739E / #F987A8
+     Warm Cocoa Amber:      #98512D
+     Sunny Mango Gold:      #FDB93B
+     Cool Sky Breeze:       #4EB5E8
+     Electric Royal Violet: #6450E8 / #5E49E4
+     Pure Creamy White:     #FFFFFF
+   ============================================================================ */
+
+:root {
+  --indigo: #231A64;
+  --indigo-mid: #2E227D;
+  --lavender: #A699F5;
+  --violet: #6450E8;
+  --violet-deep: #5E49E4;
+
+  --pink: #FF739E;
+  --pink-card: #F987A8;
+  --cocoa-card: #98512D;
+  --mango-card: #FDB93B;
+  --sky-card: #4EB5E8;
+
+  --yellow: #FDE588;
+  --cream-card: #FEF1C6;
+  --white: #FFFFFF;
+  --ink: #231A5E;
+  --muted: #6C6988;
+
+  --font-display: "Fredoka", "Nunito", sans-serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 24px;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(90%, 1140px);
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   CUSTOM FLOATING BERRY-PINK CURSOR (DESKTOP FINE POINTER >= 861px ONLY)
+   ========================================================================== */
+.pop-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+  .pop-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 960;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: transform;
+  }
+
+  .pop-cursor.is-active {
+    opacity: 1;
+  }
+
+  .pop-cursor-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--white);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    box-shadow: 0 10px 24px rgba(35, 26, 100, 0.28);
+    transform: translate(14px, 14px);
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   SCROLL POP REVEALS & LIQUID WAVE DIVIDERS
+   ========================================================================== */
+.reveal-pop {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.98);
+  transition: opacity 0.48s var(--ease-expo), transform 0.54s var(--ease-bounce);
+}
+
+.reveal-pop.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.wave-seam {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.wave-svg {
+  display: block;
+  width: 112%;
+  margin-left: -6%;
+  height: clamp(54px, 7.5vw, 106px);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SHARED POP BUTTONS (EXACT REFERENCE ROUNDED PILLS & WHITE ARROW CIRCLES)
+   ========================================================================== */
+.btn-yellow-pill,
+.btn-pink-arrow,
+.btn-indigo-arrow,
+.btn-outline-indigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: transform 0.25s var(--ease-bounce), box-shadow 0.24s ease, background 0.22s ease;
+  white-space: nowrap;
+}
+
+.btn-yellow-pill:hover,
+.btn-pink-arrow:hover,
+.btn-indigo-arrow:hover,
+.btn-outline-indigo:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-yellow-pill:active,
+.btn-pink-arrow:active,
+.btn-indigo-arrow:active {
+  transform: scale(0.96);
+}
+
+.btn-yellow-pill {
+  background: var(--yellow);
+  color: var(--indigo);
+  box-shadow: 0 8px 20px rgba(35, 26, 100, 0.22);
+}
+
+.btn-pink-arrow {
+  background: var(--pink);
+  color: var(--white);
+  padding: 11px 14px 11px 22px;
+  box-shadow: 0 12px 26px rgba(255, 115, 158, 0.36);
+}
+
+.btn-indigo-arrow {
+  background: var(--indigo);
+  color: var(--white);
+  padding: 11px 14px 11px 22px;
+  box-shadow: 0 12px 26px rgba(35, 26, 100, 0.28);
+}
+
+.btn-pink-arrow i,
+.btn-indigo-arrow i {
+  font-style: normal;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  transition: transform 0.24s var(--ease-bounce);
+}
+
+.btn-indigo-arrow i {
+  color: var(--indigo);
+}
+
+.btn-pink-arrow:hover i,
+.btn-indigo-arrow:hover i {
+  transform: translateX(3px);
+}
+
+.btn-outline-indigo {
+  border: 2px solid rgba(35, 26, 100, 0.22);
+  color: var(--indigo);
+}
+
+.btn-outline-indigo:hover {
+  background: var(--indigo);
+  color: var(--white);
+  border-color: var(--indigo);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.78rem;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ==========================================================================
+   SECTION 1 — DEEP INDIGO POP-WAVE HERO (#231A64 + #A699F5 + #FDE588 + #FF739E)
+   ========================================================================== */
+.hero-indigo {
+  position: relative;
+  background: radial-gradient(circle at 22% 28%, var(--indigo-mid) 0%, var(--indigo) 68%);
+  color: var(--white);
+  overflow: hidden;
+  padding-top: 8px;
+}
+
+/* Soft Lavender Curved Splash Backdrop on Right Side of Hero */
+.hero-lavender-wave {
+  position: absolute;
+  top: 0;
+  right: -8%;
+  width: 56%;
+  height: 100%;
+  background: linear-gradient(155deg, rgba(166, 153, 245, 0.24) 0%, rgba(166, 153, 245, 0.88) 44%, #B5A9FA 100%);
+  border-radius: 44% 0 0 58% / 64% 0 0 38%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-spark {
+  position: absolute;
+  color: var(--white);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hs-1 { top: 18%; right: 6%; font-size: 1.4rem; }
+.hs-2 { bottom: 26%; left: 7%; font-size: 1rem; color: var(--yellow); }
+.hs-3 { top: 38%; left: 46%; font-size: 0.55rem; color: var(--pink); }
+
+/* Top Nav */
+.pop-nav {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  gap: 14px;
+}
+
+.pop-brand {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--white);
+}
+
+.pop-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 32px);
+}
+
+.pop-nav-links a {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.86);
+  transition: color 0.2s ease;
+}
+
+.pop-nav-links a:hover {
+  color: var(--yellow);
+}
+
+.pop-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bag-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s var(--ease-bounce), background 0.2s ease;
+}
+
+.bag-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(1.06);
+}
+
+.bag-btn.is-popping {
+  animation: bagBounce 0.42s var(--ease-bounce);
+}
+
+@keyframes bagBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.24); }
+}
+
+.bag-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--white);
+  font-size: 0.64rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-burger {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.mobile-burger span {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--white);
+}
+
+/* Main Hero Grid */
+.hero-grid {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(16px, 2.5vw, 34px) 0 18px;
+}
+
+.hero-pop-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.92;
+  margin-bottom: 18px;
+}
+
+.hero-pop-title .title-top {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(3.6rem, 7.6vw, 6.4rem);
+  color: var(--white);
+  letter-spacing: -0.02em;
+}
+
+.hero-pop-title .title-bottom {
+  position: relative;
+  display: block;
+  font-size: clamp(3.5rem, 7.2vw, 6.1rem);
+  color: var(--pink);
+  letter-spacing: -0.02em;
+}
+
+.comic-rays {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cr-left {
+  left: -26px;
+  top: -8px;
+}
+
+.cr-right {
+  margin-left: 8px;
+  vertical-align: bottom;
+}
+
+.hero-yellow-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2vw, 1.56rem);
+  font-weight: 600;
+  line-height: 1.24;
+  color: var(--yellow);
+  margin-bottom: 12px;
+}
+
+.hero-desc {
+  max-width: 400px;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.84);
+  margin-bottom: 24px;
+}
+
+.hero-cta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-star {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--yellow);
+}
+
+.hero-rating strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.hero-rating small {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Right Hero Visual Column: Interactive Celebration Capsule + Butter Blob + 2 White Badges! */
+.hero-visual-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 8px;
+}
+
+.hero-butter-blob {
+  position: absolute;
+  left: 6%;
+  bottom: 24px;
+  width: clamp(220px, 26vw, 310px);
+  height: clamp(220px, 26vw, 310px);
+  border-radius: 54% 46% 42% 58% / 56% 42% 58% 44%;
+  background: var(--yellow);
+  z-index: 1;
+  transition: background 0.45s ease;
+  will-change: transform;
+}
+
+.splash-drop {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--white);
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 6px 14px rgba(35, 26, 100, 0.16);
+}
+
+.sd-1 { width: 22px; height: 22px; left: 10%; top: 18%; }
+.sd-2 { width: 14px; height: 14px; left: 6%; top: 30%; }
+.sd-3 { width: 18px; height: 18px; right: 14%; top: 12%; }
+
+.hero-confetti-canvas {
+  position: absolute;
+  inset: -24px -16px 0;
+  width: calc(100% + 32px);
+  height: calc(100% + 24px);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hero-capsule {
+  position: relative;
+  z-index: 4;
+  width: min(74%, 310px);
+  aspect-ratio: 3 / 3.9;
+  border-radius: 155px 155px 76px 76px;
+  overflow: hidden;
+  border: 7px solid var(--white);
+  background: var(--indigo);
+  box-shadow: 0 28px 56px rgba(24, 16, 74, 0.38);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.26s ease-out, box-shadow 0.3s ease;
+}
+
+.hero-capsule img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-expo), opacity 0.25s ease;
+}
+
+.hero-capsule:hover img {
+  transform: scale(1.06);
+}
+
+.capsule-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.30) 0%, transparent 34%, transparent 66%, rgba(35, 26, 100, 0.45) 100%);
+  pointer-events: none;
+}
+
+/* Iconic Tilted Pop-Art Emblem Sticker Centered Across the Capsule (Like 'Milky Mix' Cup Logo!) */
+.capsule-sticker {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 82%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 3px solid var(--indigo);
+  box-shadow: 0 10px 22px rgba(24, 16, 74, 0.30);
+  text-align: center;
+  line-height: 1.05;
+}
+
+.capsule-sticker strong {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--indigo);
+}
+
+.capsule-sticker span {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--pink);
+  margin-left: 4px;
+}
+
+.capsule-sticker em {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--violet);
+}
+
+/* Exact 2 Floating White Trust Cards on Right Flank! */
+.hero-float-badges {
+  position: absolute;
+  right: 0;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.float-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--indigo);
+  box-shadow: 0 14px 30px rgba(24, 16, 74, 0.22);
+  min-width: 152px;
+  will-change: transform;
+}
+
+.fb-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.fb-violet { background: #EAE6FF; color: var(--violet); }
+.fb-yellow { background: #FEF1C6; color: #D98A00; }
+
+.float-badge strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.05;
+}
+
+.float-badge span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Interactive 4-Flavor Mixer Bar Below Capsule */
+.hero-flavor-bar {
+  position: relative;
+  z-index: 7;
+  margin-top: 14px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(35, 26, 100, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.flavor-orb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--white);
+  transition: background 0.22s ease, transform 0.22s var(--ease-bounce);
+}
+
+.flavor-orb-btn i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orb, #FF739E);
+  border: 2px solid var(--white);
+}
+
+.flavor-orb-btn.is-active {
+  background: var(--white);
+  color: var(--indigo);
+  transform: scale(1.04);
+}
+
+.wave-hero-bottom {
+  margin-top: -12px;
+  z-index: 7;
+}
+
+/* ==========================================================================
+   WHITE STAGE SECTIONS — "OUR SIGNATURE CELEBRATIONS" (ALL 9 IN 4 POP COLORS!)
+   ========================================================================== */
+.white-stage {
+  background: var(--white);
+}
+
+.section-pad {
+  padding: clamp(38px, 5vw, 66px) 0;
+}
+
+.sig-header,
+.works-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.pop-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--indigo);
+  margin-bottom: 8px;
+}
+
+.pink-word { color: var(--pink); }
+.violet-word { color: var(--violet); }
+
+.pop-sub {
+  max-width: 440px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.sig-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle-all-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #F1EEFF;
+  color: var(--violet);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.toggle-all-pill:hover,
+.toggle-all-pill.is-active {
+  background: var(--violet);
+  color: var(--white);
+}
+
+.circle-arrow-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #E3DFFC;
+  color: var(--indigo);
+  font-size: 1.3rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s var(--ease-bounce);
+}
+
+.circle-arrow-btn:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--white);
+  transform: scale(1.08);
+}
+
+/* Exact Reference 4-Column Signature Pop Cards! */
+.signature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.sig-swatch-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.06;
+  border-radius: 26px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 16px 30px rgba(35, 26, 100, 0.12);
+  transition: transform 0.34s var(--ease-bounce), box-shadow 0.3s ease;
+}
+
+.sig-card:hover .sig-swatch-box {
+  transform: translateY(-7px);
+  box-shadow: 0 24px 40px rgba(35, 26, 100, 0.18);
+}
+
+.swatch-pink { background: linear-gradient(160deg, #FFA4BF 0%, var(--pink-card) 100%); }
+.swatch-cocoa { background: linear-gradient(160deg, #B56940 0%, var(--cocoa-card) 100%); }
+.swatch-mango { background: linear-gradient(160deg, #FFD366 0%, var(--mango-card) 100%); }
+.swatch-sky { background: linear-gradient(160deg, #7FD1F7 0%, var(--sky-card) 100%); }
+
+.sig-photo-arch {
+  width: 88%;
+  height: 92%;
+  border-radius: 100px 100px 20px 20px;
+  overflow: hidden;
+  border: 4px solid var(--white);
+  box-shadow: 0 12px 24px rgba(24, 16, 74, 0.22);
+}
+
+.sig-photo-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-expo);
+}
+
+.sig-card:hover .sig-photo-arch img {
+  transform: scale(1.08);
+}
+
+.sig-mix-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--indigo);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(24, 16, 74, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.24s var(--ease-bounce), background 0.2s ease, color 0.2s ease;
+}
+
+.sig-mix-btn:hover {
+  transform: scale(1.14) rotate(90deg);
+  background: var(--indigo);
+  color: var(--yellow);
+}
+
+.sig-mix-btn.is-selected {
+  background: var(--indigo);
+  color: var(--yellow);
+  transform: rotate(0deg);
+}
+
+.sig-num-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--indigo);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.sig-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--indigo);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.sig-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+  max-width: 220px;
+  margin-bottom: 8px;
+}
+
+.sig-deal-link {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--pink);
+}
+
+.sig-deal-link:hover {
+  color: var(--violet);
+}
+
+/* ==========================================================================
+   SECTION 3 — SCALLOPED BERRY-PINK "COMBO OFFER!" BANNER (#FF739E)
+   ========================================================================== */
+.combo-section {
+  padding: 28px 0 18px;
+}
+
+.combo-banner {
+  position: relative;
+  border-radius: 34px;
+  background: linear-gradient(108deg, #FF739E 0%, #FF84AC 55%, #FF6B98 100%);
+  color: var(--white);
+  padding: clamp(26px, 3.6vw, 42px) clamp(22px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: 0.78fr 1.05fr 1.17fr;
+  align-items: center;
+  gap: 22px;
+  box-shadow: 0 22px 48px rgba(255, 115, 158, 0.30);
+}
+
+.combo-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 0.96;
+  text-shadow: 0 4px 0 rgba(35, 26, 100, 0.14);
+}
+
+.combo-copy {
+  font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+  line-height: 1.38;
+  margin-bottom: 16px;
+}
+
+.combo-visuals {
+  position: relative;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.combo-pop-card {
+  width: 154px;
+  aspect-ratio: 3 / 3.7;
+  border-radius: 80px 80px 20px 20px;
+  overflow: hidden;
+  border: 5px solid var(--white);
+  box-shadow: 0 18px 34px rgba(35, 26, 100, 0.26);
+  cursor: pointer;
+  background: var(--indigo);
+  transition: transform 0.36s var(--ease-bounce);
+}
+
+.cp-back {
+  transform: rotate(-10deg) translateY(-14px);
+  margin-right: -24px;
+}
+
+.cp-front {
+  position: relative;
+  z-index: 2;
+  transform: rotate(7deg) translateY(-20px);
+}
+
+.combo-pop-card:hover {
+  transform: rotate(0deg) translateY(-26px) scale(1.05);
+  z-index: 4;
+}
+
+.combo-pop-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.starburst-sticker {
+  position: absolute;
+  right: -6px;
+  bottom: -14px;
+  z-index: 5;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 4px dashed var(--white);
+  color: var(--indigo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.02;
+  box-shadow: 0 14px 26px rgba(35, 26, 100, 0.24);
+  font-family: var(--font-display);
+  will-change: transform;
+}
+
+.starburst-sticker strong { font-size: 0.96rem; color: var(--indigo); }
+.starburst-sticker span { font-size: 0.74rem; color: #C2185B; font-weight: 700; }
+
+/* ==========================================================================
+   SECTION 4 — ALL 12 WORKS GALLERY ("OUR REAL CELEBRATIONS")
+   ========================================================================== */
+.works-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.work-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wf-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #F6F4FF;
+  color: var(--indigo);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.wf-pill:hover { background: #E9E4FF; }
+.wf-pill.is-active {
+  background: var(--pink);
+  color: var(--white);
+}
+
+.works-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.work-pop-card {
+  border-radius: 26px;
+  padding: 12px;
+  background: #FAF9FF;
+  border: 2px solid #EFEBFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.34s var(--ease-bounce), border-color 0.24s ease, box-shadow 0.3s ease;
+}
+
+.work-pop-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--pink);
+  box-shadow: 0 20px 38px rgba(35, 26, 100, 0.12);
+}
+
+.work-pop-media {
+  position: relative;
+  aspect-ratio: 4 / 3.2;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--indigo);
+}
+
+.work-pop-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-expo);
+}
+
+.work-pop-card:hover .work-pop-media img {
+  transform: scale(1.07);
+}
+
+.work-pop-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--indigo);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.work-pop-badge.is-sig {
+  background: var(--indigo);
+  color: var(--white);
+}
+
+.work-pop-body {
+  padding: 2px 6px 6px;
+}
+
+.work-pop-body small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--pink);
+}
+
+.work-pop-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--indigo);
+  margin: 2px 0;
+}
+
+.work-pop-body p {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.works-pager {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.works-pager.is-hidden { display: none; }
+
+.pager-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pager-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #DDD8FC;
+  transition: width 0.26s var(--ease-bounce), background 0.2s ease;
+}
+
+.pager-dot.is-active {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--pink);
+}
+
+/* ==========================================================================
+   SECTION 5 — ELECTRIC VIOLET WAVE BAND: "WHY YOU'LL LOVE US" (#6450E8)
+   ========================================================================== */
+.violet-wave-section {
+  margin-top: 12px;
+}
+
+.violet-band-body {
+  background: var(--violet);
+  padding: clamp(26px, 3.8vw, 48px) 0;
+  text-align: center;
+}
+
+.violet-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 28px;
+}
+
+.love-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.love-card {
+  height: 100%;
+  background: var(--white);
+  border-radius: 22px;
+  padding: 22px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 16px 32px rgba(35, 26, 100, 0.20);
+  transition: transform 0.34s var(--ease-bounce);
+}
+
+.love-card:hover {
+  transform: translateY(-6px);
+}
+
+.love-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  margin: 0 auto 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tint-violet { background: #EFEBFF; color: var(--violet); }
+.tint-pink { background: #FFEAF1; color: var(--pink); }
+.tint-mango { background: #FFF4D4; color: #D98A00; }
+.tint-sky { background: #E5F6FF; color: #1989C4; }
+
+.love-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--indigo);
+  margin-bottom: 4px;
+}
+
+.love-card p {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.44;
+}
+
+/* ==========================================================================
+   SECTION 6 — "HAPPY CUSTOMERS" BUTTER-CREAM CARD (#FEF1C6)
+   ========================================================================== */
+.happy-heading {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 700;
+  color: #36A9DF;
+  margin-bottom: 24px;
+}
+
+.happy-card {
+  max-width: 780px;
+  margin: 0 auto;
+  border-radius: 28px;
+  background: var(--cream-card);
+  padding: clamp(22px, 3.4vw, 34px);
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 18px 38px rgba(178, 134, 24, 0.14);
+}
+
+.happy-quote {
+  font-size: clamp(0.92rem, 1.25vw, 1.06rem);
+  font-weight: 700;
+  color: var(--indigo);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.happy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.happy-meta strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--indigo);
+}
+
+.happy-stars {
+  color: #F59E0B;
+  letter-spacing: 2px;
+}
+
+.happy-event {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 3px 0 16px;
+}
+
+.happy-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.happy-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--indigo);
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(35, 26, 100, 0.10);
+}
+
+.happy-nav-btn:hover {
+  background: var(--pink);
+  color: var(--white);
+}
+
+.happy-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.happy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(35, 26, 100, 0.22);
+}
+
+.happy-dot.is-active {
+  width: 20px;
+  border-radius: 999px;
+  background: var(--indigo);
+}
+
+.happy-avatar-wrap {
+  width: clamp(148px, 18vw, 194px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid var(--white);
+  margin: 0 auto;
+  box-shadow: 0 16px 32px rgba(35, 26, 100, 0.16);
+}
+
+.happy-avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   SECTION 7 — ELECTRIC VIOLET LIQUID-WAVE FOOTER ("FOLLOW US ON")
+   ========================================================================== */
+.violet-footer {
+  margin-top: 12px;
+}
+
+.footer-violet-body {
+  background: var(--violet-deep);
+  color: var(--white);
+  padding: 20px 0 44px;
+  text-align: center;
+}
+
+.footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-follow-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+}
+
+.footer-direct-line {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.footer-direct-line a {
+  color: var(--yellow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-circles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 6px 0;
+}
+
+.white-social-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--violet-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px rgba(24, 16, 74, 0.24);
+  transition: transform 0.24s var(--ease-bounce), background 0.2s ease, color 0.2s ease;
+}
+
+.white-social-btn:hover {
+  background: var(--yellow);
+  color: var(--indigo);
+  transform: translateY(-3px) scale(1.08);
+}
+
+.footer-legal {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ==========================================================================
+   MOBILE DRAWER, COMBO DOCK, MODALS & TOAST
+   ========================================================================== */
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 440;
+  background: rgba(24, 16, 74, 0.74);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mobile-drawer[hidden] { display: none; }
+
+.drawer-sheet {
+  width: min(84vw, 310px);
+  height: 100%;
+  background: var(--white);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #F1EEFF;
+}
+
+.drawer-head strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--indigo);
+}
+
+.drawer-close {
+  font-size: 1.7rem;
+  color: var(--pink);
+}
+
+.drawer-links {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0 auto;
+}
+
+.drawer-links a {
+  padding: 13px 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--indigo);
+  border-bottom: 1px solid #F4F2FF;
+}
+
+.drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Floating Combo Dock */
+.combo-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 360;
+  width: min(94vw, 700px);
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: var(--white);
+  border: 2.5px solid var(--pink);
+  box-shadow: 0 22px 46px rgba(24, 16, 74, 0.40);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.combo-dock[hidden] { display: none; }
+
+.combo-dock-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 8px;
+}
+
+.combo-dock-badge {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  color: var(--yellow);
+}
+
+.combo-dock-names {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.combo-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.combo-clear-btn {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.74);
+  padding: 6px 8px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 480;
+  background: rgba(24, 16, 74, 0.78);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 28px;
+  padding: clamp(20px, 3vw, 32px);
+  color: var(--indigo);
+  box-shadow: 0 32px 74px rgba(18, 12, 58, 0.46);
+}
+
+.modal-lightbox { max-width: 760px; }
+.modal-booking { max-width: 560px; }
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #F4F2FF;
+  color: var(--indigo);
+  font-size: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: var(--pink);
+  color: var(--white);
+}
+
+.lb-media {
+  position: relative;
+  aspect-ratio: 16 / 10.5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--indigo);
+  margin-bottom: 16px;
+}
+
+.lb-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-counter {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(35, 26, 100, 0.82);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+}
+
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--indigo);
+  font-size: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.lb-prev { left: 12px; }
+.lb-next { right: 12px; }
+
+.lb-tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.70rem;
+  color: var(--pink);
+  margin-bottom: 4px;
+}
+
+.modal-panel h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  margin-bottom: 4px;
+}
+
+.lb-spec {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--violet);
+  margin-bottom: 10px;
+}
+
+.lb-info p,
+.bm-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.bm-combo-box {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #FFF1F6;
+  border: 2px solid #FFD2E2;
+  margin-bottom: 14px;
+}
+
+.bm-combo-box small {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  color: var(--pink);
+}
+
+.bm-combo-box p {
+  font-size: 0.80rem;
+  font-weight: 800;
+  color: var(--indigo);
+}
+
+.bm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bm-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bm-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bm-form label span {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  color: var(--indigo);
+}
+
+.bm-form input,
+.bm-form select,
+.bm-form textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #F6F4FF;
+  border: 2px solid #E6E1FF;
+  color: var(--indigo);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.bm-form input:focus,
+.bm-form select:focus,
+.bm-form textarea:focus {
+  border-color: var(--pink);
+  background: var(--white);
+}
+
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Toast (Never Overlaps Combo Dock!) */
+.pop-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  z-index: 520;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: var(--white);
+  border: 2px solid var(--yellow);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pop-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+body.has-combo-dock .pop-toast {
+  bottom: 94px;
+}
+
+body.has-combo-dock .footer-violet-body {
+  padding-bottom: 112px;
+}
+
+/* ==========================================================================
+   RESPONSIVE — MOBILE-DESKTOP (980x1950) & MOBILE (390x844)
+   Matches Right-Hand Mobile Reference Mockup Cleanly!
+   ========================================================================== */
+@media (max-width: 1020px) {
+  .signature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .combo-banner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .combo-visuals {
+    grid-column: span 2;
+    margin-top: 10px;
+  }
+
+  .love-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .pop-nav-links,
+  .bag-btn {
+    display: none;
+  }
+
+  .mobile-burger {
+    display: inline-flex;
+  }
+
+  .hero-lavender-wave {
+    width: 78%;
+    right: -18%;
+    opacity: 0.75;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 14px;
+    padding-top: 6px;
+  }
+
+  .hero-pop-title .title-top {
+    font-size: 3.15rem;
+  }
+
+  .hero-pop-title .title-bottom {
+    font-size: 3.05rem;
+  }
+
+  .cr-left {
+    left: -22px;
+    width: 22px;
+  }
+
+  .hero-desc {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 16px;
+    font-size: 0.82rem;
+  }
+
+  .hero-cta-bar {
+    justify-content: center;
+  }
+
+  .hero-capsule {
+    width: min(74%, 236px);
+    aspect-ratio: 3 / 3.55;
+  }
+
+  .hero-butter-blob {
+    width: 196px;
+    height: 196px;
+    left: 10%;
+    bottom: 34px;
+  }
+
+  .hero-float-badges {
+    position: static;
+    transform: none;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .float-badge {
+    min-width: 0;
+    flex: 1;
+    max-width: 166px;
+    padding: 8px 10px;
+  }
+
+  .hero-flavor-bar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 5px 6px;
+    max-width: 100%;
+  }
+
+  .flavor-orb-btn {
+    padding: 5px 8px;
+    font-size: 0.64rem;
+    gap: 4px;
+  }
+
+  .flavor-orb-btn i {
+    width: 8px;
+    height: 8px;
+  }
+
+  .combo-banner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 26px 18px 30px;
+  }
+
+  .combo-visuals {
+    grid-column: span 1;
+    min-height: 160px;
+  }
+
+  .combo-pop-card {
+    width: 126px;
+  }
+
+  .works-pop-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .happy-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .happy-meta,
+  .happy-nav-row {
+    justify-content: center;
+  }
+
+  .happy-avatar-wrap {
+    order: -1;
+    width: 132px;
+  }
+
+  .combo-dock {
+    border-radius: 22px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .combo-dock-actions {
+    justify-content: space-between;
+  }
+
+  body.has-combo-dock .pop-toast {
+    bottom: 136px;
+  }
+
+  .bm-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
